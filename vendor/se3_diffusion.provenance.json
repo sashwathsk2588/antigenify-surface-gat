@@ -1,0 +1,675 @@
+{
+  "source_path": "/Users/sashwathselvakumar/se3_diffusion",
+  "upstream_url": "https://github.com/jasonkyuyim/se3_diffusion.git",
+  "upstream_commit": "53359d71cfabc819ffaa571abd2cef736c871a5d",
+  "source_git_status": "",
+  "copied_at_utc": "2026-09-05T18:27:28.427420+00:00",
+  "excluded": [
+    ".git directories"
+  ],
+  "modifications": "None; complete local contents copied verbatim except .git.",
+  "entries": {
+    ".gitignore": {
+      "bytes": 3365,
+      "sha256": "25a0ebef32afea9380ec9487a35187e67d831775ff4eb7401b49361ad2781ff0"
+    },
+    "LICENSE": {
+      "bytes": 1117,
+      "sha256": "03f628d95aa6c5c3dfd1efc3136cce671caeb63a67a4ce29382f981c547099b2"
+    },
+    "ProteinMPNN": {
+      "directory": true
+    },
+    "ProteinMPNN/LICENSE": {
+      "bytes": 1072,
+      "sha256": "82009d25ce585631f452b2b24589bdb29c559ccfefa2f200ef312ed5b501a586"
+    },
+    "ProteinMPNN/README.md": {
+      "bytes": 9569,
+      "sha256": "41815c263f9ff7e55b36836b738a080383481406072dab3e8838f88c3b19d84f"
+    },
+    "ProteinMPNN/ca_model_weights": {
+      "directory": true
+    },
+    "ProteinMPNN/ca_model_weights/v_48_002.pt": {
+      "bytes": 6624011,
+      "sha256": "ec038b44a987d7c8351b6ed887c82a2370d54e45e55a6bdaf508a729cef0340e"
+    },
+    "ProteinMPNN/ca_model_weights/v_48_010.pt": {
+      "bytes": 6624011,
+      "sha256": "cdb50498d45578d20b271fa7817b8cd8bfde3875ad69dbd3f5e4b5dd3e588301"
+    },
+    "ProteinMPNN/ca_model_weights/v_48_020.pt": {
+      "bytes": 6624011,
+      "sha256": "f28f40170e21858c5ff31ef50b6e63414ff76dc331b19f85aa8586a12031744a"
+    },
+    "ProteinMPNN/colab_notebooks": {
+      "directory": true
+    },
+    "ProteinMPNN/colab_notebooks/README.md": {
+      "bytes": 225,
+      "sha256": "91559410a8b11314b4bcecaa4895fbbb96ec7aa976202d0ae0752f1c7e8bf13b"
+    },
+    "ProteinMPNN/colab_notebooks/ca_only_quickdemo.ipynb": {
+      "bytes": 395427,
+      "sha256": "f4a12f360d02443bacefb4091f64d331efee53d07411c38107afcf71d1a7c40b"
+    },
+    "ProteinMPNN/colab_notebooks/quickdemo.ipynb": {
+      "bytes": 395218,
+      "sha256": "4318cd71cb3d9b3d810d92fb9bdded62e86bdf71a403460d6ffecc17639098fa"
+    },
+    "ProteinMPNN/colab_notebooks/quickdemo_wAF2.ipynb": {
+      "bytes": 31623,
+      "sha256": "964db9a227c59ed93a4b0cd4e373dc4cea0a129bcc0a7396fe1984525108dfa6"
+    },
+    "ProteinMPNN/examples": {
+      "directory": true
+    },
+    "ProteinMPNN/examples/submit_example_1.sh": {
+      "bytes": 887,
+      "sha256": "20aa27a1cd61cb642273b84a2d637c78357eb0cae71fe881f879b84b087c25b8"
+    },
+    "ProteinMPNN/examples/submit_example_2.sh": {
+      "bytes": 987,
+      "sha256": "699bdf827d0cab15fed5421c7541e1e9d87f2930645c1b726bf59efdc29a5f38"
+    },
+    "ProteinMPNN/examples/submit_example_3.sh": {
+      "bytes": 577,
+      "sha256": "ccaed6560e8bdfae7969e6bf9a502895bf540d6dcf11907cb13c98fba7ab5a95"
+    },
+    "ProteinMPNN/examples/submit_example_3_score_only.sh": {
+      "bytes": 614,
+      "sha256": "239721727ad16b3f1e3f36870949dc4370f681b0bdd95e2c763c8325c473f885"
+    },
+    "ProteinMPNN/examples/submit_example_4.sh": {
+      "bytes": 1558,
+      "sha256": "b3b677ded37a8ff7ab7efb734b88b01b44d689d2cadd07665485181060e9f64b"
+    },
+    "ProteinMPNN/examples/submit_example_4_non_fixed.sh": {
+      "bytes": 1552,
+      "sha256": "e3160245ab6c737faa46b3c3433ffd435bf7770ca647e9a4978f9a49fd7895d7"
+    },
+    "ProteinMPNN/examples/submit_example_5.sh": {
+      "bytes": 1826,
+      "sha256": "5220394680f999164a44c444ece1201bed007ceb726e6c2de25bddbf36cb1491"
+    },
+    "ProteinMPNN/examples/submit_example_6.sh": {
+      "bytes": 1006,
+      "sha256": "31ed6e68a567330972b6c7d17ce88c541d3cb80f65ed5594e529cd652f342dc8"
+    },
+    "ProteinMPNN/examples/submit_example_7.sh": {
+      "bytes": 729,
+      "sha256": "94a3ebcdb69d72feca9a1eb7153f7ed80a7663eb58a2f3e4fe0c29abb266055c"
+    },
+    "ProteinMPNN/examples/submit_example_8.sh": {
+      "bytes": 1042,
+      "sha256": "5c9d7aa3d036757606153863ca04783de30ef3a48a4d8c1d2eff91cb3e62a92c"
+    },
+    "ProteinMPNN/helper_scripts": {
+      "directory": true
+    },
+    "ProteinMPNN/helper_scripts/assign_fixed_chains.py": {
+      "bytes": 1539,
+      "sha256": "3402950dae8e65fa1800f1211ead9db9ede56aa0d599c186994262a30fc1ba81"
+    },
+    "ProteinMPNN/helper_scripts/make_bias_AA.py": {
+      "bytes": 823,
+      "sha256": "c74b570c104b9e58722361cdd681e96408d9af0d1ea05a78b73672a71cb25754"
+    },
+    "ProteinMPNN/helper_scripts/make_bias_per_res_dict.py": {
+      "bytes": 1929,
+      "sha256": "7af21ab1a59c0a2f1dc044a1f9b609a57bdddb06714a00640b1dd0c527e748a5"
+    },
+    "ProteinMPNN/helper_scripts/make_fixed_positions_dict.py": {
+      "bytes": 2782,
+      "sha256": "31b7cea547cda162ed1ddb0e341906b6e84e0ca4061dae5c6dddeca3eb6053ef"
+    },
+    "ProteinMPNN/helper_scripts/make_pos_neg_tied_positions_dict.py": {
+      "bytes": 6077,
+      "sha256": "97736a00601ae54433fc074950b79ee661901c2fd8dc3d542ce2f5023811370c"
+    },
+    "ProteinMPNN/helper_scripts/make_tied_positions_dict.py": {
+      "bytes": 4876,
+      "sha256": "3d9b3cece5d61faf7cdacac49d33fc8a16cc5e54f103b76218c8ce5b1b6b4e0f"
+    },
+    "ProteinMPNN/helper_scripts/other_tools": {
+      "directory": true
+    },
+    "ProteinMPNN/helper_scripts/other_tools/make_omit_AA.py": {
+      "bytes": 2241,
+      "sha256": "a84eb412c6d916befb0aa7190915408ea43185ad0c822aff3123ad48c35a2616"
+    },
+    "ProteinMPNN/helper_scripts/other_tools/make_pssm_dict.py": {
+      "bytes": 2260,
+      "sha256": "3e1cd315602c0221f303ea95a12b44527a2b5de181ce085ec66397c92ebc2ae5"
+    },
+    "ProteinMPNN/helper_scripts/parse_multiple_chains.py": {
+      "bytes": 6077,
+      "sha256": "3d68c7fcc37c0763c42bfaf6099b4b2f5dd30710f9870b6b38d7a9e1ac18b790"
+    },
+    "ProteinMPNN/helper_scripts/parse_multiple_chains.sh": {
+      "bytes": 231,
+      "sha256": "dea7c51f307a9547e78fcca147ff3c6a71efa7c1b312aa2317dcb6c69b6f3a10"
+    },
+    "ProteinMPNN/inputs": {
+      "directory": true
+    },
+    "ProteinMPNN/inputs/PDB_complexes": {
+      "directory": true
+    },
+    "ProteinMPNN/inputs/PDB_complexes/pdbs": {
+      "directory": true
+    },
+    "ProteinMPNN/inputs/PDB_complexes/pdbs/3HTN.pdb": {
+      "bytes": 424440,
+      "sha256": "1c206fecb1646ead026d44f06715890cb9c844dc088164afc723c4f3314af3e9"
+    },
+    "ProteinMPNN/inputs/PDB_complexes/pdbs/4YOW.pdb": {
+      "bytes": 965844,
+      "sha256": "af10a75ea2a2c223ddfc605d29cba18dd588dd93e6a2a66c7e27e20d0ec2807e"
+    },
+    "ProteinMPNN/inputs/PDB_homooligomers": {
+      "directory": true
+    },
+    "ProteinMPNN/inputs/PDB_homooligomers/pdbs": {
+      "directory": true
+    },
+    "ProteinMPNN/inputs/PDB_homooligomers/pdbs/4GYT.pdb": {
+      "bytes": 524637,
+      "sha256": "4a5e02d9235d13af82854d7f0e4ca72e00c58351a30645575a104064dc1ff1a2"
+    },
+    "ProteinMPNN/inputs/PDB_homooligomers/pdbs/6EHB.pdb": {
+      "bytes": 742527,
+      "sha256": "b429806793f2cae863eb608f2c1de2f85289f6bc6d3c50bfc103b2042e4a8df1"
+    },
+    "ProteinMPNN/inputs/PDB_monomers": {
+      "directory": true
+    },
+    "ProteinMPNN/inputs/PDB_monomers/pdbs": {
+      "directory": true
+    },
+    "ProteinMPNN/inputs/PDB_monomers/pdbs/5L33.pdb": {
+      "bytes": 181116,
+      "sha256": "21eb06c843410732e0b60528b1a99934435ac66822b2a1a3f1d402f363b9e218"
+    },
+    "ProteinMPNN/inputs/PDB_monomers/pdbs/6MRR.pdb": {
+      "bytes": 173502,
+      "sha256": "310906dfdf1c0e5ada9ea8dad600a992bd83a8d53233fd5b034a556702aff9a2"
+    },
+    "ProteinMPNN/protein_mpnn_run.py": {
+      "bytes": 26794,
+      "sha256": "2e7e04dca639f66701931f2197cdca7137261bfc89393d48db9e076792abeee5"
+    },
+    "ProteinMPNN/protein_mpnn_utils.py": {
+      "bytes": 62802,
+      "sha256": "b0db95c47de85c2126567f62b95d54da380d1869ce82acacd23aa9ef9233296a"
+    },
+    "ProteinMPNN/training": {
+      "directory": true
+    },
+    "ProteinMPNN/training/LICENSE": {
+      "bytes": 1072,
+      "sha256": "82009d25ce585631f452b2b24589bdb29c559ccfefa2f200ef312ed5b501a586"
+    },
+    "ProteinMPNN/training/README.md": {
+      "bytes": 6468,
+      "sha256": "7cbe5f3f1cef53f1954b15710317d9755b7b7b3febace4758190850f12e23029"
+    },
+    "ProteinMPNN/training/colab_training_example.ipynb": {
+      "bytes": 65286,
+      "sha256": "87a73ca802505a3e462aa7ba8834aeb0373acc040fe92973c0a9e0ea6cb90285"
+    },
+    "ProteinMPNN/training/model_utils.py": {
+      "bytes": 22257,
+      "sha256": "49388616697a679ea3cb9050c487607766dd9155113197817ebe5d5f71e47cc9"
+    },
+    "ProteinMPNN/training/plot_training_results.ipynb": {
+      "bytes": 114170,
+      "sha256": "e270c95bebbfe4be46eb4261181cae5c27385be58276ee632c2356d4227aee3f"
+    },
+    "ProteinMPNN/training/training.py": {
+      "bytes": 12441,
+      "sha256": "e6a06cbe009c274d1713179c5dd4244bbd68226af78e5d09413c280368ea8f63"
+    },
+    "ProteinMPNN/training/utils.py": {
+      "bytes": 12363,
+      "sha256": "8d697fc89c42ddf0527e925a8802305e1923bf5ee4c040fc7f6736903c301c77"
+    },
+    "ProteinMPNN/vanilla_model_weights": {
+      "directory": true
+    },
+    "ProteinMPNN/vanilla_model_weights/v_48_002.pt": {
+      "bytes": 6681301,
+      "sha256": "925f2ca1007bf9b02e0e7f420ff00eb91f50fcc2722f64b42e644ae95adaa131"
+    },
+    "ProteinMPNN/vanilla_model_weights/v_48_010.pt": {
+      "bytes": 6681301,
+      "sha256": "db866fae956a28661f926053d630610c55e9fc4bc03922f2aeeb98a37435ccce"
+    },
+    "ProteinMPNN/vanilla_model_weights/v_48_020.pt": {
+      "bytes": 6681301,
+      "sha256": "c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd"
+    },
+    "ProteinMPNN/vanilla_model_weights/v_48_030.pt": {
+      "bytes": 6681301,
+      "sha256": "c34b7bfb38418ea30989fda3314f4781ac4e3920f9825731cf555f1fed44ac66"
+    },
+    "README.md": {
+      "bytes": 14561,
+      "sha256": "41cf2d9a779a712e86a4c708c2601bc88ffe219b86c7f38360a368ebd52ce68f"
+    },
+    "analysis": {
+      "directory": true
+    },
+    "analysis/metrics.py": {
+      "bytes": 4304,
+      "sha256": "0e2e0f8ecb89a4971271dbae964ceea579f67df29271b6e4e8047808b7b554c8"
+    },
+    "analysis/plotting.py": {
+      "bytes": 9211,
+      "sha256": "352f4e12c95a8e08c79276653f0531cc91b2d7bfcc06e1d9da538e47b0142049"
+    },
+    "analysis/utils.py": {
+      "bytes": 2760,
+      "sha256": "d6a71165b28d287f9fd98840ccb21fa5e4b854ff2f4c729fe7e63e5ad872537b"
+    },
+    "config": {
+      "directory": true
+    },
+    "config/base.yaml": {
+      "bytes": 2791,
+      "sha256": "71497739434c1cb555dfeb5cc43f464d1569816730ee8dac96e92ebcf1b60a61"
+    },
+    "config/icml_published.yaml": {
+      "bytes": 323,
+      "sha256": "87ca15d11fa62f6c369c664a38a578c1dace42889ea7db5bc4e533ba18a3e2d9"
+    },
+    "config/inference.yaml": {
+      "bytes": 952,
+      "sha256": "509b300f8ac2c38fa0e47872b1753af461e8632d4fa66afdd42113b984ef626c"
+    },
+    "config/pure_dsm.yaml": {
+      "bytes": 107,
+      "sha256": "fc226cfaf12ca8cf88b2cd8dc7c664f5e51685f909963bd67335eaac2ba2e130"
+    },
+    "data": {
+      "directory": true
+    },
+    "data/all_atom.py": {
+      "bytes": 6723,
+      "sha256": "c1e6f56ddfdd411f65bdaa41616e38dac4666aabe7eb4c599d632ae9d5183f1c"
+    },
+    "data/chemical.py": {
+      "bytes": 39170,
+      "sha256": "6ec181dca45ee7449040150b574e46931cd402930ecc106db28a79fabccc4a16"
+    },
+    "data/errors.py": {
+      "bytes": 466,
+      "sha256": "7e23cbf8994d5253a71e0ce144adc26b86f29ef1b2204344289c1c88c66e75bf"
+    },
+    "data/igso3.py": {
+      "bytes": 8909,
+      "sha256": "a74b9efc82b0d646b0ae9568545e38e95d35d89ea28f41057c3167b5e4357156"
+    },
+    "data/mmcif_parsing.py": {
+      "bytes": 14172,
+      "sha256": "93bed02394d7d9b8c3076386af36c79951dcd9ec8e2598654955bb7ef6057db4"
+    },
+    "data/parsers.py": {
+      "bytes": 2234,
+      "sha256": "f1bc69f57342691aa571c32c250bfd3f3ee8277fba3881e226d0d45ee539d46c"
+    },
+    "data/pdb_data_loader.py": {
+      "bytes": 21043,
+      "sha256": "6a8d8229e5ad9e145979ac70853531861670439790cbe63ed1345272bb251e9d"
+    },
+    "data/process_pdb_dataset.py": {
+      "bytes": 10880,
+      "sha256": "3beffaaf9eab5da5a199644b991c645c5b3112a10215b4adb61ddabcfeb605ab"
+    },
+    "data/process_pdb_files.py": {
+      "bytes": 6608,
+      "sha256": "da61dbda55bc2e3178fdf03f8ebb0bb472ade879bd26fa38f12215578f846249"
+    },
+    "data/protein.py": {
+      "bytes": 9982,
+      "sha256": "eaf8486cc2895c85449ac93fd7598298dda1b6310d3e6e414a1746470db79b06"
+    },
+    "data/r3_diffuser.py": {
+      "bytes": 5455,
+      "sha256": "222e34efdbf532a26bb1bc634b7b08cdd25a82d6f2e52a6a99fbfbd8662da413"
+    },
+    "data/residue_constants.py": {
+      "bytes": 34965,
+      "sha256": "2b4172352d78629b1a7f7d7f53950b6d4af9aef51322a89e3078e3c96d192cf1"
+    },
+    "data/se3_diffuser.py": {
+      "bytes": 9369,
+      "sha256": "480ce60311a4be246d2207e34f2394c9406938530c24c5551555845c3dcc4478"
+    },
+    "data/so3_diffuser.py": {
+      "bytes": 13542,
+      "sha256": "63b62d5274bc90fd18d22914e8b95eedd046aa6854d4828c77f261c0a0309dcb"
+    },
+    "data/so3_utils.py": {
+      "bytes": 6880,
+      "sha256": "302618361afdbc527a8cc89df7414b01946028bc350552d5ff8696855e70a28e"
+    },
+    "data/utils.py": {
+      "bytes": 19749,
+      "sha256": "16372a20314284699c9c38566ad615b5175c5ff6b6a9344485a29fffbbef8e4c"
+    },
+    "experiments": {
+      "directory": true
+    },
+    "experiments/inference_se3_diffusion.py": {
+      "bytes": 17083,
+      "sha256": "0b8b253b307df2eb33245fc2f301f9a36262065a6a208d6a95bb05e0a4b63c21"
+    },
+    "experiments/train_se3_diffusion.py": {
+      "bytes": 33704,
+      "sha256": "f3b072e6a77ef9365f088346822d56947986b40f5147dcd6a270eff87fb9a4f0"
+    },
+    "experiments/utils.py": {
+      "bytes": 4422,
+      "sha256": "aba0a8726b9a863e2199acabeee19310f09b87de33553a471d153daf4e935694"
+    },
+    "media": {
+      "directory": true
+    },
+    "media/denoising.gif": {
+      "bytes": 12559934,
+      "sha256": "3af75d79bc8cde3170cde203812915314e0396eb0ea4d5e3a7d2aa44446fe246"
+    },
+    "model": {
+      "directory": true
+    },
+    "model/ipa_pytorch.py": {
+      "bytes": 21970,
+      "sha256": "71bc92cdb6362586da9ea17794ae8b1637bfabce3eacf97243909035b8a331c0"
+    },
+    "model/layers.py": {
+      "bytes": 10390,
+      "sha256": "fdf582d79d8626eb09d5d4ebdc927e6c46c401996ac412122cdabd56d9b8feb2"
+    },
+    "model/score_network.py": {
+      "bytes": 8072,
+      "sha256": "cd725696fb433c84a4ae9a49bafbd1861c4fea5cf1aca8d4996f4e0632b0bb0f"
+    },
+    "openfold": {
+      "directory": true
+    },
+    "openfold/config.py": {
+      "bytes": 18438,
+      "sha256": "6a6181be14c7b9c6469c360beffa4b6b12a1e056911b6b9a0381fc3ab151cc5b"
+    },
+    "openfold/data": {
+      "directory": true
+    },
+    "openfold/data/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "openfold/data/data_modules.py": {
+      "bytes": 25046,
+      "sha256": "77735e35a9010be2b48503e841f8c0ed9d927c56f999d2817e7fd3d237ad689d"
+    },
+    "openfold/data/data_pipeline.py": {
+      "bytes": 23720,
+      "sha256": "3cfe24682af860b744282fe32d01496aac788496efb851ef974d2234f0279864"
+    },
+    "openfold/data/data_transforms.py": {
+      "bytes": 38336,
+      "sha256": "13d257fb42e5bca02db9a8ae72c392d94d54b027c0d61454461e57e70c031232"
+    },
+    "openfold/data/errors.py": {
+      "bytes": 872,
+      "sha256": "6604dca339927f9e8d66b04f4c778343f109bc8a445f66eea70729bbabb1539d"
+    },
+    "openfold/data/feature_pipeline.py": {
+      "bytes": 3232,
+      "sha256": "4aef554dc3108a94510a54a2b6683fe63d17e89d0ea22937419b96a1243b8058"
+    },
+    "openfold/data/input_pipeline.py": {
+      "bytes": 6295,
+      "sha256": "d96ef9d5f8a09839cb01baeeb35240a2fdf51d376b692c8223668c0be1da1d53"
+    },
+    "openfold/data/mmcif_parsing.py": {
+      "bytes": 17657,
+      "sha256": "f8b6a07f38a2ff6bd35ac2b03960cc71f5fba188a29cdd0cf309e16d369f0339"
+    },
+    "openfold/data/parsers.py": {
+      "bytes": 14198,
+      "sha256": "bf173f874908d9924506fdfd8dfe2f6a09cd22fb5cc1c097487b976142875f03"
+    },
+    "openfold/data/templates.py": {
+      "bytes": 42010,
+      "sha256": "9cfa8a25a7d195ed53426c558627e6065aa96e15ed402ffe64c904d22b625b59"
+    },
+    "openfold/data/tools": {
+      "directory": true
+    },
+    "openfold/data/tools/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "openfold/data/tools/hhblits.py": {
+      "bytes": 6255,
+      "sha256": "ef9341c07ec47291d59b8faf31433ec274085c0cf3e1518af190d065334d23f1"
+    },
+    "openfold/data/tools/hhsearch.py": {
+      "bytes": 3673,
+      "sha256": "d42defb89c8ac8e6fd9f8b65b8e96a990a4ba78cccd9d6bd5aba55580efc6f08"
+    },
+    "openfold/data/tools/jackhmmer.py": {
+      "bytes": 8402,
+      "sha256": "8ff8d18e9c8544989a1e1067358d5f766f4d4119c612a36370bbed659b52dcad"
+    },
+    "openfold/data/tools/kalign.py": {
+      "bytes": 3845,
+      "sha256": "fb61c681b9818560be616eef3ea8a58d692b15fb1193daa1c866beddba328c3b"
+    },
+    "openfold/data/tools/utils.py": {
+      "bytes": 1430,
+      "sha256": "16baef3e2bbca661c0346d66030612c56aedf2a78d1d258bd2cb6d1d8264743f"
+    },
+    "openfold/model": {
+      "directory": true
+    },
+    "openfold/model/__init__.py": {
+      "bytes": 447,
+      "sha256": "4c535850635e80225e635d3ff310b3f580e30991ca9697c12709efbababba826"
+    },
+    "openfold/model/dropout.py": {
+      "bytes": 2222,
+      "sha256": "1b36a9537e4b482f0083e5d4ed4e49e9386168d133d771aaf3c5adb0b3a5aa8c"
+    },
+    "openfold/model/embedders.py": {
+      "bytes": 9084,
+      "sha256": "c9ccc872cf84d73f3c80b42fecda98d6ca64c5f32ef9ab5196deb4779cda1db2"
+    },
+    "openfold/model/evoformer.py": {
+      "bytes": 18690,
+      "sha256": "ef8d8928314bd05a833a43bbf4ae6db290f9a4974b1048ae1b3b6ecc741f67ab"
+    },
+    "openfold/model/heads.py": {
+      "bytes": 6597,
+      "sha256": "61653376c3a221403572c56c1221505051c52a1c651cc2da310c5a3b09d371e7"
+    },
+    "openfold/model/model.py": {
+      "bytes": 15524,
+      "sha256": "fbfb23fcdb4eb7692158426db055cd502bbd2584a4b146adbcc4de84ba0de261"
+    },
+    "openfold/model/msa.py": {
+      "bytes": 11147,
+      "sha256": "7e2e42ef05ebf6e8b659e98cbb627916884f0f081d837afc06990a7d8f0c2ce1"
+    },
+    "openfold/model/outer_product_mean.py": {
+      "bytes": 3785,
+      "sha256": "871132fddc4d3678e1839214d7643f1403b2ee1011f75defd6c70a87bba8247d"
+    },
+    "openfold/model/pair_transition.py": {
+      "bytes": 2777,
+      "sha256": "4c0a64d0152ab7e2fb6ed603c103176b3cff8cf5d752156376860c523cc81af9"
+    },
+    "openfold/model/primitives.py": {
+      "bytes": 16707,
+      "sha256": "a2acc4dd70d20cf387f2ac5e0695b59deb9e4226cbadf7eb46586d80c7fc82eb"
+    },
+    "openfold/model/structure_module.py": {
+      "bytes": 24589,
+      "sha256": "2025b6e0f1e6d27d281c25cbae0e518b157d02a315c53259d04fafd509c61e7d"
+    },
+    "openfold/model/template.py": {
+      "bytes": 9457,
+      "sha256": "5bee4237d9c546b4394ee695190b77cfe377c292735e7efdf45e5b37d051a4ef"
+    },
+    "openfold/model/torchscript.py": {
+      "bytes": 6285,
+      "sha256": "7e71171f17a5184489acfcc3a50a15ee32ea6b26d5fd01dbb7e7e07e8c5be65d"
+    },
+    "openfold/model/triangular_attention.py": {
+      "bytes": 3796,
+      "sha256": "7287ac4947dd1a94a6a79329b46d94262a0769ba37c71e2e47a672f3c650fc0a"
+    },
+    "openfold/model/triangular_multiplicative_update.py": {
+      "bytes": 3840,
+      "sha256": "688f1139e733509bb80f29a2f9961c1ea6a8f818ee9d0b2fdefe6ff841ceea8b"
+    },
+    "openfold/np": {
+      "directory": true
+    },
+    "openfold/np/__init__.py": {
+      "bytes": 447,
+      "sha256": "4c535850635e80225e635d3ff310b3f580e30991ca9697c12709efbababba826"
+    },
+    "openfold/np/protein.py": {
+      "bytes": 15120,
+      "sha256": "982e668737599df3a4cf88d6127d19c745be2a0920c9a9e6f4bb4abe6c2b7923"
+    },
+    "openfold/np/relax": {
+      "directory": true
+    },
+    "openfold/np/relax/__init__.py": {
+      "bytes": 447,
+      "sha256": "4c535850635e80225e635d3ff310b3f580e30991ca9697c12709efbababba826"
+    },
+    "openfold/np/relax/amber_minimize.py": {
+      "bytes": 22280,
+      "sha256": "941209d31c2c81efc0400381e47bedf571ed1f3becde652e64d5e2a6de065517"
+    },
+    "openfold/np/relax/cleanup.py": {
+      "bytes": 5063,
+      "sha256": "9afef6ab88c18e9d163879f0dbf409ae20278c1159fc70ae2030d9cbb39ef4a8"
+    },
+    "openfold/np/relax/relax.py": {
+      "bytes": 3549,
+      "sha256": "d90f9663affe6d358f9a38702056f421b6ecf0f6b6454053066d2923e3e32e57"
+    },
+    "openfold/np/relax/utils.py": {
+      "bytes": 3159,
+      "sha256": "f66113b43096660ce6ffe782541f2e7af8cd388de4fb8b0486943707f13cce91"
+    },
+    "openfold/np/residue_constants.py": {
+      "bytes": 39562,
+      "sha256": "f71215104a1e60f7448907d35c4bc0ddd130433f7d25f7ab66d7c08e3227ec82"
+    },
+    "openfold/resources": {
+      "directory": true
+    },
+    "openfold/resources/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "openfold/resources/stereo_chemical_props.txt": {
+      "bytes": 9119,
+      "sha256": "24510899eeb49167cffedec8fa45363a4d08279c0c637a403b452f7d0ac09451"
+    },
+    "openfold/utils": {
+      "directory": true
+    },
+    "openfold/utils/argparse.py": {
+      "bytes": 1021,
+      "sha256": "1ed51dcf2c7117d61d3a5fea5e199db3ed86800246b99b309ce9daae602e2bdd"
+    },
+    "openfold/utils/callbacks.py": {
+      "bytes": 558,
+      "sha256": "631f35b9d2fcce7382961ec20938d78d3642753b094ec6cd4eb5abc37587a2c9"
+    },
+    "openfold/utils/checkpointing.py": {
+      "bytes": 2504,
+      "sha256": "141549a6bd83c566c4743c718efdcf466971f9b2287935b107aeff06f55bc4b7"
+    },
+    "openfold/utils/exponential_moving_average.py": {
+      "bytes": 2289,
+      "sha256": "880151c72792d9572adbe384cf2d3d318cbf0169414fce6cc46aa78709cedf7d"
+    },
+    "openfold/utils/feats.py": {
+      "bytes": 7975,
+      "sha256": "3ee34e4c8243d129c20dbfd385d87b5ed101d3486981e41bbce622c055144cfa"
+    },
+    "openfold/utils/import_weights.py": {
+      "bytes": 16272,
+      "sha256": "8553cb6b5a4ed2a44ce8f88ac5bad92c9045baeca4792c316692e33b65ad3fd9"
+    },
+    "openfold/utils/logger.py": {
+      "bytes": 2801,
+      "sha256": "e674cd5564a375c3636ed9236dbb5a3c880114480bb00657c6a162272658e300"
+    },
+    "openfold/utils/loss.py": {
+      "bytes": 53532,
+      "sha256": "ba5942418b2e879618b2af4fc2d6e2baeaf4c933aabe9e7f7b94365b6b898ca2"
+    },
+    "openfold/utils/lr_schedulers.py": {
+      "bytes": 3453,
+      "sha256": "343d72a8b21e7b9e7ceaf2d0a3bc9b9aea3fc36395f4fe18a5a17c494e2208bc"
+    },
+    "openfold/utils/precision_utils.py": {
+      "bytes": 818,
+      "sha256": "5b5e5c6f192c816baded535fd72af81f493d49f84a9a1aae2af13d8a4e93288b"
+    },
+    "openfold/utils/rigid_utils.py": {
+      "bytes": 45513,
+      "sha256": "4e2b3858351fbee0e316e1851297f500ea40fc62c983d7516cad167dfabeaccf"
+    },
+    "openfold/utils/seed.py": {
+      "bytes": 577,
+      "sha256": "72f686b676c2491a85edc22bc740bf92f18aa1a55fc5f2feebb579f7f8f756c8"
+    },
+    "openfold/utils/superimposition.py": {
+      "bytes": 2503,
+      "sha256": "58d31380e196fe09fe7d52408f6e180a2792099e9777605272efed761839463b"
+    },
+    "openfold/utils/suppress_output.py": {
+      "bytes": 546,
+      "sha256": "41de874e9a4c335aa741e81ae33e21c87a37db776f901fd74133c5e56625e3ff"
+    },
+    "openfold/utils/tensor_utils.py": {
+      "bytes": 13212,
+      "sha256": "79b3b6fc75787aa7b9caa806c771e2f55e5f0fba307a7709bbdb157078de43ad"
+    },
+    "openfold/utils/validation_metrics.py": {
+      "bytes": 1095,
+      "sha256": "505af8d2718876eac68857c7e72711c181f8007083b3742f32cf25157c4b1e39"
+    },
+    "se3.yml": {
+      "bytes": 6609,
+      "sha256": "c9fc349f1f163fbd292b636a14e84966ec184e7d7dec65a6ffcdddba7c214016"
+    },
+    "setup.py": {
+      "bytes": 369,
+      "sha256": "6d4e13f836e94a0f049f84a3da5d1fd81fdd5555ab83a0c32fc2ffb7c0f87c34"
+    },
+    "weights": {
+      "directory": true
+    },
+    "weights/best_weights.pth": {
+      "bytes": 69896665,
+      "sha256": "b639df52593bfd52142fe7e61943bd1410f2c1d6a4328fbf12812464c4e07cc0"
+    },
+    "weights/paper_weights.pth": {
+      "bytes": 69888781,
+      "sha256": "b9837036e673e9e4b1e3091e88b300e0f9bef5ac961d4aa08e77e5b75c9eb081"
+    }
+  }
+}
