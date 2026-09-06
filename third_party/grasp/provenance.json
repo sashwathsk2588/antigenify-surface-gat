@@ -1,0 +1,35 @@
+{
+  "source_path": "/Users/sashwathselvakumar/GrASP",
+  "upstream_url": "https://github.com/tiwarylab/GrASP.git",
+  "upstream_commit": "0a0125147aa8b5e8501155b7be57dcd2e887ae6e",
+  "source_git_status": "",
+  "license": "MIT",
+  "copied_files": {
+    "model.py": {
+      "bytes": 3544,
+      "sha256": "e0e53a974311ad6ccf8c33275c43d4c1baa5d06df285a7f51e1fe1e6848d6cbc"
+    },
+    "featurize_protein.py": {
+      "bytes": 13264,
+      "sha256": "6c8d97ad1b242b7ae21e95983ea07e9b5b25579738141366661e937fc04b3d4f"
+    },
+    "GASP_dataset.py": {
+      "bytes": 8140,
+      "sha256": "5469f80b7385b58c533d41dd7ce97801962ce10d37e6ac7c4370503d68dcd2e2"
+    },
+    "LICENSE": {
+      "bytes": 1078,
+      "sha256": "82ad0f5183b9689385fbb7dfdbbcec11f0dc5ba85bc59c79e28f16da83e6f8af"
+    }
+  },
+  "adaptation": {
+    "reference": "model.py",
+    "adapted": "../../src/antigenify_surface/grasp_core.py",
+    "changes": [
+      "Added source attribution comments.",
+      "Exposed final 64-dimensional messages as the third forward return value."
+    ],
+    "audit": "../../reports/grasp-reuse.json",
+    "diff": "../../reports/grasp-core.diff"
+  }
+}

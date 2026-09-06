@@ -1,0 +1,41 @@
+{
+  "source": {
+    "name": "GrASP",
+    "repository": "https://github.com/tiwarylab/GrASP.git",
+    "commit": "0a0125147aa8b5e8501155b7be57dcd2e887ae6e",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2024 Tiwary Research Group"
+  },
+  "reference_files": {
+    "third_party/grasp/model.py": {
+      "origin": "/Users/sashwathselvakumar/GrASP/model.py",
+      "sha256": "e0e53a974311ad6ccf8c33275c43d4c1baa5d06df285a7f51e1fe1e6848d6cbc",
+      "byte_for_byte_verified": true
+    },
+    "third_party/grasp/LICENSE": {
+      "origin": "/Users/sashwathselvakumar/GrASP/LICENSE",
+      "sha256": "82ad0f5183b9689385fbb7dfdbbcec11f0dc5ba85bc59c79e28f16da83e6f8af",
+      "byte_for_byte_verified": true
+    }
+  },
+  "retention": {
+    "algorithm": "SequenceMatcher order-preserving match of stripped nonblank, non-comment lines with autojunk disabled",
+    "original_lines": 79,
+    "retained_lines": 78,
+    "ratio": 0.9873417721518988,
+    "required_ratio": 0.8,
+    "diff_artifact": "reports/grasp-core.diff"
+  },
+  "architecture_checklist": [
+    "Input InstanceNorm and two-layer encoder execute and receive finite gradients.",
+    "All 12 GAT message blocks execute and receive finite gradients.",
+    "Jumping-knowledge concatenation and the complete descriptor decoder execute and receive finite gradients.",
+    "The reconstruction branch executes and receives finite gradients.",
+    "The public forward result exposes 5 descriptor logits, 75 reconstructed inputs, and the final 64-dimensional messages."
+  ],
+  "verification": {
+    "test": "tests/test_core.py::test_core_retains_source_and_backpropagates",
+    "branch_evidence": "The test backpropagates a joint decoder/reconstruction loss and requires a finite non-null gradient for every model parameter, covering the encoder, all GAT blocks, descriptor decoder, and reconstruction branch.",
+    "focused_result": "1 passed in 3.13s"
+  }
+}
