@@ -1,5 +1,25 @@
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated model and graph artifacts
+checkpoints/
+graphs/
+data/processed/
+*.ckpt
+*.pth
+*.pt
+*.npz
+
+# Local task orchestration state
 .worktrees/
 .superpowers/
-.venv/
-__pycache__/
-.pytest_cache/
+
+# Tiny fixtures under tests/fixtures are source-controlled intentionally.
+!tests/fixtures/
+!tests/fixtures/**
