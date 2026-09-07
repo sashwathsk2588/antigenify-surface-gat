@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "tested_on": {
+    "platform": "macOS-26.4.1-arm64-arm-64bit",
+    "system_release": "Darwin 25.4.0",
+    "python": "3.11.16"
+  },
+  "providers": {
+    "pdb2pqr": {"cli_version": "3.6.1", "package": "3.6.1-pyhd8ed1ab_1", "sha256": "60a5b756187364cb19145df9d2cdbf87da5f6a221690be34666be7c95030f28b"},
+    "propka": {"package": "3.5.1-pyhecae5ae_2"},
+    "apbs": {"cli_version": "3.4.1", "package": "3.4.1-py311h1b32347_3", "sha256": "b746c2cdf4ef85796e5b726155444ed20e2a9b5f6ec6bea834d5f70f9b8a33dd"},
+    "openbabel": {"cli_version": "3.1.0", "package": "3.1.1-py311h292ccdb_9", "sha256": "fd75d9981d566ff560d2b86d4ea04bd8b363bd5599c7d1823e67d32df9269c60"},
+    "mdtraj": {"package": "1.11.1-py311h3e83387_2"},
+    "msms": {"cli_version": "2.6.1", "architecture": "Mach-O arm64", "sha256": "1eb597b190f15263eb68ab397fbc44f0c041acf4e18587a538739540232b13c4"}
+  },
+  "parameter_files": {
+    "CHARMM.DAT": "bd737b34e7e8374108730af62986feba83555bd6ce96ea339b13fcca5d8ab184",
+    "CHARMM.names": "74f9870726c7a042adbb56177f9e6e9785751a9a1786edab604ea93fca82e3ba",
+    "TOPOLOGY.xml": "07483f2bb72372ae1683cab0e9904352c327c53cfe91509c9f2ab25284fb8752",
+    "HYDROGENS.xml": "41d1da2e203e75a2cde6516f81e3a2e814f3e7e707c311e8d7bfbeb636b2d7f3",
+    "propka.cfg": "354298a0fb5d1e0d0c7cf3ea9dea117875cd6acbcf72e2dda955578a0417d2e0",
+    "phmodel.txt": "fb291c7f8042c9fd3a8efda5f7ec5d4cec21886188785f6c8584af86b21f0ab5",
+    "rejected_AMBER.DAT": "0c72aeb304181797beba6214c1ae8a028e4d27567c51d42b7ace9df92b8eaed7",
+    "rejected_AMBER.names": "dd4dad39eccd95243d2682b57dc061227ac64548c803c38a2803e908d7137721"
+  },
+  "pilot": {
+    "source": "external MSMS distribution 1crn.pdb",
+    "source_sha256": "99d0f7ec3cc86d2f80b75328201a116f4f02fbbf5fe4676951810b525631afef",
+    "canonical_sha256": "57c289272e34588a3b6398d0f63bbbc87134190ceaa371aa15431da409889805",
+    "settings_sha256": "c66cb725bfcb8d9e70642ed33697db7915b11ee25e49f0a77399ebaba3ad3bc0",
+    "prepared_pqr_sha256": "d190e6bed829c6c31a7d519e8b048abd50d1ab655c090cdb57d107df48a71119",
+    "prepared_pdb_sha256": "2f1a81650dac494c90071dab44e9b463263fc8113078f8ee8a7b11feda23cd28",
+    "apbs_input_sha256": "90b0fa8bf23aaddf58575ff5ab4b1bd77d37e2e46c58e7d78c2a7ab2aa60b26c",
+    "ses_vert_sha256": "2ad35f68d37666b4655dd331a744b1482f1667175edfb3da618b8cdc31a8f2c1",
+    "ses_face_sha256": "68d4640332790fbf4ec5d1de5cabb4bbf18e78a19ce9806b98a102edbc156e79",
+    "ses_area_sha256": "afa371eedea7a3ceed1eedc75a500445b15213aa820dc22b052282097d98a442",
+    "potential_dx_sha256": "2dfd1c85e9839835bc771a834eb241660a5d3c72703b5480f5c0caa4ac09f351",
+    "sasa_npy_sha256": "ece46cddaf30d3f5f746de37193f45d5401eb69f72a8689ef69639532a79667c",
+    "identity_mapping_sha256": "769b9f82284e060d672a1455f0b905394205d3dc92c7320410d2dfbedb3e09ba"
+  },
+  "apbs_grid": {
+    "dime": [97, 97, 97],
+    "cglen_angstrom": [52.5657, 43.8175, 52.6235],
+    "fglen_angstrom": [50.921, 43.8175, 50.955],
+    "origin_angstrom": [-15.043, -11.71375, -18.932],
+    "delta_angstrom": [0.5304271, 0.4564323, 0.5307812]
+  },
+  "command_policy": {
+    "subprocess": "argv only; shell disabled; 300 second default timeout and 600 seconds for APBS",
+    "msms": "Use cwd-relative file basenames and -no_rest so automatic radius inflation cannot redefine the nominal CHARMM surface.",
+    "apbs_input": "Generate geometry through pdb2pqr --apbs-input, then lock equation, ions, dielectric constants, solvent radius, temperature, and DX write target.",
+    "inputgen_cli": "PDB2PQR 3.6.1 CLI is pinned as a known exit-1 TypeError in output-path construction; do not treat this expected probe as provider success."
+  }
+}

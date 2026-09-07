@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "purpose": "Reproducibility defaults for the provider feasibility gate; these are not optimized vaccine parameters.",
+  "protonation": {
+    "ph": 7.4,
+    "pdb2pqr_force_field": "CHARMM",
+    "pdb2pqr_output_names": "CHARMM",
+    "titration_state_method": "propka",
+    "drop_water": true,
+    "keep_chain": true,
+    "openbabel_role": "independent comparison",
+    "parameterization_decision": "CHARMM is the tested shared charge/radius parameterization because its normal-residue radii are positive. The rejected AMBER probe is retained because zero-radius polar hydrogens are legitimate AMBER semantics but violate PreparedAtoms and MSMS positive-sphere requirements."
+  },
+  "ses": {
+    "provider": "MSMS",
+    "definition": "solvent-excluded surface",
+    "probe_radius_angstrom": 1.4,
+    "density_vertices_per_square_angstrom": 3.0
+  },
+  "apbs": {
+    "temperature_kelvin": 298.15,
+    "solute_dielectric": 2.0,
+    "solvent_dielectric": 78.54,
+    "solvent_radius_angstrom": 1.4,
+    "equation": "lpbe",
+    "ions": [
+      {"charge": -1.0, "concentration_molar": 0.15, "radius_angstrom": 1.815},
+      {"charge": 1.0, "concentration_molar": 0.15, "radius_angstrom": 1.875}
+    ]
+  },
+  "sasa": {
+    "provider": "MDTraj",
+    "mode": "atom",
+    "probe_radius_nanometer": 0.14,
+    "sphere_points": 960,
+    "output_unit": "nm^2"
+  }
+}

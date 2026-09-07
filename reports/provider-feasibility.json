@@ -1,0 +1,1137 @@
+{
+  "artifacts": {
+    "canonical-identities.json": {
+      "bytes": 104989,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/canonical-identities.json",
+      "sha256": "2e2af6bb8d5d351e6ca69f0b35589d409d211a8f912e907e73d9d726c2357685"
+    },
+    "pilot-clean.pdb": {
+      "bytes": 26495,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-clean.pdb",
+      "sha256": "57c289272e34588a3b6398d0f63bbbc87134190ceaa371aa15431da409889805"
+    },
+    "pilot-identity-mapping.json": {
+      "bytes": 466552,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-identity-mapping.json",
+      "sha256": "769b9f82284e060d672a1455f0b905394205d3dc92c7320410d2dfbedb3e09ba"
+    },
+    "pilot-locked.in": {
+      "bytes": 516,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-locked.in",
+      "sha256": "90b0fa8bf23aaddf58575ff5ab4b1bd77d37e2e46c58e7d78c2a7ab2aa60b26c"
+    },
+    "pilot-mdtraj.json": {
+      "bytes": 240708,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-mdtraj.json",
+      "sha256": "b09fe0f7829827d249c5c7adb93e0076be5e291f5a651228ddb093022a131c17"
+    },
+    "pilot-openbabel-ph74.pdb": {
+      "bytes": 97508,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-openbabel-ph74.pdb",
+      "sha256": "50093c937a739e0fbb9d523a6a933a17609f83a1b681dccbbf90a3ff0c97e603"
+    },
+    "pilot-potential.dx": {
+      "bytes": 12585408,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-potential.dx",
+      "sha256": "2dfd1c85e9839835bc771a834eb241660a5d3c72703b5480f5c0caa4ac09f351"
+    },
+    "pilot-prepared.pdb": {
+      "bytes": 52009,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-prepared.pdb",
+      "sha256": "2f1a81650dac494c90071dab44e9b463263fc8113078f8ee8a7b11feda23cd28"
+    },
+    "pilot-rejected-amber.pdb": {
+      "bytes": 52009,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-rejected-amber.pdb",
+      "sha256": "a062f47360b26ed02de8e46a87eb798eedddbf05f25688221febb99cf92af389"
+    },
+    "pilot-rejected-amber.pqr": {
+      "bytes": 44947,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-rejected-amber.pqr",
+      "sha256": "3c4f1a0791dde87a560a0d7fcc4ec17ed1ddaa1bb6301427dadcbda2be30d58c"
+    },
+    "pilot-sasa-nm2.npy": {
+      "bytes": 2696,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-sasa-nm2.npy",
+      "sha256": "ece46cddaf30d3f5f746de37193f45d5401eb69f72a8689ef69639532a79667c"
+    },
+    "pilot-ses-recovery-investigation.area": {
+      "bytes": 16076,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-ses-recovery-investigation.area",
+      "sha256": "afa371eedea7a3ceed1eedc75a500445b15213aa820dc22b052282097d98a442"
+    },
+    "pilot-ses-recovery-investigation.face": {
+      "bytes": 439259,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-ses-recovery-investigation.face",
+      "sha256": "68d4640332790fbf4ec5d1de5cabb4bbf18e78a19ce9806b98a102edbc156e79"
+    },
+    "pilot-ses-recovery-investigation.vert": {
+      "bytes": 566916,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-ses-recovery-investigation.vert",
+      "sha256": "2ad35f68d37666b4655dd331a744b1482f1667175edfb3da618b8cdc31a8f2c1"
+    },
+    "pilot-ses.area": {
+      "bytes": 16076,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-ses.area",
+      "sha256": "afa371eedea7a3ceed1eedc75a500445b15213aa820dc22b052282097d98a442"
+    },
+    "pilot-ses.face": {
+      "bytes": 439259,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-ses.face",
+      "sha256": "68d4640332790fbf4ec5d1de5cabb4bbf18e78a19ce9806b98a102edbc156e79"
+    },
+    "pilot-ses.vert": {
+      "bytes": 566916,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-ses.vert",
+      "sha256": "2ad35f68d37666b4655dd331a744b1482f1667175edfb3da618b8cdc31a8f2c1"
+    },
+    "pilot-xyzr-identities.json": {
+      "bytes": 380711,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-xyzr-identities.json",
+      "sha256": "65c179b37fb5fb3567c5d34bbcd67362669c290e0126aff1e901c17cae9e607f"
+    },
+    "pilot.in": {
+      "bytes": 505,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot.in",
+      "sha256": "cb1d01ce8df7a82cb284814f75e9a7c4b6bb5f23ddf88f7b594022aa5f62f6d0"
+    },
+    "pilot.pqr": {
+      "bytes": 44947,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot.pqr",
+      "sha256": "d190e6bed829c6c31a7d519e8b048abd50d1ab655c090cdb57d107df48a71119"
+    },
+    "pilot.xyzr": {
+      "bytes": 24049,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot.xyzr",
+      "sha256": "62726eb33af303f86982ff5d1d33f592079145dbbb9e3481f913e3d21ec74e8c"
+    }
+  },
+  "canonicalization": {
+    "alternate_selection": [],
+    "canonical_atom_records": 327,
+    "discarded_alternate_records": 0,
+    "removed_water_records": 0,
+    "source_atom_records": 327
+  },
+  "commands": [
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/pdb2pqr",
+        "--version"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/pdb2pqr",
+      "executable_sha256": "60a5b756187364cb19145df9d2cdbf87da5f6a221690be34666be7c95030f28b",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "stdout_tail": "pdb2pqr 3.6.1\n",
+      "timeout_seconds": 60,
+      "wall_seconds": 0.42553
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/pdb2pqr",
+        "--help"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/pdb2pqr",
+      "executable_sha256": "60a5b756187364cb19145df9d2cdbf87da5f6a221690be34666be7c95030f28b",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "stdout_tail": "                       False)\n  --include-header      Include pdb header in pqr file. WARNING: The resulting\n                        PQR file will not work with APBS versions prior to 1.5\n                        (default: False)\n\npKa options:\n  Options for titration calculations\n\n  --titration-state-method {propka}\n                        Method used to calculate titration states. If a\n                        titration state method is selected, titratable residue\n                        charge states will be set by the pH value supplied by\n                        --with_ph (default: None)\n  --with-ph PH          pH values to use when applying the results of the\n                        selected pH calculation method. (default: 7.0)\n\nPROPKA invocation options:\n  -f FILENAMES, --file FILENAMES\n                        read data from <filename>, i.e. <filename> is added to\n                        arguments (default: [])\n  -r REFERENCE, --reference REFERENCE\n                        setting which reference to use for stability\n                        calculations [neutral/low-pH] (default: neutral)\n  -c CHAINS, --chain CHAINS\n                        creating the protein with only a specified chain.\n                        Specify \" \" for chains without ID [all] (default:\n                        None)\n  -i TITRATE_ONLY, --titrate_only TITRATE_ONLY\n                        Treat only the specified residues as titratable. Value\n                        should be a comma-separated list of \"chain:resnum\"\n                        values; for example: -i \"A:10,A:11\" (default: None)\n  -t THERMOPHILES, --thermophile THERMOPHILES\n                        defining a thermophile filename; usually used in\n                        'alignment-mutations' (default: None)\n  -a ALIGNMENT, --alignment ALIGNMENT\n                        alignment file connecting <filename> and <thermophile>\n                        [<thermophile>.pir] (default: None)\n  -m MUTATIONS, --mutation MUTATIONS\n                        specifying mutation labels which is used to modify\n                        <filename> according to, e.g. N25R/N181D (default:\n                        None)\n  -p PARAMETERS, --parameters PARAMETERS\n                        set the parameter file (default:\n                        /Users/sashwathselvakumar/Documents/Biohub/antigenify-\n                        providers/lib/python3.11/site-\n                        packages/propka/propka.cfg)\n  --log-level {DEBUG,INFO,WARNING,ERROR,CRITICAL}\n                        logging level verbosity (default: INFO)\n  -o PH, --pH PH        setting pH-value used in e.g. stability calculations\n                        [7.0] (default: 7.0)\n  -w WINDOW WINDOW WINDOW, --window WINDOW WINDOW WINDOW\n                        setting the pH-window to show e.g. stability profiles\n                        [0.0, 14.0, 1.0] (default: (0.0, 14.0, 1.0))\n  -g GRID GRID GRID, --grid GRID GRID GRID\n                        setting the pH-grid to calculate e.g. stability\n                        related properties [0.0, 14.0, 0.1] (default: (0.0,\n                        14.0, 0.1))\n  --mutator MUTATOR     setting approach for mutating <filename>\n                        [alignment/scwrl/jackal] (default: None)\n  --mutator-option MUTATOR_OPTIONS\n                        setting property for mutator [e.g. type=\"side-chain\"]\n                        (default: None)\n  -d, --display-coupled-residues\n                        Displays alternative pKa values due to coupling of\n                        titratable groups (default: False)\n  -l, --reuse-ligand-mol2-files\n                        Reuses the ligand mol2 files allowing the user to\n                        alter ligand bond orders (default: False)\n  -k, --keep-protons    Keep protons in input file (default: False)\n  -q, --quiet           suppress non-warning messages (default: None)\n  --protonate-all       Protonate all atoms (will not influence pKa\n                        calculation) (default: False)\n",
+      "timeout_seconds": 60,
+      "wall_seconds": 0.151692
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/inputgen",
+        "--help"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/inputgen",
+      "executable_sha256": "f8c9fdf1f949238e4d39e356dd4416e86fbd3da880b7209e133a1233aa85b11a",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "stdout_tail": "usage: inputgen [-h] [--asynch] [--split] [--potdx]\n                [--method {para,auto,manual,async}] [--cfac CFAC]\n                [--fadd FADD] [--space SPACE] [--gmemfac GMEMFAC]\n                [--gmemceil GMEMCEIL] [--ofrac OFRAC] [--redfac REDFAC]\n                [--istrng ISTRNG]\n                filename\n\nPDB2PQR v3.6.1: biomolecular structure conversion software. inputgen:\ngenerating APBS input files since (at least) 2004\n\npositional arguments:\n  filename\n\noptions:\n  -h, --help            show this help message and exit\n  --asynch              perform an asynchronous parallel calculation.\n                        (default: False)\n  --split               split an existing parallel input file to multiple\n                        async input files. (default: False)\n  --potdx               create an input to compute an electrostatic potential\n                        map. (default: False)\n  --method {para,auto,manual,async}\n                        force output file to write a specific APBS ELEC\n                        method. (default: None)\n  --cfac CFAC           factor by which to expand molecular dimensions to get\n                        coarse grid dimensions. (default: 1.7)\n  --fadd FADD           amount to add to molecular dimensions to get fine grid\n                        dimensions. (default: 20.0)\n  --space SPACE         desired fine mesh resolution (default: 0.5)\n  --gmemfac GMEMFAC     number of bytes per grid point required for sequential\n                        MG calculation (default: 200)\n  --gmemceil GMEMCEIL   max MB allowed for sequential MG calculation; adjust\n                        this to force the script to perform faster\n                        calculations (which require more parallelism)\n                        (default: 400)\n  --ofrac OFRAC         overlap factor between mesh partitions (parallel)\n                        (default: 0.1)\n  --redfac REDFAC       the maximum factor by which a domain dimension can be\n                        reduced during focusing (default: 0.25)\n  --istrng ISTRNG       Ionic strength (M); Na+ and Cl- ions will be used\n                        (default: None)\n",
+      "timeout_seconds": 60,
+      "wall_seconds": 0.157056
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/obabel",
+        "-V"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/obabel",
+      "executable_sha256": "fd75d9981d566ff560d2b86d4ea04bd8b363bd5599c7d1823e67d32df9269c60",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "stdout_tail": "Open Babel 3.1.0 -- Nov 30 2023 -- 21:04:48\n",
+      "timeout_seconds": 60,
+      "wall_seconds": 0.018709
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/obabel",
+        "-L",
+        "formats"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/obabel",
+      "executable_sha256": "fd75d9981d566ff560d2b86d4ea04bd8b363bd5599c7d1823e67d32df9269c60",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "stdout_tail": "- FASTA format\ng03 -- Gaussian Output [Read-only]\ng09 -- Gaussian Output [Read-only]\ng16 -- Gaussian Output [Read-only]\ng92 -- Gaussian Output [Read-only]\ng94 -- Gaussian Output [Read-only]\ng98 -- Gaussian Output [Read-only]\ngal -- Gaussian Output [Read-only]\ngam -- GAMESS Output [Read-only]\ngamess -- GAMESS Output [Read-only]\ngamin -- GAMESS Input\ngamout -- GAMESS Output [Read-only]\ngau -- Gaussian Input [Write-only]\ngjc -- Gaussian Input [Write-only]\ngjf -- Gaussian Input [Write-only]\ngot -- GULP format [Read-only]\ngpr -- Ghemical format\ngr96 -- GROMOS96 format [Write-only]\ngro -- GRO format\ngukin -- GAMESS-UK Input\ngukout -- GAMESS-UK Output\ngzmat -- Gaussian Z-Matrix Input\nhin -- HyperChem HIN format\nHISTORY -- DL-POLY HISTORY [Read-only]\ninchi -- InChI format\ninchikey -- InChIKey [Write-only]\ninp -- GAMESS Input\nins -- ShelX format [Read-only]\njin -- Jaguar input format\njout -- Jaguar output format [Read-only]\nk -- Compare molecules using InChI [Write-only]\nlmpdat -- The LAMMPS data format [Write-only]\nlog -- Generic Output file format [Read-only]\nlpmd -- LPMD format\nmcdl -- MCDL format\nmcif -- Macromolecular Crystallographic Info\nMDFF -- MDFF format\nmdl -- MDL MOL format\nml2 -- Sybyl Mol2 format\nmmcif -- Macromolecular Crystallographic Info\nmmd -- MacroModel format\nmmod -- MacroModel format\nmna -- Multilevel Neighborhoods of Atoms (MNA) [Write-only]\nmol -- MDL MOL format\nmol2 -- Sybyl Mol2 format\nmold -- Molden format\nmolden -- Molden format\nmolf -- Molden format\nmolreport -- Open Babel molecule report [Write-only]\nmoo -- MOPAC Output format [Read-only]\nmop -- MOPAC Cartesian format\nmopcrt -- MOPAC Cartesian format\nmopin -- MOPAC Internal\nmopout -- MOPAC Output format [Read-only]\nmp -- Molpro input format [Write-only]\nmpc -- MOPAC Cartesian format\nmpd -- MolPrint2D format [Write-only]\nmpo -- Molpro output format [Read-only]\nmpqc -- MPQC output format [Read-only]\nmpqcin -- MPQC simplified input format [Write-only]\nmrv -- Chemical Markup Language\nmsi -- Accelrys/MSI Cerius II MSI format [Read-only]\nmsms -- M.F. Sanner's MSMS input format [Write-only]\nnul -- Outputs nothing [Write-only]\nnw -- NWChem input format [Write-only]\nnwo -- NWChem output format [Read-only]\norca -- ORCA output format [Read-only]\norcainp -- ORCA input format [Write-only]\nout -- Generic Output file format [Read-only]\noutmol -- DMol3 coordinates format\noutput -- Generic Output file format [Read-only]\npaint -- Painter format [Write-only]\npc -- PubChem format [Read-only]\npcjson -- PubChem JSON\npcm -- PCModel Format\npdb -- Protein Data Bank format\npdbqt -- AutoDock PDBQT format\npng -- PNG 2D depiction\npointcloud -- Point cloud on VDW surface [Write-only]\npos -- POS cartesian coordinates format [Read-only]\nPOSCAR -- VASP format\nPOSFF -- MDFF format\npov -- POV-Ray input format [Write-only]\npqr -- PQR format\npqs -- Parallel Quantum Solutions format\nprep -- Amber Prep format [Read-only]\npwscf -- PWscf format [Read-only]\nqcin -- Q-Chem input format [Write-only]\nqcout -- Q-Chem output format [Read-only]\nreport -- Open Babel report format [Write-only]\nres -- ShelX format [Read-only]\nrinchi -- RInChI [Write-only]\nrsmi -- Reaction SMILES format\nrxn -- MDL RXN format\nsd -- MDL MOL format\nsdf -- MDL MOL format\nsiesta -- SIESTA format [Read-only]\nsmi -- SMILES format\nsmiles -- SMILES format\nsmy -- SMILES format using Smiley parser [Read-only]\nstl -- STL 3D-printing format [Write-only]\nsvg -- SVG 2D depiction [Write-only]\nsy2 -- Sybyl Mol2 format\nt41 -- ADF TAPE41 format [Read-only]\ntdd -- Thermo format\ntext -- Read and write raw text\ntherm -- Thermo format\ntmol -- TurboMole Coordinate format\ntxt -- Title format\ntxyz -- Tinker XYZ format\nunixyz -- UniChem XYZ format\nVASP -- VASP format\nvmol -- ViewMol format\nwln -- Wiswesser Line Notation [Read-only]\nxed -- XED format [Write-only]\nxml -- General XML format [Read-only]\nxsf -- XCrySDen Structure Format [Read-only]\nxyz -- XYZ cartesian coordinates format\nyob -- YASARA.org YOB format\nzin -- ZINDO input format [Write-only]\n",
+      "timeout_seconds": 60,
+      "wall_seconds": 0.283708
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/apbs",
+        "--version"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/apbs",
+      "executable_sha256": "b746c2cdf4ef85796e5b726155444ed20e2a9b5f6ec6bea834d5f70f9b8a33dd",
+      "exit_code": 13,
+      "stderr_tail": "APBS 3.4.1\n",
+      "stdout_tail": "\n\n----------------------------------------------------------------------\n    APBS -- Adaptive Poisson-Boltzmann Solver\n    Version APBS 3.4.1\n    \n    Nathan A. Baker (nathan.baker@pnnl.gov)\n    Pacific Northwest National Laboratory\n    \n    Additional contributing authors listed in the code documentation.\n    \n    Copyright (c) 2010-2020 Battelle Memorial Institute. Developed at the Pacific\n    Northwest National Laboratory, operated by Battelle Memorial Institute, Pacific\n    Northwest Division for the U.S. Department of Energy.\n    \n    Portions Copyright (c) 2002-2010, Washington University in St. Louis.\n    Portions Copyright (c) 2002-2020, Nathan A. Baker.\n    Portions Copyright (c) 1999-2002, The Regents of the University of California.\n    Portions Copyright (c) 1995, Michael Holst.\n    All rights reserved.\n    \n    Redistribution and use in source and binary forms, with or without\n    modification, are permitted provided that the following conditions are met:\n    \n    * Redistributions of source code must retain the above copyright notice, this\n      list of conditions and the following disclaimer.\n    \n    * Redistributions in binary form must reproduce the above copyright notice,\n      this list of conditions and the following disclaimer in the documentation\n      and/or other materials provided with the distribution.\n    \n    * Neither the name of the developer nor the names of its contributors may be\n      used to endorse or promote products derived from this software without\n      specific prior written permission.\n    \n    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND\n    ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\n    WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\n    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR\n    ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES\n    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;\n    LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND\n    ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\n    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n----------------------------------------------------------------------\n    APBS uses FETK (the Finite Element ToolKit) to solve the\n    Poisson-Boltzmann equation numerically.  FETK is a portable collection\n    of finite element modeling class libraries developed by the Michael Holst\n    research group and written in an object-oriented form of C.  FEtk is\n    designed to solve general coupled systems of nonlinear partial differential\n    equations using adaptive finite element methods, inexact Newton methods,\n    and algebraic multilevel methods.  More information about FEtk may be found\n    at <http://www.FEtk.ORG>.\n----------------------------------------------------------------------\n    APBS also uses Aqua to solve the Poisson-Boltzmann equation numerically.  \n    Aqua is a modified form of the Holst group PMG library <http://www.FEtk.ORG>\n    which has been modified by Patrice Koehl\n    <http://koehllab.genomecenter.ucdavis.edu/> for improved efficiency and\n    memory usage when solving the Poisson-Boltzmann equation.\n----------------------------------------------------------------------\n    Please cite your use of APBS as:\n\n    Baker NA, Sept D, Joseph S, Holst MJ, McCammon JA. Electrostatics of\n    nanosystems: application to microtubules and the ribosome. Proc.\n    Natl. Acad. Sci. USA 98, 10037-10041 2001.\n    \n\nThis executable compiled on Aug 30 2025 at 23:37:34\n\n",
+      "timeout_seconds": 60,
+      "wall_seconds": 0.021415
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/msms_Arm64_2.6.1",
+        "-h"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/msms_Arm64_2.6.1",
+      "executable_sha256": "1eb597b190f15263eb68ab397fbc44f0c041acf4e18587a538739540232b13c4",
+      "exit_code": 0,
+      "stderr_tail": "Usage : msms parameters \n  -probe_radius float : probe sphere radius, [1.5]\n  -density float      : surface points density, [1.0]\n  -hdensity float     : surface points high density, [3.0]\n  -surface <tses,ases>: triangulated or Analytical SES, [tses]\n  -no_area            : turns off the analytical surface area computation\n  -socketName servicename : socket connection from a client\n  -socketPort portNumber : socket connection from a client\n  -xdr                : use xdr encoding over socket\n  -sinetd             : inetd server connection\n  -noh                : ignore atoms with radius 1.2\n  -no_rest_on_pbr     : no restart if pb. during triangulation\n  -no_rest            : no restart if pb. are encountered\n  -if filename        : sphere input file\n  -of filename        : output for triangulated surface\n  -af filename        : area file\n  -no_header         : do not add comment line to the output\n  -free_vertices      : turns on computation for isolated RS vertices\n  -all_components     : compute all the surfaces components\n  -one_cavity #atoms at1 [at2][at3] : Compute the surface for an internal                        cavity for which at least one atom is specified\n",
+      "stdout_tail": "",
+      "timeout_seconds": 60,
+      "wall_seconds": 0.007587
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/python",
+        "-c",
+        "import mdtraj,propka,sys; print(sys.version); print('MDTraj',mdtraj.__version__); print('PROPKA',getattr(propka,'__version__','unknown'))"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/python3.11",
+      "executable_sha256": "ca6804198d2534d9aad9062ef45dacf855b3ccbcdd50964a73d9af75542859f0",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "stdout_tail": "3.11.16 (main, Sep  2 2026, 23:33:55) [Clang 21.1.8 ]\nMDTraj 1.11.1\nPROPKA 3.5.1\n",
+      "timeout_seconds": 60,
+      "wall_seconds": 0.204124
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/obabel",
+        "-ipdb",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-clean.pdb",
+        "-opdb",
+        "-O",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-openbabel-ph74.pdb",
+        "-p",
+        "7.4",
+        "--errorlevel",
+        "4"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/obabel",
+      "executable_sha256": "fd75d9981d566ff560d2b86d4ea04bd8b363bd5599c7d1823e67d32df9269c60",
+      "exit_code": 0,
+      "stderr_tail": "  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 321)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '90' (atom 321).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 322)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '91' (atom 322).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 323)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '92' (atom 323).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 324)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '93' (atom 324).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 325)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '94' (atom 325).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 326)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '95' (atom 326).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 327)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '96' (atom 327).\n1 molecule converted\n",
+      "stdout_tail": "",
+      "timeout_seconds": 300,
+      "wall_seconds": 0.192349
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/python",
+        "-c",
+        "from openbabel import openbabel as ob; import json,sys; c=ob.OBConversion(); c.SetInFormat('pdb'); m=ob.OBMol(); assert c.ReadFile(m,sys.argv[1]); print(json.dumps({'atom_count':m.NumAtoms(),'formal_charge':m.GetTotalCharge(),'heavy_atom_count':m.NumHvyAtoms(),'hydrogen_count':m.NumAtoms()-m.NumHvyAtoms(),'residue_count':m.NumResidues()}))",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-openbabel-ph74.pdb"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/python3.11",
+      "executable_sha256": "ca6804198d2534d9aad9062ef45dacf855b3ccbcdd50964a73d9af75542859f0",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "stdout_tail": "{\"atom_count\": 640, \"formal_charge\": 0, \"heavy_atom_count\": 327, \"hydrogen_count\": 313, \"residue_count\": 46}\n",
+      "timeout_seconds": 300,
+      "wall_seconds": 0.226161
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/pdb2pqr",
+        "--ff=AMBER",
+        "--ffout=AMBER",
+        "--titration-state-method=propka",
+        "--with-ph=7.4",
+        "--drop-water",
+        "--keep-chain",
+        "--pdb-output=/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-rejected-amber.pdb",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-clean.pdb",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-rejected-amber.pqr"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/pdb2pqr",
+      "executable_sha256": "60a5b756187364cb19145df9d2cdbf87da5f6a221690be34666be7c95030f28b",
+      "exit_code": 0,
+      "stderr_tail": ".00    2.86\n  0.30      3.00    2.83\n  0.40      3.00    2.80\n  0.50      3.00    2.76\n  0.60      3.00    2.71\n  0.70      3.00    2.66\n  0.80      2.99    2.61\n  0.90      2.99    2.55\n  1.00      2.99    2.49\n  1.10      2.99    2.44\n  1.20      2.99    2.38\n  1.30      2.98    2.33\n  1.40      2.98    2.28\n  1.50      2.97    2.23\n  1.60      2.97    2.19\n  1.70      2.96    2.15\n  1.80      2.95    2.12\n  1.90      2.94    2.09\n  2.00      2.92    2.07\n  2.10      2.90    2.04\n  2.20      2.88    2.02\n  2.30      2.85    2.00\n  2.40      2.82    1.98\n  2.50      2.78    1.96\n  2.60      2.73    1.94\n  2.70      2.67    1.91\n  2.80      2.60    1.88\n  2.90      2.53    1.85\n  3.00      2.45    1.81\n  3.10      2.35    1.77\n  3.20      2.25    1.72\n  3.30      2.14    1.66\n  3.40      2.03    1.59\n  3.50      1.91    1.52\n  3.60      1.79    1.43\n  3.70      1.66    1.34\n  3.80      1.53    1.25\n  3.90      1.41    1.15\n  4.00      1.28    1.05\n  4.10      1.16    0.95\n  4.20      1.04    0.85\n  4.30      0.93    0.75\n  4.40      0.82    0.66\n  4.50      0.71    0.57\n  4.60      0.62    0.49\n  4.70      0.53    0.41\n  4.80      0.45    0.35\n  4.90      0.38    0.29\n  5.00      0.31    0.24\n  5.10      0.26    0.20\n  5.20      0.21    0.16\n  5.30      0.17    0.13\n  5.40      0.14    0.10\n  5.50      0.11    0.08\n  5.60      0.09    0.06\n  5.70      0.07    0.05\n  5.80      0.05    0.03\n  5.90      0.04    0.02\n  6.00      0.03    0.01\n  6.10      0.02    0.00\n  6.20      0.01   -0.01\n  6.30     -0.00   -0.02\n  6.40     -0.01   -0.03\n  6.50     -0.02   -0.04\n  6.60     -0.03   -0.06\n  6.70     -0.04   -0.07\n  6.80     -0.05   -0.09\n  6.90     -0.07   -0.12\n  7.00     -0.09   -0.14\n  7.10     -0.11   -0.17\n  7.20     -0.14   -0.21\n  7.30     -0.17   -0.25\n  7.40     -0.20   -0.30\n  7.50     -0.25   -0.35\n  7.60     -0.29   -0.40\n  7.70     -0.34   -0.46\n  7.80     -0.40   -0.52\n  7.90     -0.46   -0.58\n  8.00     -0.52   -0.64\n  8.10     -0.58   -0.69\n  8.20     -0.64   -0.75\n  8.30     -0.71   -0.79\n  8.40     -0.76   -0.84\n  8.50     -0.82   -0.88\n  8.60     -0.88   -0.92\n  8.70     -0.93   -0.95\n  8.80     -0.98   -0.99\n  8.90     -1.04   -1.02\n  9.00     -1.09   -1.06\n  9.10     -1.15   -1.09\n  9.20     -1.22   -1.14\n  9.30     -1.29   -1.18\n  9.40     -1.36   -1.23\n  9.50     -1.45   -1.29\n  9.60     -1.55   -1.36\n  9.70     -1.65   -1.44\n  9.80     -1.76   -1.53\n  9.90     -1.88   -1.62\n 10.00     -2.00   -1.72\n 10.10     -2.11   -1.83\n 10.20     -2.23   -1.94\n 10.30     -2.34   -2.06\n 10.40     -2.44   -2.17\n 10.50     -2.54   -2.28\n 10.60     -2.62   -2.38\n 10.70     -2.70   -2.48\n 10.80     -2.76   -2.57\n 10.90     -2.82   -2.65\n 11.00     -2.88   -2.72\n 11.10     -2.93   -2.78\n 11.20     -2.98   -2.84\n 11.30     -3.02   -2.90\n 11.40     -3.07   -2.95\n 11.50     -3.12   -2.99\n 11.60     -3.17   -3.04\n 11.70     -3.23   -3.09\n 11.80     -3.30   -3.14\n 11.90     -3.38   -3.19\n 12.00     -3.46   -3.24\n 12.10     -3.55   -3.30\n 12.20     -3.66   -3.36\n 12.30     -3.76   -3.42\n 12.40     -3.88   -3.49\n 12.50     -3.99   -3.55\n 12.60     -4.11   -3.62\n 12.70     -4.22   -3.68\n 12.80     -4.33   -3.75\n 12.90     -4.43   -3.81\n 13.00     -4.52   -3.87\n 13.10     -4.60   -3.92\n 13.20     -4.67   -3.98\n 13.30     -4.73   -4.03\n 13.40     -4.78   -4.09\n 13.50     -4.82   -4.14\n 13.60     -4.85   -4.20\n 13.70     -4.88   -4.26\n 13.80     -4.90   -4.33\n 13.90     -4.92   -4.39\n 14.00     -4.94   -4.45\nThe pI is  6.12 (folded) and  6.30 (unfolded)\n\n--------------------------------------------------------------------------------------------------------\nINFO:Applying pKa values at a pH of 7.40:\nINFO:Adding hydrogens to biomolecule.\nINFO:Debumping biomolecule (again).\nINFO:Optimizing hydrogen bonds\nINFO:Applying force field to biomolecule states.\nINFO:Applying custom naming scheme (amber).\nINFO:Regenerating headers.\nINFO:Regenerating PDB lines.\nWARNING:Ignoring 539 header lines in output.\nWARNING:Ignoring 539 header lines in output.\n",
+      "stdout_tail": "",
+      "timeout_seconds": 300,
+      "wall_seconds": 0.261842
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/pdb2pqr",
+        "--ff=CHARMM",
+        "--ffout=CHARMM",
+        "--titration-state-method=propka",
+        "--with-ph=7.4",
+        "--drop-water",
+        "--keep-chain",
+        "--pdb-output=/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-prepared.pdb",
+        "--apbs-input=/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot.in",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-clean.pdb",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot.pqr"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/pdb2pqr",
+      "executable_sha256": "60a5b756187364cb19145df9d2cdbf87da5f6a221690be34666be7c95030f28b",
+      "exit_code": 0,
+      "stderr_tail": "00    2.86\n  0.30      3.00    2.83\n  0.40      3.00    2.80\n  0.50      3.00    2.76\n  0.60      3.00    2.71\n  0.70      3.00    2.66\n  0.80      2.99    2.61\n  0.90      2.99    2.55\n  1.00      2.99    2.49\n  1.10      2.99    2.44\n  1.20      2.99    2.38\n  1.30      2.98    2.33\n  1.40      2.98    2.28\n  1.50      2.97    2.23\n  1.60      2.97    2.19\n  1.70      2.96    2.15\n  1.80      2.95    2.12\n  1.90      2.94    2.09\n  2.00      2.92    2.07\n  2.10      2.90    2.04\n  2.20      2.88    2.02\n  2.30      2.85    2.00\n  2.40      2.82    1.98\n  2.50      2.78    1.96\n  2.60      2.73    1.94\n  2.70      2.67    1.91\n  2.80      2.60    1.88\n  2.90      2.53    1.85\n  3.00      2.45    1.81\n  3.10      2.35    1.77\n  3.20      2.25    1.72\n  3.30      2.14    1.66\n  3.40      2.03    1.59\n  3.50      1.91    1.52\n  3.60      1.79    1.43\n  3.70      1.66    1.34\n  3.80      1.53    1.25\n  3.90      1.41    1.15\n  4.00      1.28    1.05\n  4.10      1.16    0.95\n  4.20      1.04    0.85\n  4.30      0.93    0.75\n  4.40      0.82    0.66\n  4.50      0.71    0.57\n  4.60      0.62    0.49\n  4.70      0.53    0.41\n  4.80      0.45    0.35\n  4.90      0.38    0.29\n  5.00      0.31    0.24\n  5.10      0.26    0.20\n  5.20      0.21    0.16\n  5.30      0.17    0.13\n  5.40      0.14    0.10\n  5.50      0.11    0.08\n  5.60      0.09    0.06\n  5.70      0.07    0.05\n  5.80      0.05    0.03\n  5.90      0.04    0.02\n  6.00      0.03    0.01\n  6.10      0.02    0.00\n  6.20      0.01   -0.01\n  6.30     -0.00   -0.02\n  6.40     -0.01   -0.03\n  6.50     -0.02   -0.04\n  6.60     -0.03   -0.06\n  6.70     -0.04   -0.07\n  6.80     -0.05   -0.09\n  6.90     -0.07   -0.12\n  7.00     -0.09   -0.14\n  7.10     -0.11   -0.17\n  7.20     -0.14   -0.21\n  7.30     -0.17   -0.25\n  7.40     -0.20   -0.30\n  7.50     -0.25   -0.35\n  7.60     -0.29   -0.40\n  7.70     -0.34   -0.46\n  7.80     -0.40   -0.52\n  7.90     -0.46   -0.58\n  8.00     -0.52   -0.64\n  8.10     -0.58   -0.69\n  8.20     -0.64   -0.75\n  8.30     -0.71   -0.79\n  8.40     -0.76   -0.84\n  8.50     -0.82   -0.88\n  8.60     -0.88   -0.92\n  8.70     -0.93   -0.95\n  8.80     -0.98   -0.99\n  8.90     -1.04   -1.02\n  9.00     -1.09   -1.06\n  9.10     -1.15   -1.09\n  9.20     -1.22   -1.14\n  9.30     -1.29   -1.18\n  9.40     -1.36   -1.23\n  9.50     -1.45   -1.29\n  9.60     -1.55   -1.36\n  9.70     -1.65   -1.44\n  9.80     -1.76   -1.53\n  9.90     -1.88   -1.62\n 10.00     -2.00   -1.72\n 10.10     -2.11   -1.83\n 10.20     -2.23   -1.94\n 10.30     -2.34   -2.06\n 10.40     -2.44   -2.17\n 10.50     -2.54   -2.28\n 10.60     -2.62   -2.38\n 10.70     -2.70   -2.48\n 10.80     -2.76   -2.57\n 10.90     -2.82   -2.65\n 11.00     -2.88   -2.72\n 11.10     -2.93   -2.78\n 11.20     -2.98   -2.84\n 11.30     -3.02   -2.90\n 11.40     -3.07   -2.95\n 11.50     -3.12   -2.99\n 11.60     -3.17   -3.04\n 11.70     -3.23   -3.09\n 11.80     -3.30   -3.14\n 11.90     -3.38   -3.19\n 12.00     -3.46   -3.24\n 12.10     -3.55   -3.30\n 12.20     -3.66   -3.36\n 12.30     -3.76   -3.42\n 12.40     -3.88   -3.49\n 12.50     -3.99   -3.55\n 12.60     -4.11   -3.62\n 12.70     -4.22   -3.68\n 12.80     -4.33   -3.75\n 12.90     -4.43   -3.81\n 13.00     -4.52   -3.87\n 13.10     -4.60   -3.92\n 13.20     -4.67   -3.98\n 13.30     -4.73   -4.03\n 13.40     -4.78   -4.09\n 13.50     -4.82   -4.14\n 13.60     -4.85   -4.20\n 13.70     -4.88   -4.26\n 13.80     -4.90   -4.33\n 13.90     -4.92   -4.39\n 14.00     -4.94   -4.45\nThe pI is  6.12 (folded) and  6.30 (unfolded)\n\n--------------------------------------------------------------------------------------------------------\nINFO:Applying pKa values at a pH of 7.40:\nINFO:Adding hydrogens to biomolecule.\nINFO:Debumping biomolecule (again).\nINFO:Optimizing hydrogen bonds\nINFO:Applying force field to biomolecule states.\nINFO:Applying custom naming scheme (charmm).\nINFO:Regenerating headers.\nINFO:Regenerating PDB lines.\nWARNING:Ignoring 543 header lines in output.\nWARNING:Ignoring 543 header lines in output.\n",
+      "stdout_tail": "",
+      "timeout_seconds": 300,
+      "wall_seconds": 0.25955
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/msms_Arm64_2.6.1",
+        "-if",
+        "pilot.xyzr",
+        "-of",
+        "pilot-ses-recovery-investigation",
+        "-af",
+        "pilot-ses-recovery-investigation.area",
+        "-probe_radius",
+        "1.4",
+        "-density",
+        "3.0"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/msms_Arm64_2.6.1",
+      "executable_sha256": "1eb597b190f15263eb68ab397fbc44f0c041acf4e18587a538739540232b13c4",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "stdout_tail": "MSMS 2.6.1 started on Sashwaths-MacBook-Air.local\nCopyright M.F. Sanner (1994)\nCompilation flags -O3 -DVERBOSE -DTIMING -DFUNCPROTO -target arm64-apple-macos11 \nINPUT  pilot.xyzr 642 spheres 0 collision only, radii  0.225 to  2.275\nPARAM  Probe_radius  1.400 density  3.000 hdensity  3.000\nANALYTICAL SURFACE AREA :\n    Comp. probe_radius,   reent,    toric,   contact    SES       SAS\n      0       1.400     453.374   955.200   970.804  2379.377  3055.414\nNUMERICAL VOLUMES AND AREA\n    Comp. probe_radius SES_volume SES_area)\n       0      1.40     5661.857   2345.369\n    Total ses_volume:  5661.857\nMSMS terminated normally\n",
+      "timeout_seconds": 300,
+      "wall_seconds": 0.052131
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/msms_Arm64_2.6.1",
+        "-if",
+        "pilot.xyzr",
+        "-of",
+        "pilot-ses",
+        "-af",
+        "pilot-ses.area",
+        "-probe_radius",
+        "1.4",
+        "-density",
+        "3.0",
+        "-no_rest"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/msms_Arm64_2.6.1",
+      "executable_sha256": "1eb597b190f15263eb68ab397fbc44f0c041acf4e18587a538739540232b13c4",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "stdout_tail": "MSMS 2.6.1 started on Sashwaths-MacBook-Air.local\nCopyright M.F. Sanner (1994)\nCompilation flags -O3 -DVERBOSE -DTIMING -DFUNCPROTO -target arm64-apple-macos11 \nINPUT  pilot.xyzr 642 spheres 0 collision only, radii  0.225 to  2.275\nPARAM  Probe_radius  1.400 density  3.000 hdensity  3.000\nANALYTICAL SURFACE AREA :\n    Comp. probe_radius,   reent,    toric,   contact    SES       SAS\n      0       1.400     453.374   955.200   970.804  2379.377  3055.414\nNUMERICAL VOLUMES AND AREA\n    Comp. probe_radius SES_volume SES_area)\n       0      1.40     5661.857   2345.369\n    Total ses_volume:  5661.857\nMSMS terminated normally\n",
+      "timeout_seconds": 300,
+      "wall_seconds": 0.049028
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/inputgen",
+        "--potdx",
+        "--method",
+        "auto",
+        "pilot.pqr"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/inputgen",
+      "executable_sha256": "f8c9fdf1f949238e4d39e356dd4416e86fbd3da880b7209e133a1233aa85b11a",
+      "exit_code": 1,
+      "stderr_tail": "Traceback (most recent call last):\n  File \"/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/inputgen\", line 10, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/pdb2pqr/inputgen.py\", line 389, in main\n    output_path = path.parent + path.stem + Path(\".in\")\n                  ~~~~~~~~~~~~^~~~~~~~~~~\nTypeError: unsupported operand type(s) for +: 'PosixPath' and 'str'\n",
+      "stdout_tail": "",
+      "timeout_seconds": 300,
+      "wall_seconds": 0.155779
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/apbs",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-locked.in"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/apbs",
+      "executable_sha256": "b746c2cdf4ef85796e5b726155444ed20e2a9b5f6ec6bea834d5f70f9b8a33dd",
+      "exit_code": 0,
+      "stderr_tail": "",
+      "stdout_tail": "d to solve general coupled systems of nonlinear partial differential\n    equations using adaptive finite element methods, inexact Newton methods,\n    and algebraic multilevel methods.  More information about FEtk may be found\n    at <http://www.FEtk.ORG>.\n----------------------------------------------------------------------\n    APBS also uses Aqua to solve the Poisson-Boltzmann equation numerically.  \n    Aqua is a modified form of the Holst group PMG library <http://www.FEtk.ORG>\n    which has been modified by Patrice Koehl\n    <http://koehllab.genomecenter.ucdavis.edu/> for improved efficiency and\n    memory usage when solving the Poisson-Boltzmann equation.\n----------------------------------------------------------------------\n    Please cite your use of APBS as:\n\n    Baker NA, Sept D, Joseph S, Holst MJ, McCammon JA. Electrostatics of\n    nanosystems: application to microtubules and the ribosome. Proc.\n    Natl. Acad. Sci. USA 98, 10037-10041 2001.\n    \n\nThis executable compiled on Aug 30 2025 at 23:37:34\n\nParsing input file /Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-locked.in...\nrank 0 size 1...\nParsed input file.\nGot paths for 1 molecules\nReading PQR-format atom data from pilot.pqr.\n  642 atoms\n  Centered at (1.042e+01, 1.020e+01, 6.546e+00)\n  Net charge 4.88e-15 e\nPreparing to run 2 PBE calculations.\n----------------------------------------\nCALCULATION #1: MULTIGRID\n  Setting up problem...\n  Vpbe_ctor:  Using max ion radius (1.875 A) for exclusion function\n  Debye length:  7.8566 A\n  Current memory usage:  217.494 MB total, 217.494 MB high water\n  Using cubic spline charge discretization.\n  Grid dimensions: 97 x 97 x 97\n  Grid spacings: 0.548 x 0.456 x 0.548\n  Grid lengths: 52.566 x 43.818 x 52.623\n  Grid center: (10.418, 10.195, 6.546)\n  Multigrid levels: 4\n  Molecule ID: 1\n  Linearized traditional PBE\n  Single Debye-Huckel sphere boundary conditions\n  2 ion species (0.150 M ionic strength):\n    1.815 A-radius, -1.000 e-charge, 0.150 M concentration\n    1.875 A-radius, 1.000 e-charge, 0.150 M concentration\n  Solute dielectric: 2.000\n  Solvent dielectric: 78.540\n  Using \"molecular\" surface definition;harmonic average smoothing\n  Solvent probe radius: 1.400 A\n  Temperature:  298.150 K\n  Electrostatic energies will be calculated\n  Total electrostatic energy = 2.927732169144E+04 kJ/mol\n  Calculating forces...\n----------------------------------------\nCALCULATION #2: MULTIGRID\n  Setting up problem...\n  Vpbe_ctor:  Using max ion radius (1.875 A) for exclusion function\n  Debye length:  7.8566 A\n  Current memory usage:  217.494 MB total, 433.015 MB high water\n  Using cubic spline charge discretization.\n  Grid dimensions: 97 x 97 x 97\n  Grid spacings: 0.530 x 0.456 x 0.531\n  Grid lengths: 50.921 x 43.818 x 50.955\n  Grid center: (10.418, 10.195, 6.546)\n  Multigrid levels: 4\n  Molecule ID: 1\n  Linearized traditional PBE\n  Boundary conditions from focusing\n  2 ion species (0.150 M ionic strength):\n    1.815 A-radius, -1.000 e-charge, 0.150 M concentration\n    1.875 A-radius, 1.000 e-charge, 0.150 M concentration\n  Solute dielectric: 2.000\n  Solvent dielectric: 78.540\n  Using \"molecular\" surface definition;harmonic average smoothing\n  Solvent probe radius: 1.400 A\n  Temperature:  298.150 K\n  Electrostatic energies will be calculated\n  Potential to be written to pilot-potential.dx\n  Total electrostatic energy = 3.072533549352E+04 kJ/mol\n  Calculating forces...\n  Writing potential to pilot-potential.dx\n----------------------------------------\nPRINT STATEMENTS\n\nprint energy 1 end\n  Local net energy (PE 0) = 3.072533549352E+04 kJ/mol\n  Global net ELEC energy = 3.072533549352E+04 kJ/mol\n----------------------------------------\nCLEANING UP AND SHUTTING DOWN...\nDestroying force arrays.\nNo energy arrays to destroy.\nDestroying multigrid structures.\nDestroying finite element structures.\nDestroying 1 molecules\nFinal memory usage:  0.001 MB total, 433.015 MB high water\n\n\nThanks for using APBS!\n\n",
+      "timeout_seconds": 600,
+      "wall_seconds": 1.158857
+    },
+    {
+      "argv": [
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/python",
+        "-c",
+        "import json,mdtraj as md,numpy as np,sys; t=md.load_pdb(sys.argv[1]); a=md.shrake_rupley(t,probe_radius=0.14,n_sphere_points=960,mode='atom'); np.save(sys.argv[2],a); atoms=[{'index':x.index,'serial':x.serial,'name':x.name,'element':x.element.symbol if x.element else None,'residue_name':x.residue.name,'residue_number':x.residue.resSeq,'chain_index':x.residue.chain.index} for x in t.topology.atoms]; bonds=[[x.index,y.index] for x,y in t.topology.bonds]; json.dump({'n_atoms':t.n_atoms,'n_residues':t.n_residues,'shape':list(a.shape),'sum_nm2':float(a.sum()),'atoms':atoms,'bonds':bonds},open(sys.argv[3],'w'),indent=2)",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-prepared.pdb",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-sasa-nm2.npy",
+        "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn/pilot-mdtraj.json"
+      ],
+      "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/1crn",
+      "executable": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/python3.11",
+      "executable_sha256": "ca6804198d2534d9aad9062ef45dacf855b3ccbcdd50964a73d9af75542859f0",
+      "exit_code": 0,
+      "stderr_tail": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM      3  C   THR A   1      15.685  12.755   5.133  1.00  9.19      1CRN  +72, ATOM      2  CA  TER A   1      16.967  12.784   4.338  1.00 10.80      1CRN  +71)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM      8  HT1 TER A   1      17.115  13.932   2.646  1.00  0.00      1CRN H+70, ATOM      7  CG2 THR A   1      18.150  11.546   6.304  1.00 14.23      1CRN  +76)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM     10  HB  THR A   1      18.142  13.494   5.933  1.00  0.00      1CRN H+70, ATOM      9  HA  TER A   1      16.944  12.070   3.646  1.00  0.00      1CRN H+70)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM     14  HT2 TER A   1      16.226  14.625   3.824  1.00  0.00      1CRN H+70, ATOM     13 HG23 THR A   1      19.083  11.333   6.609  1.00  0.00      1CRN H+70)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM     16  HG1 THR A   1      19.855  13.646   4.713  1.00  0.00      1CRN H+70, ATOM     15  HT3 TER A   1      17.852  14.591   3.943  1.00  0.00      1CRN H+70)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM    630  C   TER A  46      13.311   5.853  11.455  1.00  6.61      1CRN 3+90, ATOM    629  CA  ASN A  46      13.512   5.395  12.878  1.00  6.15      1CRN 3+89)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM    632  CB  ASN A  46      12.266   4.769  13.501  1.00  7.27      1CRN 3+92, ATOM    631  OT1 TER A  46      13.733   6.929  11.026  1.00  7.18      1CRN 3+91)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM    634  OT2 TER A  46      12.703   4.973  10.746  1.00  7.86      1CRN 3+96, ATOM    633  CG  ASN A  46      12.538   4.304  14.922  1.00  7.98      1CRN 3+93)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM    635  HN  ASN A  46      13.360   7.319  13.967  1.00  0.00      1CRN H+88, ATOM    634  OT2 TER A  46      12.703   4.973  10.746  1.00  7.86      1CRN 3+96)\n  warnings.warn(\n",
+      "stdout_tail": "",
+      "timeout_seconds": 300,
+      "wall_seconds": 0.173431
+    }
+  ],
+  "executables": {
+    "apbs": {
+      "bytes": 1220912,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/apbs",
+      "sha256": "b746c2cdf4ef85796e5b726155444ed20e2a9b5f6ec6bea834d5f70f9b8a33dd"
+    },
+    "inputgen": {
+      "bytes": 280,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/inputgen",
+      "sha256": "f8c9fdf1f949238e4d39e356dd4416e86fbd3da880b7209e133a1233aa85b11a"
+    },
+    "msms": {
+      "bytes": 282621,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/msms_Arm64_2.6.1",
+      "sha256": "1eb597b190f15263eb68ab397fbc44f0c041acf4e18587a538739540232b13c4"
+    },
+    "obabel": {
+      "bytes": 75776,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/obabel",
+      "sha256": "fd75d9981d566ff560d2b86d4ea04bd8b363bd5599c7d1823e67d32df9269c60"
+    },
+    "pdb2pqr": {
+      "bytes": 302,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/pdb2pqr",
+      "sha256": "60a5b756187364cb19145df9d2cdbf87da5f6a221690be34666be7c95030f28b"
+    },
+    "python": {
+      "bytes": 6024192,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/python3.11",
+      "sha256": "ca6804198d2534d9aad9062ef45dacf855b3ccbcdd50964a73d9af75542859f0"
+    }
+  },
+  "gate": "real scientific preparation providers",
+  "identity_mapping": {
+    "added_heavy_atoms": 0,
+    "added_hydrogens": 315,
+    "added_hydrogens_with_parent": 315,
+    "forcefield_rename_count": 22,
+    "forcefield_renames": [
+      {
+        "mapping_method": "single blank input chain normalized to A with exact residue/insertion-code/atom-name/coordinate",
+        "original_atom_name": "N",
+        "original_residue_name": "THR",
+        "original_serial": 1,
+        "prepared_atom_id": "A:1:.:TER:N:1",
+        "prepared_atom_name": "N",
+        "prepared_residue_name": "TER"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A with exact residue/insertion-code/atom-name/coordinate",
+        "original_atom_name": "CA",
+        "original_residue_name": "THR",
+        "original_serial": 2,
+        "prepared_atom_id": "A:1:.:TER:CA:2",
+        "prepared_atom_name": "CA",
+        "prepared_residue_name": "TER"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CB",
+        "original_residue_name": "CYS",
+        "original_serial": 19,
+        "prepared_atom_id": "A:3:.:ISU:1CB:35",
+        "prepared_atom_name": "1CB",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "SG",
+        "original_residue_name": "CYS",
+        "original_serial": 20,
+        "prepared_atom_id": "A:3:.:ISU:1SG:36",
+        "prepared_atom_name": "1SG",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CB",
+        "original_residue_name": "CYS",
+        "original_serial": 25,
+        "prepared_atom_id": "A:4:.:ISU:1CB:45",
+        "prepared_atom_name": "1CB",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "SG",
+        "original_residue_name": "CYS",
+        "original_serial": 26,
+        "prepared_atom_id": "A:4:.:ISU:1SG:46",
+        "prepared_atom_name": "1SG",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CD1",
+        "original_residue_name": "ILE",
+        "original_serial": 47,
+        "prepared_atom_id": "A:7:.:ILE:CD:83",
+        "prepared_atom_name": "CD",
+        "prepared_residue_name": "ILE"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CB",
+        "original_residue_name": "CYS",
+        "original_serial": 115,
+        "prepared_atom_id": "A:16:.:ISU:1CB:224",
+        "prepared_atom_name": "1CB",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "SG",
+        "original_residue_name": "CYS",
+        "original_serial": 116,
+        "prepared_atom_id": "A:16:.:ISU:1SG:225",
+        "prepared_atom_name": "1SG",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CD1",
+        "original_residue_name": "ILE",
+        "original_serial": 182,
+        "prepared_atom_id": "A:25:.:ILE:CD:354",
+        "prepared_atom_name": "CD",
+        "prepared_residue_name": "ILE"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CB",
+        "original_residue_name": "CYS",
+        "original_serial": 187,
+        "prepared_atom_id": "A:26:.:ISU:1CB:370",
+        "prepared_atom_name": "1CB",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "SG",
+        "original_residue_name": "CYS",
+        "original_serial": 188,
+        "prepared_atom_id": "A:26:.:ISU:1SG:371",
+        "prepared_atom_name": "1SG",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CB",
+        "original_residue_name": "CYS",
+        "original_serial": 228,
+        "prepared_atom_id": "A:32:.:ISU:1CB:446",
+        "prepared_atom_name": "1CB",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "SG",
+        "original_residue_name": "CYS",
+        "original_serial": 229,
+        "prepared_atom_id": "A:32:.:ISU:1SG:447",
+        "prepared_atom_name": "1SG",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CD1",
+        "original_residue_name": "ILE",
+        "original_serial": 237,
+        "prepared_atom_id": "A:33:.:ILE:CD:459",
+        "prepared_atom_name": "CD",
+        "prepared_residue_name": "ILE"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CD1",
+        "original_residue_name": "ILE",
+        "original_serial": 245,
+        "prepared_atom_id": "A:34:.:ILE:CD:478",
+        "prepared_atom_name": "CD",
+        "prepared_residue_name": "ILE"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CD1",
+        "original_residue_name": "ILE",
+        "original_serial": 253,
+        "prepared_atom_id": "A:35:.:ILE:CD:497",
+        "prepared_atom_name": "CD",
+        "prepared_residue_name": "ILE"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "CB",
+        "original_residue_name": "CYS",
+        "original_serial": 281,
+        "prepared_atom_id": "A:40:.:ISU:1CB:558",
+        "prepared_atom_name": "1CB",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "SG",
+        "original_residue_name": "CYS",
+        "original_serial": 282,
+        "prepared_atom_id": "A:40:.:ISU:1SG:559",
+        "prepared_atom_name": "1SG",
+        "prepared_residue_name": "ISU"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A with exact residue/insertion-code/atom-name/coordinate",
+        "original_atom_name": "C",
+        "original_residue_name": "ASN",
+        "original_serial": 321,
+        "prepared_atom_id": "A:46:.:TER:C:630",
+        "prepared_atom_name": "C",
+        "prepared_residue_name": "TER"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "O",
+        "original_residue_name": "ASN",
+        "original_serial": 322,
+        "prepared_atom_id": "A:46:.:TER:OT1:631",
+        "prepared_atom_name": "OT1",
+        "prepared_residue_name": "TER"
+      },
+      {
+        "mapping_method": "single blank input chain normalized to A/residue/insertion-code/exact-coordinate",
+        "original_atom_name": "OXT",
+        "original_residue_name": "ASN",
+        "original_serial": 327,
+        "prepared_atom_id": "A:46:.:TER:OT2:634",
+        "prepared_atom_name": "OT2",
+        "prepared_residue_name": "TER"
+      }
+    ],
+    "hydrogen_parent_mapping_methods": {
+      "MDTraj topology bond": 290,
+      "unique nearest heavy atom within same chain/residue and 1.25 angstrom": 25
+    },
+    "prepared_atom_count": 642,
+    "prepared_residue_count": 54,
+    "raw_sidecar": {
+      "artifact": "pilot-identity-mapping.json",
+      "sha256": "769b9f82284e060d672a1455f0b905394205d3dc92c7320410d2dfbedb3e09ba"
+    },
+    "retained_input_atoms": 327,
+    "unmapped_original_atoms": 0,
+    "unmapped_sasa_atoms": 0,
+    "unmapped_ses_vertices": 0
+  },
+  "licenses": {
+    "APBS": {
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/Electrostatics/apbs"
+    },
+    "MDTraj": {
+      "license": "LGPL-2.1-or-later",
+      "url": "https://github.com/mdtraj/mdtraj"
+    },
+    "MSMS": {
+      "redistribution": "external executable only; binary is not copied into this repository",
+      "terms": "free for academic research and teaching; commercial researchers must contact Michel Sanner",
+      "url": "https://ccsb.scripps.edu/msms/license/"
+    },
+    "Open Babel": {
+      "license": "GPL-2.0-only",
+      "url": "https://openbabel.org/"
+    },
+    "PDB2PQR": {
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/Electrostatics/pdb2pqr"
+    }
+  },
+  "outputs": {
+    "potential": {
+      "counts": [
+        97,
+        97,
+        97
+      ],
+      "deltas": [
+        [
+          0.5304271,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.4564323,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.5307812
+        ]
+      ],
+      "format": "OpenDX",
+      "item_count": 912673,
+      "maximum": 378.083,
+      "minimum": -660.4257,
+      "origin": [
+        -15.043,
+        -11.71375,
+        -18.932
+      ]
+    },
+    "sasa": {
+      "atom_count": 642,
+      "mapped_atom_count": 642,
+      "probe_radius_nm": 0.14,
+      "residue_count": 55,
+      "shape": [
+        1,
+        642
+      ],
+      "sphere_points": 960,
+      "sum_nm2": 30.479766845703125,
+      "topology_name_normalization_count": 110,
+      "units": "nm^2"
+    },
+    "ses": {
+      "area_atom_count": 642,
+      "atom_sas_area_sum_angstrom2": 3055.4146000000014,
+      "atom_ses_area_sum_angstrom2": 2379.3768,
+      "boundary_edge_count": 0,
+      "closed_manifold": true,
+      "closest_sphere_max": 640,
+      "closest_sphere_min": 1,
+      "definition": "solvent-excluded surface",
+      "face_count": 14166,
+      "mesh_area_angstrom2": 2345.35962960906,
+      "mesh_to_analytical_area_relative_difference": 0.014296672301310162,
+      "nonmanifold_edge_count": 0,
+      "radius_policy": "strict input radii; MSMS -no_rest disables automatic radius inflation",
+      "recovery_investigation": {
+        "mapped_radius_changes": [],
+        "reason": "default MSMS run retained all input radii",
+        "status": "not_selected"
+      },
+      "units": "angstrom",
+      "unmapped_vertex_count": 0,
+      "vertex_count": 7085,
+      "volume_angstrom3": 5661.857
+    }
+  },
+  "packages": {
+    "apbs": {
+      "build": "py311h1b32347_3",
+      "channel": "https://conda.anaconda.org/schrodinger/osx-arm64",
+      "metadata_sha256": "6cc449a58191547d667702b035a016fc3faee2611dd21efdfb70e8742e9a054e",
+      "name": "apbs",
+      "url": "https://conda.anaconda.org/schrodinger/osx-arm64/apbs-3.4.1-py311h1b32347_3.conda",
+      "version": "3.4.1"
+    },
+    "mdtraj": {
+      "build": "py311h3e83387_2",
+      "channel": "https://conda.anaconda.org/conda-forge/osx-arm64",
+      "metadata_sha256": "028fb3cef31f674e891d060ba350124704e695a95d26f067b9e0bf112d9f8c16",
+      "name": "mdtraj",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/mdtraj-1.11.1-py311h3e83387_2.conda",
+      "version": "1.11.1"
+    },
+    "openbabel": {
+      "build": "py311h292ccdb_9",
+      "channel": "https://conda.anaconda.org/conda-forge/osx-arm64",
+      "metadata_sha256": "8eca247d813efaec32286857bd8beec2423aa42994b2417366979503c74ca534",
+      "name": "openbabel",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/openbabel-3.1.1-py311h292ccdb_9.conda",
+      "version": "3.1.1"
+    },
+    "pdb2pqr": {
+      "build": "pyhd8ed1ab_1",
+      "channel": "https://conda.anaconda.org/conda-forge/noarch",
+      "metadata_sha256": "4cae5bf08125be95262deb7c5d2b3af7c57a423787a1c5594ba28fdd6df5a8da",
+      "name": "pdb2pqr",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/pdb2pqr-3.6.1-pyhd8ed1ab_1.conda",
+      "version": "3.6.1"
+    },
+    "propka": {
+      "build": "pyhecae5ae_2",
+      "channel": "https://conda.anaconda.org/conda-forge/noarch",
+      "metadata_sha256": "08d709f47a2a70d11d017220eab84395a4b890dc23427bdb286e67a47ecace2f",
+      "name": "propka",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/propka-3.5.1-pyhecae5ae_2.conda",
+      "version": "3.5.1"
+    },
+    "python": {
+      "build": "hd05a0c4_2_cpython",
+      "channel": "https://conda.anaconda.org/conda-forge/osx-arm64",
+      "metadata_sha256": "633da5579f40f361f6408a8688cff9212da28ad7f740eb8ffbe5d3ebaab8c187",
+      "name": "python",
+      "url": "https://conda.anaconda.org/conda-forge/osx-arm64/python-3.11.16-hd05a0c4_2_cpython.conda",
+      "version": "3.11.16"
+    }
+  },
+  "parameter_files": {
+    "AMBER.DAT": {
+      "bytes": 62935,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/pdb2pqr/dat/AMBER.DAT",
+      "sha256": "0c72aeb304181797beba6214c1ae8a028e4d27567c51d42b7ace9df92b8eaed7"
+    },
+    "AMBER.names": {
+      "bytes": 1949,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/pdb2pqr/dat/AMBER.names",
+      "sha256": "dd4dad39eccd95243d2682b57dc061227ac64548c803c38a2803e908d7137721"
+    },
+    "CHARMM.DAT": {
+      "bytes": 66828,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/pdb2pqr/dat/CHARMM.DAT",
+      "sha256": "bd737b34e7e8374108730af62986feba83555bd6ce96ea339b13fcca5d8ab184"
+    },
+    "CHARMM.names": {
+      "bytes": 7123,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/pdb2pqr/dat/CHARMM.names",
+      "sha256": "74f9870726c7a042adbb56177f9e6e9785751a9a1786edab604ea93fca82e3ba"
+    },
+    "HYDROGENS.xml": {
+      "bytes": 4602,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/pdb2pqr/dat/HYDROGENS.xml",
+      "sha256": "41d1da2e203e75a2cde6516f81e3a2e814f3e7e707c311e8d7bfbeb636b2d7f3"
+    },
+    "TOPOLOGY.xml": {
+      "bytes": 65267,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/pdb2pqr/dat/TOPOLOGY.xml",
+      "sha256": "07483f2bb72372ae1683cab0e9904352c327c53cfe91509c9f2ab25284fb8752"
+    },
+    "phmodel.txt": {
+      "bytes": 7130,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/share/openbabel/3.1.0/phmodel.txt",
+      "sha256": "fb291c7f8042c9fd3a8efda5f7ec5d4cec21886188785f6c8584af86b21f0ab5"
+    },
+    "propka.cfg": {
+      "bytes": 11837,
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/propka/propka.cfg",
+      "sha256": "354298a0fb5d1e0d0c7cf3ea9dea117875cd6acbcf72e2dda955578a0417d2e0"
+    }
+  },
+  "platform": {
+    "machine": "arm64",
+    "platform": "macOS-26.4.1-arm64-arm-64bit",
+    "release": "25.4.0",
+    "system": "Darwin"
+  },
+  "preparation": {
+    "inputgen_cli": {
+      "diagnostic": "PDB2PQR 3.6.1 inputgen CLI raises TypeError while constructing its output path; the supported pdb2pqr --apbs-input path invokes the same inputgen sizing classes and generated pilot.in.",
+      "exit_code": 1,
+      "status": "known_failure"
+    },
+    "openbabel": {
+      "atom_count": 640,
+      "formal_charge": 0,
+      "heavy_atom_count": 327,
+      "hydrogen_count": 313,
+      "residue_count": 46
+    },
+    "parameterization": "CHARMM",
+    "pdb2pqr_net_charge": 1.7763568394002505e-15,
+    "rejected_amber_probe": {
+      "atom_count": 642,
+      "interpretation": "Legitimate installed AMBER parameter semantics; not a forcefield bug.",
+      "nonpositive_atoms": [
+        {
+          "altloc": "",
+          "atom_name": "HG1",
+          "chain": "A",
+          "element": "",
+          "insertion_code": "",
+          "radius_angstrom": 0.0,
+          "residue_name": "THR",
+          "residue_number": 1,
+          "serial": 16,
+          "stable_id": "A:1:.:THR:HG1:16",
+          "xyz_angstrom": [
+            19.855,
+            13.646,
+            4.713
+          ]
+        },
+        {
+          "altloc": "",
+          "atom_name": "HG1",
+          "chain": "A",
+          "element": "",
+          "insertion_code": "",
+          "radius_angstrom": 0.0,
+          "residue_name": "THR",
+          "residue_number": 2,
+          "serial": 30,
+          "stable_id": "A:2:.:THR:HG1:30",
+          "xyz_angstrom": [
+            13.089,
+            9.197,
+            3.975
+          ]
+        },
+        {
+          "altloc": "",
+          "atom_name": "HG",
+          "chain": "A",
+          "element": "",
+          "insertion_code": "",
+          "radius_angstrom": 0.0,
+          "residue_name": "SER",
+          "residue_number": 6,
+          "serial": 75,
+          "stable_id": "A:6:.:SER:HG:75",
+          "xyz_angstrom": [
+            6.068,
+            6.181,
+            14.877
+          ]
+        },
+        {
+          "altloc": "",
+          "atom_name": "HG",
+          "chain": "A",
+          "element": "",
+          "insertion_code": "",
+          "radius_angstrom": 0.0,
+          "residue_name": "SER",
+          "residue_number": 11,
+          "serial": 155,
+          "stable_id": "A:11:.:SER:HG:155",
+          "xyz_angstrom": [
+            7.347,
+            0.259,
+            9.774
+          ]
+        },
+        {
+          "altloc": "",
+          "atom_name": "HG1",
+          "chain": "A",
+          "element": "",
+          "insertion_code": "",
+          "radius_angstrom": 0.0,
+          "residue_name": "THR",
+          "residue_number": 21,
+          "serial": 307,
+          "stable_id": "A:21:.:THR:HG1:307",
+          "xyz_angstrom": [
+            2.288,
+            8.286,
+            -2.165
+          ]
+        },
+        {
+          "altloc": "",
+          "atom_name": "HG1",
+          "chain": "A",
+          "element": "",
+          "insertion_code": "",
+          "radius_angstrom": 0.0,
+          "residue_name": "THR",
+          "residue_number": 28,
+          "serial": 399,
+          "stable_id": "A:28:.:THR:HG1:399",
+          "xyz_angstrom": [
+            2.025,
+            15.319,
+            4.984
+          ]
+        },
+        {
+          "altloc": "",
+          "atom_name": "HH",
+          "chain": "A",
+          "element": "",
+          "insertion_code": "",
+          "radius_angstrom": 0.0,
+          "residue_name": "TYR",
+          "residue_number": 29,
+          "serial": 420,
+          "stable_id": "A:29:.:TYR:HH:420",
+          "xyz_angstrom": [
+            -2.916,
+            6.44,
+            6.215
+          ]
+        },
+        {
+          "altloc": "",
+          "atom_name": "HG1",
+          "chain": "A",
+          "element": "",
+          "insertion_code": "",
+          "radius_angstrom": 0.0,
+          "residue_name": "THR",
+          "residue_number": 30,
+          "serial": 434,
+          "stable_id": "A:30:.:THR:HG1:434",
+          "xyz_angstrom": [
+            4.859,
+            10.496,
+            6.979
+          ]
+        },
+        {
+          "altloc": "",
+          "atom_name": "HG1",
+          "chain": "A",
+          "element": "",
+          "insertion_code": "",
+          "radius_angstrom": 0.0,
+          "residue_name": "THR",
+          "residue_number": 39,
+          "serial": 553,
+          "stable_id": "A:39:.:THR:HG1:553",
+          "xyz_angstrom": [
+            24.074,
+            13.764,
+            9.801
+          ]
+        },
+        {
+          "altloc": "",
+          "atom_name": "HH",
+          "chain": "A",
+          "element": "",
+          "insertion_code": "",
+          "radius_angstrom": 0.0,
+          "residue_name": "TYR",
+          "residue_number": 44,
+          "serial": 617,
+          "stable_id": "A:44:.:TYR:HH:617",
+          "xyz_angstrom": [
+            7.988,
+            15.052,
+            14.644
+          ]
+        }
+      ],
+      "nonpositive_radius_count": 10,
+      "status": "rejected_by_positive_radius_contract"
+    },
+    "warnings": [
+      "APBS 3.4.1\n",
+      "Usage : msms parameters \n  -probe_radius float : probe sphere radius, [1.5]\n  -density float      : surface points density, [1.0]\n  -hdensity float     : surface points high density, [3.0]\n  -surface <tses,ases>: triangulated or Analytical SES, [tses]\n  -no_area            : turns off the analytical surface area computation\n  -socketName servicename : socket connection from a client\n  -socketPort portNumber : socket connection from a client\n  -xdr                : use xdr encoding over socket\n  -sinetd             : inetd server connection\n  -noh                : ignore atoms with radius 1.2\n  -no_rest_on_pbr     : no restart if pb. during triangulation\n  -no_rest            : no restart if pb. are encountered\n  -if filename        : sphere input file\n  -of filename        : output for triangulated surface\n  -af filename        : area file\n  -no_header         : do not add comment line to the output\n  -free_vertices      : turns on computation for isolated RS vertices\n  -all_components     : compute all the surfaces components\n  -one_cavity #atoms at1 [at2][at3] : Compute the surface for an internal                        cavity for which at least one atom is specified\n",
+      "  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 321)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '90' (atom 321).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 322)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '91' (atom 322).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 323)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '92' (atom 323).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 324)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '93' (atom 324).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 325)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '94' (atom 325).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 326)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '95' (atom 326).\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 77-78 should contain the element symbol of an atom.\n  but OpenBabel found ' 3' (atom 327)\n==============================\n*** Open Babel Warning  in parseAtomRecord\n  WARNING: Problems reading a PDB file\n  Problems reading a HETATM or ATOM record.\n  According to the PDB specification,\n  columns 79-80 should contain charge of the atom\n  but OpenBabel found '96' (atom 327).\n1 molecule converted\n",
+      ".00    2.86\n  0.30      3.00    2.83\n  0.40      3.00    2.80\n  0.50      3.00    2.76\n  0.60      3.00    2.71\n  0.70      3.00    2.66\n  0.80      2.99    2.61\n  0.90      2.99    2.55\n  1.00      2.99    2.49\n  1.10      2.99    2.44\n  1.20      2.99    2.38\n  1.30      2.98    2.33\n  1.40      2.98    2.28\n  1.50      2.97    2.23\n  1.60      2.97    2.19\n  1.70      2.96    2.15\n  1.80      2.95    2.12\n  1.90      2.94    2.09\n  2.00      2.92    2.07\n  2.10      2.90    2.04\n  2.20      2.88    2.02\n  2.30      2.85    2.00\n  2.40      2.82    1.98\n  2.50      2.78    1.96\n  2.60      2.73    1.94\n  2.70      2.67    1.91\n  2.80      2.60    1.88\n  2.90      2.53    1.85\n  3.00      2.45    1.81\n  3.10      2.35    1.77\n  3.20      2.25    1.72\n  3.30      2.14    1.66\n  3.40      2.03    1.59\n  3.50      1.91    1.52\n  3.60      1.79    1.43\n  3.70      1.66    1.34\n  3.80      1.53    1.25\n  3.90      1.41    1.15\n  4.00      1.28    1.05\n  4.10      1.16    0.95\n  4.20      1.04    0.85\n  4.30      0.93    0.75\n  4.40      0.82    0.66\n  4.50      0.71    0.57\n  4.60      0.62    0.49\n  4.70      0.53    0.41\n  4.80      0.45    0.35\n  4.90      0.38    0.29\n  5.00      0.31    0.24\n  5.10      0.26    0.20\n  5.20      0.21    0.16\n  5.30      0.17    0.13\n  5.40      0.14    0.10\n  5.50      0.11    0.08\n  5.60      0.09    0.06\n  5.70      0.07    0.05\n  5.80      0.05    0.03\n  5.90      0.04    0.02\n  6.00      0.03    0.01\n  6.10      0.02    0.00\n  6.20      0.01   -0.01\n  6.30     -0.00   -0.02\n  6.40     -0.01   -0.03\n  6.50     -0.02   -0.04\n  6.60     -0.03   -0.06\n  6.70     -0.04   -0.07\n  6.80     -0.05   -0.09\n  6.90     -0.07   -0.12\n  7.00     -0.09   -0.14\n  7.10     -0.11   -0.17\n  7.20     -0.14   -0.21\n  7.30     -0.17   -0.25\n  7.40     -0.20   -0.30\n  7.50     -0.25   -0.35\n  7.60     -0.29   -0.40\n  7.70     -0.34   -0.46\n  7.80     -0.40   -0.52\n  7.90     -0.46   -0.58\n  8.00     -0.52   -0.64\n  8.10     -0.58   -0.69\n  8.20     -0.64   -0.75\n  8.30     -0.71   -0.79\n  8.40     -0.76   -0.84\n  8.50     -0.82   -0.88\n  8.60     -0.88   -0.92\n  8.70     -0.93   -0.95\n  8.80     -0.98   -0.99\n  8.90     -1.04   -1.02\n  9.00     -1.09   -1.06\n  9.10     -1.15   -1.09\n  9.20     -1.22   -1.14\n  9.30     -1.29   -1.18\n  9.40     -1.36   -1.23\n  9.50     -1.45   -1.29\n  9.60     -1.55   -1.36\n  9.70     -1.65   -1.44\n  9.80     -1.76   -1.53\n  9.90     -1.88   -1.62\n 10.00     -2.00   -1.72\n 10.10     -2.11   -1.83\n 10.20     -2.23   -1.94\n 10.30     -2.34   -2.06\n 10.40     -2.44   -2.17\n 10.50     -2.54   -2.28\n 10.60     -2.62   -2.38\n 10.70     -2.70   -2.48\n 10.80     -2.76   -2.57\n 10.90     -2.82   -2.65\n 11.00     -2.88   -2.72\n 11.10     -2.93   -2.78\n 11.20     -2.98   -2.84\n 11.30     -3.02   -2.90\n 11.40     -3.07   -2.95\n 11.50     -3.12   -2.99\n 11.60     -3.17   -3.04\n 11.70     -3.23   -3.09\n 11.80     -3.30   -3.14\n 11.90     -3.38   -3.19\n 12.00     -3.46   -3.24\n 12.10     -3.55   -3.30\n 12.20     -3.66   -3.36\n 12.30     -3.76   -3.42\n 12.40     -3.88   -3.49\n 12.50     -3.99   -3.55\n 12.60     -4.11   -3.62\n 12.70     -4.22   -3.68\n 12.80     -4.33   -3.75\n 12.90     -4.43   -3.81\n 13.00     -4.52   -3.87\n 13.10     -4.60   -3.92\n 13.20     -4.67   -3.98\n 13.30     -4.73   -4.03\n 13.40     -4.78   -4.09\n 13.50     -4.82   -4.14\n 13.60     -4.85   -4.20\n 13.70     -4.88   -4.26\n 13.80     -4.90   -4.33\n 13.90     -4.92   -4.39\n 14.00     -4.94   -4.45\nThe pI is  6.12 (folded) and  6.30 (unfolded)\n\n--------------------------------------------------------------------------------------------------------\nINFO:Applying pKa values at a pH of 7.40:\nINFO:Adding hydrogens to biomolecule.\nINFO:Debumping biomolecule (again).\nINFO:Optimizing hydrogen bonds\nINFO:Applying force field to biomolecule states.\nINFO:Applying custom naming scheme (amber).\nINFO:Regenerating headers.\nINFO:Regenerating PDB lines.\nWARNING:Ignoring 539 header lines in output.\nWARNING:Ignoring 539 header lines in output.\n",
+      "00    2.86\n  0.30      3.00    2.83\n  0.40      3.00    2.80\n  0.50      3.00    2.76\n  0.60      3.00    2.71\n  0.70      3.00    2.66\n  0.80      2.99    2.61\n  0.90      2.99    2.55\n  1.00      2.99    2.49\n  1.10      2.99    2.44\n  1.20      2.99    2.38\n  1.30      2.98    2.33\n  1.40      2.98    2.28\n  1.50      2.97    2.23\n  1.60      2.97    2.19\n  1.70      2.96    2.15\n  1.80      2.95    2.12\n  1.90      2.94    2.09\n  2.00      2.92    2.07\n  2.10      2.90    2.04\n  2.20      2.88    2.02\n  2.30      2.85    2.00\n  2.40      2.82    1.98\n  2.50      2.78    1.96\n  2.60      2.73    1.94\n  2.70      2.67    1.91\n  2.80      2.60    1.88\n  2.90      2.53    1.85\n  3.00      2.45    1.81\n  3.10      2.35    1.77\n  3.20      2.25    1.72\n  3.30      2.14    1.66\n  3.40      2.03    1.59\n  3.50      1.91    1.52\n  3.60      1.79    1.43\n  3.70      1.66    1.34\n  3.80      1.53    1.25\n  3.90      1.41    1.15\n  4.00      1.28    1.05\n  4.10      1.16    0.95\n  4.20      1.04    0.85\n  4.30      0.93    0.75\n  4.40      0.82    0.66\n  4.50      0.71    0.57\n  4.60      0.62    0.49\n  4.70      0.53    0.41\n  4.80      0.45    0.35\n  4.90      0.38    0.29\n  5.00      0.31    0.24\n  5.10      0.26    0.20\n  5.20      0.21    0.16\n  5.30      0.17    0.13\n  5.40      0.14    0.10\n  5.50      0.11    0.08\n  5.60      0.09    0.06\n  5.70      0.07    0.05\n  5.80      0.05    0.03\n  5.90      0.04    0.02\n  6.00      0.03    0.01\n  6.10      0.02    0.00\n  6.20      0.01   -0.01\n  6.30     -0.00   -0.02\n  6.40     -0.01   -0.03\n  6.50     -0.02   -0.04\n  6.60     -0.03   -0.06\n  6.70     -0.04   -0.07\n  6.80     -0.05   -0.09\n  6.90     -0.07   -0.12\n  7.00     -0.09   -0.14\n  7.10     -0.11   -0.17\n  7.20     -0.14   -0.21\n  7.30     -0.17   -0.25\n  7.40     -0.20   -0.30\n  7.50     -0.25   -0.35\n  7.60     -0.29   -0.40\n  7.70     -0.34   -0.46\n  7.80     -0.40   -0.52\n  7.90     -0.46   -0.58\n  8.00     -0.52   -0.64\n  8.10     -0.58   -0.69\n  8.20     -0.64   -0.75\n  8.30     -0.71   -0.79\n  8.40     -0.76   -0.84\n  8.50     -0.82   -0.88\n  8.60     -0.88   -0.92\n  8.70     -0.93   -0.95\n  8.80     -0.98   -0.99\n  8.90     -1.04   -1.02\n  9.00     -1.09   -1.06\n  9.10     -1.15   -1.09\n  9.20     -1.22   -1.14\n  9.30     -1.29   -1.18\n  9.40     -1.36   -1.23\n  9.50     -1.45   -1.29\n  9.60     -1.55   -1.36\n  9.70     -1.65   -1.44\n  9.80     -1.76   -1.53\n  9.90     -1.88   -1.62\n 10.00     -2.00   -1.72\n 10.10     -2.11   -1.83\n 10.20     -2.23   -1.94\n 10.30     -2.34   -2.06\n 10.40     -2.44   -2.17\n 10.50     -2.54   -2.28\n 10.60     -2.62   -2.38\n 10.70     -2.70   -2.48\n 10.80     -2.76   -2.57\n 10.90     -2.82   -2.65\n 11.00     -2.88   -2.72\n 11.10     -2.93   -2.78\n 11.20     -2.98   -2.84\n 11.30     -3.02   -2.90\n 11.40     -3.07   -2.95\n 11.50     -3.12   -2.99\n 11.60     -3.17   -3.04\n 11.70     -3.23   -3.09\n 11.80     -3.30   -3.14\n 11.90     -3.38   -3.19\n 12.00     -3.46   -3.24\n 12.10     -3.55   -3.30\n 12.20     -3.66   -3.36\n 12.30     -3.76   -3.42\n 12.40     -3.88   -3.49\n 12.50     -3.99   -3.55\n 12.60     -4.11   -3.62\n 12.70     -4.22   -3.68\n 12.80     -4.33   -3.75\n 12.90     -4.43   -3.81\n 13.00     -4.52   -3.87\n 13.10     -4.60   -3.92\n 13.20     -4.67   -3.98\n 13.30     -4.73   -4.03\n 13.40     -4.78   -4.09\n 13.50     -4.82   -4.14\n 13.60     -4.85   -4.20\n 13.70     -4.88   -4.26\n 13.80     -4.90   -4.33\n 13.90     -4.92   -4.39\n 14.00     -4.94   -4.45\nThe pI is  6.12 (folded) and  6.30 (unfolded)\n\n--------------------------------------------------------------------------------------------------------\nINFO:Applying pKa values at a pH of 7.40:\nINFO:Adding hydrogens to biomolecule.\nINFO:Debumping biomolecule (again).\nINFO:Optimizing hydrogen bonds\nINFO:Applying force field to biomolecule states.\nINFO:Applying custom naming scheme (charmm).\nINFO:Regenerating headers.\nINFO:Regenerating PDB lines.\nWARNING:Ignoring 543 header lines in output.\nWARNING:Ignoring 543 header lines in output.\n",
+      "Traceback (most recent call last):\n  File \"/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/inputgen\", line 10, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/pdb2pqr/inputgen.py\", line 389, in main\n    output_path = path.parent + path.stem + Path(\".in\")\n                  ~~~~~~~~~~~~^~~~~~~~~~~\nTypeError: unsupported operand type(s) for +: 'PosixPath' and 'str'\n",
+      "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM      3  C   THR A   1      15.685  12.755   5.133  1.00  9.19      1CRN  +72, ATOM      2  CA  TER A   1      16.967  12.784   4.338  1.00 10.80      1CRN  +71)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM      8  HT1 TER A   1      17.115  13.932   2.646  1.00  0.00      1CRN H+70, ATOM      7  CG2 THR A   1      18.150  11.546   6.304  1.00 14.23      1CRN  +76)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM     10  HB  THR A   1      18.142  13.494   5.933  1.00  0.00      1CRN H+70, ATOM      9  HA  TER A   1      16.944  12.070   3.646  1.00  0.00      1CRN H+70)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM     14  HT2 TER A   1      16.226  14.625   3.824  1.00  0.00      1CRN H+70, ATOM     13 HG23 THR A   1      19.083  11.333   6.609  1.00  0.00      1CRN H+70)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM     16  HG1 THR A   1      19.855  13.646   4.713  1.00  0.00      1CRN H+70, ATOM     15  HT3 TER A   1      17.852  14.591   3.943  1.00  0.00      1CRN H+70)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM    630  C   TER A  46      13.311   5.853  11.455  1.00  6.61      1CRN 3+90, ATOM    629  CA  ASN A  46      13.512   5.395  12.878  1.00  6.15      1CRN 3+89)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM    632  CB  ASN A  46      12.266   4.769  13.501  1.00  7.27      1CRN 3+92, ATOM    631  OT1 TER A  46      13.733   6.929  11.026  1.00  7.18      1CRN 3+91)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM    634  OT2 TER A  46      12.703   4.973  10.746  1.00  7.86      1CRN 3+96, ATOM    633  CG  ASN A  46      12.538   4.304  14.922  1.00  7.98      1CRN 3+93)\n  warnings.warn(\n/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/lib/python3.11/site-packages/mdtraj/formats/pdb/pdbstructure.py:687: UserWarning: WARNING: two consecutive residues with same number (ATOM    635  HN  ASN A  46      13.360   7.319  13.967  1.00  0.00      1CRN H+88, ATOM    634  OT2 TER A  46      12.703   4.973  10.746  1.00  7.86      1CRN 3+96)\n  warnings.warn(\n"
+    ]
+  },
+  "rejected_pilots": [
+    {
+      "analytical_area_angstrom2": 5236.255199999996,
+      "face_count": 21469,
+      "mesh_area_angstrom2": 3199.956,
+      "raw_report_path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/provider-feasibility.json",
+      "raw_report_sha256": "ecc22f1b285b7a370fe98903d51f043cbccd13a5e784de8de96302efc0b6e8df",
+      "reason": "strict -no_rest mesh was incomplete despite process exit 0",
+      "source": "5L33",
+      "vertex_count": 13479,
+      "volume_angstrom3": 9119.866
+    }
+  ],
+  "schema_version": 1,
+  "settings": {
+    "apbs": {
+      "equation": "lpbe",
+      "ions": [
+        {
+          "charge": -1.0,
+          "concentration_molar": 0.15,
+          "radius_angstrom": 1.815
+        },
+        {
+          "charge": 1.0,
+          "concentration_molar": 0.15,
+          "radius_angstrom": 1.875
+        }
+      ],
+      "solute_dielectric": 2.0,
+      "solvent_dielectric": 78.54,
+      "solvent_radius_angstrom": 1.4,
+      "temperature_kelvin": 298.15
+    },
+    "protonation": {
+      "drop_water": true,
+      "keep_chain": true,
+      "openbabel_role": "independent comparison",
+      "parameterization_decision": "CHARMM is the tested shared charge/radius parameterization because its normal-residue radii are positive. The rejected AMBER probe is retained because zero-radius polar hydrogens are legitimate AMBER semantics but violate PreparedAtoms and MSMS positive-sphere requirements.",
+      "pdb2pqr_force_field": "CHARMM",
+      "pdb2pqr_output_names": "CHARMM",
+      "ph": 7.4,
+      "titration_state_method": "propka"
+    },
+    "purpose": "Reproducibility defaults for the provider feasibility gate; these are not optimized vaccine parameters.",
+    "sasa": {
+      "mode": "atom",
+      "output_unit": "nm^2",
+      "probe_radius_nanometer": 0.14,
+      "provider": "MDTraj",
+      "sphere_points": 960
+    },
+    "schema_version": 1,
+    "ses": {
+      "definition": "solvent-excluded surface",
+      "density_vertices_per_square_angstrom": 3.0,
+      "probe_radius_angstrom": 1.4,
+      "provider": "MSMS"
+    }
+  },
+  "source": {
+    "known_unobserved_n_terminal_residues": [],
+    "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/1crn.pdb",
+    "sha256": "99d0f7ec3cc86d2f80b75328201a116f4f02fbbf5fe4676951810b525631afef"
+  },
+  "status": "passed",
+  "versions": {
+    "apbs": "----------------------------------------------------------------------\n    APBS -- Adaptive Poisson-Boltzmann Solver\n    Version APBS 3.4.1\n    \n    Nathan A. Baker (nathan.baker@pnnl.gov)\n    Pacific Northwest National Laboratory\n    \n    Additional contributing authors listed in the code documentation.\n    \n    Copyright (c) 2010-2020 Battelle Memorial Institute. Developed at the Pacific\n    Northwest National Laboratory, operated by Battelle Memorial Institute, Pacific\n    Northwest Division for the U.S. Department of Energy.\n    \n    Portions Copyright (c) 2002-2010, Washington University in St. Louis.\n    Portions Copyright (c) 2002-2020, Nathan A. Baker.\n    Portions Copyright (c) 1999-2002, The Regents of the University of California.\n    Portions Copyright (c) 1995, Michael Holst.\n    All rights reserved.\n    \n    Redistribution and use in source and binary forms, with or without\n    modification, are permitted provided that the following conditions are met:\n    \n    * Redistributions of source code must retain the above copyright notice, this\n      list of conditions and the following disclaimer.\n    \n    * Redistributions in binary form must reproduce the above copyright notice,\n      this list of conditions and the following disclaimer in the documentation\n      and/or other materials provided with the distribution.\n    \n    * Neither the name of the developer nor the names of its contributors may be\n      used to endorse or promote products derived from this software without\n      specific prior written permission.\n    \n    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND\n    ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\n    WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\n    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR\n    ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES\n    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;\n    LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND\n    ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\n    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n----------------------------------------------------------------------\n    APBS uses FETK (the Finite Element ToolKit) to solve the\n    Poisson-Boltzmann equation numerically.  FETK is a portable collection\n    of finite element modeling class libraries developed by the Michael Holst\n    research group and written in an object-oriented form of C.  FEtk is\n    designed to solve general coupled systems of nonlinear partial differential\n    equations using adaptive finite element methods, inexact Newton methods,\n    and algebraic multilevel methods.  More information about FEtk may be found\n    at <http://www.FEtk.ORG>.\n----------------------------------------------------------------------\n    APBS also uses Aqua to solve the Poisson-Boltzmann equation numerically.  \n    Aqua is a modified form of the Holst group PMG library <http://www.FEtk.ORG>\n    which has been modified by Patrice Koehl\n    <http://koehllab.genomecenter.ucdavis.edu/> for improved efficiency and\n    memory usage when solving the Poisson-Boltzmann equation.\n----------------------------------------------------------------------\n    Please cite your use of APBS as:\n\n    Baker NA, Sept D, Joseph S, Holst MJ, McCammon JA. Electrostatics of\n    nanosystems: application to microtubules and the ribosome. Proc.\n    Natl. Acad. Sci. USA 98, 10037-10041 2001.\n    \n\nThis executable compiled on Aug 30 2025 at 23:37:34\n\nAPBS 3.4.1",
+    "inputgen_help": "usage: inputgen [-h] [--asynch] [--split] [--potdx]\n                [--method {para,auto,manual,async}] [--cfac CFAC]\n                [--fadd FADD] [--space SPACE] [--gmemfac GMEMFAC]\n                [--gmemceil GMEMCEIL] [--ofrac OFRAC] [--redfac REDFAC]\n                [--istrng ISTRNG]\n                filename\n\nPDB2PQR v3.6.1: biomolecular structure conversion software. inputgen:\ngenerating APBS input files since (at least) 2004\n\npositional arguments:\n  filename\n\noptions:\n  -h, --help            show this help message and exit\n  --asynch              perform an asynchronous parallel calculation.\n                        (default: False)\n  --split               split an existing parallel input file to multiple\n                        async input files. (default: False)\n  --potdx               create an input to compute an electrostatic potential\n                        map. (default: False)\n  --method {para,auto,manual,async}\n                        force output file to write a specific APBS ELEC\n                        method. (default: None)\n  --cfac CFAC           factor by which to expand molecular dimensions to get\n                        coarse grid dimensions. (default: 1.7)\n  --fadd FADD           amount to add to molecular dimensions to get fine grid\n                        dimensions. (default: 20.0)\n  --space SPACE         desired fine mesh resolution (default: 0.5)\n  --gmemfac GMEMFAC     number of bytes per grid point required for sequential\n                        MG calculation (default: 200)\n  --gmemceil GMEMCEIL   max MB allowed for sequential MG calculation; adjust\n                        this to force the script to perform faster\n                        calculations (which require more parallelism)\n                        (default: 400)\n  --ofrac OFRAC         overlap factor between mesh partitions (parallel)\n                        (default: 0.1)\n  --redfac REDFAC       the maximum factor by which a domain dimension can be\n                        reduced during focusing (default: 0.25)\n  --istrng ISTRNG       Ionic strength (M); Na+ and Cl- ions will be used\n                        (default: None)",
+    "msms_help": "Usage : msms parameters \n  -probe_radius float : probe sphere radius, [1.5]\n  -density float      : surface points density, [1.0]\n  -hdensity float     : surface points high density, [3.0]\n  -surface <tses,ases>: triangulated or Analytical SES, [tses]\n  -no_area            : turns off the analytical surface area computation\n  -socketName servicename : socket connection from a client\n  -socketPort portNumber : socket connection from a client\n  -xdr                : use xdr encoding over socket\n  -sinetd             : inetd server connection\n  -noh                : ignore atoms with radius 1.2\n  -no_rest_on_pbr     : no restart if pb. during triangulation\n  -no_rest            : no restart if pb. are encountered\n  -if filename        : sphere input file\n  -of filename        : output for triangulated surface\n  -af filename        : area file\n  -no_header         : do not add comment line to the output\n  -free_vertices      : turns on computation for isolated RS vertices\n  -all_components     : compute all the surfaces components\n  -one_cavity #atoms at1 [at2][at3] : Compute the surface for an internal                        cavity for which at least one atom is specified",
+    "openbabel": "Open Babel 3.1.0 -- Nov 30 2023 -- 21:04:48",
+    "openbabel_formats": "abinit -- ABINIT Output Format [Read-only]\nacesin -- ACES input format [Write-only]\nacesout -- ACES output format [Read-only]\nacr -- ACR format [Read-only]\nadf -- ADF cartesian input format [Write-only]\nadfband -- ADF Band output format [Read-only]\nadfdftb -- ADF DFTB output format [Read-only]\nadfout -- ADF output format [Read-only]\nalc -- Alchemy format\naoforce -- Turbomole AOFORCE output format [Read-only]\narc -- Accelrys/MSI Biosym/Insight II CAR format [Read-only]\nascii -- ASCII format [Write-only]\naxsf -- XCrySDen Structure Format [Read-only]\nbgf -- MSI BGF format\nbox -- Dock 3.5 Box format\nbs -- Ball and Stick format\nc09out -- Crystal 09 output format [Read-only]\nc3d1 -- Chem3D Cartesian 1 format\nc3d2 -- Chem3D Cartesian 2 format\ncac -- CAChe MolStruct format [Write-only]\ncaccrt -- Cacao Cartesian format\ncache -- CAChe MolStruct format [Write-only]\ncacint -- Cacao Internal format [Write-only]\ncan -- Canonical SMILES format\ncar -- Accelrys/MSI Biosym/Insight II CAR format [Read-only]\ncastep -- CASTEP format [Read-only]\nccc -- CCC format [Read-only]\ncdjson -- ChemDoodle JSON\ncdx -- ChemDraw binary format [Read-only]\ncdxml -- ChemDraw CDXML format\ncht -- Chemtool format [Write-only]\ncif -- Crystallographic Information File\nck -- ChemKin format\ncml -- Chemical Markup Language\ncmlr -- CML Reaction format\ncof -- Culgi object file format\ncom -- Gaussian Input [Write-only]\nconfabreport -- Confab report format [Write-only]\nCONFIG -- DL-POLY CONFIG\nCONTCAR -- VASP format\nCONTFF -- MDFF format\ncopy -- Copy raw text [Write-only]\ncrk2d -- Chemical Resource Kit diagram(2D)\ncrk3d -- Chemical Resource Kit 3D format\ncsr -- Accelrys/MSI Quanta CSR format [Write-only]\ncssr -- CSD CSSR format [Write-only]\nct -- ChemDraw Connection Table format\ncub -- Gaussian cube format\ncube -- Gaussian cube format\ndallog -- DALTON output format [Read-only]\ndalmol -- DALTON input format\ndat -- Generic Output file format [Read-only]\ndmol -- DMol3 coordinates format\ndx -- OpenDX cube format for APBS\nent -- Protein Data Bank format\nexyz -- Extended XYZ cartesian coordinates format\nfa -- FASTA format\nfasta -- FASTA format\nfch -- Gaussian formatted checkpoint file format [Read-only]\nfchk -- Gaussian formatted checkpoint file format [Read-only]\nfck -- Gaussian formatted checkpoint file format [Read-only]\nfeat -- Feature format\nfh -- Fenske-Hall Z-Matrix format [Write-only]\nfhiaims -- FHIaims XYZ format\nfix -- SMILES FIX format [Write-only]\nfps -- FPS text fingerprint format (Dalke) [Write-only]\nfpt -- Fingerprint format [Write-only]\nfract -- Free Form Fractional format\nfs -- Fastsearch format\nfsa -- FASTA format\ng03 -- Gaussian Output [Read-only]\ng09 -- Gaussian Output [Read-only]\ng16 -- Gaussian Output [Read-only]\ng92 -- Gaussian Output [Read-only]\ng94 -- Gaussian Output [Read-only]\ng98 -- Gaussian Output [Read-only]\ngal -- Gaussian Output [Read-only]\ngam -- GAMESS Output [Read-only]\ngamess -- GAMESS Output [Read-only]\ngamin -- GAMESS Input\ngamout -- GAMESS Output [Read-only]\ngau -- Gaussian Input [Write-only]\ngjc -- Gaussian Input [Write-only]\ngjf -- Gaussian Input [Write-only]\ngot -- GULP format [Read-only]\ngpr -- Ghemical format\ngr96 -- GROMOS96 format [Write-only]\ngro -- GRO format\ngukin -- GAMESS-UK Input\ngukout -- GAMESS-UK Output\ngzmat -- Gaussian Z-Matrix Input\nhin -- HyperChem HIN format\nHISTORY -- DL-POLY HISTORY [Read-only]\ninchi -- InChI format\ninchikey -- InChIKey [Write-only]\ninp -- GAMESS Input\nins -- ShelX format [Read-only]\njin -- Jaguar input format\njout -- Jaguar output format [Read-only]\nk -- Compare molecules using InChI [Write-only]\nlmpdat -- The LAMMPS data format [Write-only]\nlog -- Generic Output file format [Read-only]\nlpmd -- LPMD format\nmcdl -- MCDL format\nmcif -- Macromolecular Crystallographic Info\nMDFF -- MDFF format\nmdl -- MDL MOL format\nml2 -- Sybyl Mol2 format\nmmcif -- Macromolecular Crystallographic Info\nmmd -- MacroModel format\nmmod -- MacroModel format\nmna -- Multilevel Neighborhoods of Atoms (MNA) [Write-only]\nmol -- MDL MOL format\nmol2 -- Sybyl Mol2 format\nmold -- Molden format\nmolden -- Molden format\nmolf -- Molden format\nmolreport -- Open Babel molecule report [Write-only]\nmoo -- MOPAC Output format [Read-only]\nmop -- MOPAC Cartesian format\nmopcrt -- MOPAC Cartesian format\nmopin -- MOPAC Internal\nmopout -- MOPAC Output format [Read-only]\nmp -- Molpro input format [Write-only]\nmpc -- MOPAC Cartesian format\nmpd -- MolPrint2D format [Write-only]\nmpo -- Molpro output format [Read-only]\nmpqc -- MPQC output format [Read-only]\nmpqcin -- MPQC simplified input format [Write-only]\nmrv -- Chemical Markup Language\nmsi -- Accelrys/MSI Cerius II MSI format [Read-only]\nmsms -- M.F. Sanner's MSMS input format [Write-only]\nnul -- Outputs nothing [Write-only]\nnw -- NWChem input format [Write-only]\nnwo -- NWChem output format [Read-only]\norca -- ORCA output format [Read-only]\norcainp -- ORCA input format [Write-only]\nout -- Generic Output file format [Read-only]\noutmol -- DMol3 coordinates format\noutput -- Generic Output file format [Read-only]\npaint -- Painter format [Write-only]\npc -- PubChem format [Read-only]\npcjson -- PubChem JSON\npcm -- PCModel Format\npdb -- Protein Data Bank format\npdbqt -- AutoDock PDBQT format\npng -- PNG 2D depiction\npointcloud -- Point cloud on VDW surface [Write-only]\npos -- POS cartesian coordinates format [Read-only]\nPOSCAR -- VASP format\nPOSFF -- MDFF format\npov -- POV-Ray input format [Write-only]\npqr -- PQR format\npqs -- Parallel Quantum Solutions format\nprep -- Amber Prep format [Read-only]\npwscf -- PWscf format [Read-only]\nqcin -- Q-Chem input format [Write-only]\nqcout -- Q-Chem output format [Read-only]\nreport -- Open Babel report format [Write-only]\nres -- ShelX format [Read-only]\nrinchi -- RInChI [Write-only]\nrsmi -- Reaction SMILES format\nrxn -- MDL RXN format\nsd -- MDL MOL format\nsdf -- MDL MOL format\nsiesta -- SIESTA format [Read-only]\nsmi -- SMILES format\nsmiles -- SMILES format\nsmy -- SMILES format using Smiley parser [Read-only]\nstl -- STL 3D-printing format [Write-only]\nsvg -- SVG 2D depiction [Write-only]\nsy2 -- Sybyl Mol2 format\nt41 -- ADF TAPE41 format [Read-only]\ntdd -- Thermo format\ntext -- Read and write raw text\ntherm -- Thermo format\ntmol -- TurboMole Coordinate format\ntxt -- Title format\ntxyz -- Tinker XYZ format\nunixyz -- UniChem XYZ format\nVASP -- VASP format\nvmol -- ViewMol format\nwln -- Wiswesser Line Notation [Read-only]\nxed -- XED format [Write-only]\nxml -- General XML format [Read-only]\nxsf -- XCrySDen Structure Format [Read-only]\nxyz -- XYZ cartesian coordinates format\nyob -- YASARA.org YOB format\nzin -- ZINDO input format [Write-only]",
+    "pdb2pqr": "pdb2pqr 3.6.1",
+    "pdb2pqr_help": "usage: pdb2pqr [-h] [--ff {AMBER,CHARMM,PARSE,TYL06,PEOEPB,SWANSON}]\n               [--userff USERFF] [--clean] [--nodebump] [--noopt]\n               [--keep-chain] [--assign-only]\n               [--ffout {AMBER,CHARMM,PARSE,TYL06,PEOEPB,SWANSON}]\n               [--usernames USERNAMES] [--apbs-input APBS_INPUT]\n               [--pdb-output PDB_OUTPUT] [--ligand LIGAND] [--whitespace]\n               [--neutraln] [--neutralc] [--drop-water] [--include-header]\n               [--titration-state-method {propka}] [--with-ph PH]\n               [-f FILENAMES] [-r REFERENCE] [-c CHAINS] [-i TITRATE_ONLY]\n               [-t THERMOPHILES] [-a ALIGNMENT] [-m MUTATIONS] [-p PARAMETERS]\n               [--log-level {DEBUG,INFO,WARNING,ERROR,CRITICAL}] [-o PH]\n               [-w WINDOW WINDOW WINDOW] [-g GRID GRID GRID]\n               [--mutator MUTATOR] [--mutator-option MUTATOR_OPTIONS] [-d]\n               [-l] [-k] [-q] [--protonate-all] [--version]\n               input_path output_pqr\n\nPDB2PQR v3.6.1: biomolecular structure conversion software.\n\npositional arguments:\n  input_path            Input PDB path or ID (to be retrieved from RCSB\n                        database\n  output_pqr            Output PQR path\n\noptions:\n  -h, --help            show this help message and exit\n  --version             show program's version number and exit\n\nMandatory options:\n  One of the following options must be used\n\n  --ff {AMBER,CHARMM,PARSE,TYL06,PEOEPB,SWANSON}\n                        The forcefield to use. (default: PARSE)\n  --userff USERFF       The user-created forcefield file to use. Requires\n                        --usernames and overrides --ff (default: None)\n  --clean               Do no optimization, atom addition, or parameter\n                        assignment, just return the original PDB file in\n                        aligned format. Overrides --ff and --userff (default:\n                        False)\n\nGeneral options:\n  --nodebump            Do not perform the debumping operation (default: True)\n  --noopt               Do not perform hydrogen optimization (default: True)\n  --keep-chain          Keep the chain ID in the output PQR file (default:\n                        False)\n  --assign-only         Only assign charges and radii - do not add atoms,\n                        debump, or optimize. (default: False)\n  --ffout {AMBER,CHARMM,PARSE,TYL06,PEOEPB,SWANSON}\n                        Instead of using the standard canonical naming scheme\n                        for residue and atom names, use the names from the\n                        given forcefield (default: None)\n  --usernames USERNAMES\n                        The user-created names file to use. Required if using\n                        --userff (default: None)\n  --apbs-input APBS_INPUT\n                        Create a template APBS input file based on the\n                        generated PQR file at the specified location.\n                        (default: None)\n  --pdb-output PDB_OUTPUT\n                        Create a PDB file based on input. This will be missing\n                        charges and radii (default: None)\n  --ligand LIGAND       Calculate the parameters for a single MOL2-format\n                        ligand at the path specified by this option. The MOL2\n                        ligand name should match only one ligand in the PDB\n                        file. (default: None)\n  --whitespace          Insert whitespaces between atom name and residue name,\n                        between x and y, and between y and z. (default: False)\n  --neutraln            Make the N-terminus of a protein neutral (default is\n                        charged). Requires PARSE force field. (default: False)\n  --neutralc            Make the C-terminus of a protein neutral (default is\n                        charged). Requires PARSE force field. (default: False)\n  --drop-water          Drop waters before processing biomolecule. (default:\n                        False)\n  --include-header      Include pdb header in pqr file. WARNING: The resulting\n                        PQR file will not work with APBS versions prior to 1.5\n                        (default: False)\n\npKa options:\n  Options for titration calculations\n\n  --titration-state-method {propka}\n                        Method used to calculate titration states. If a\n                        titration state method is selected, titratable residue\n                        charge states will be set by the pH value supplied by\n                        --with_ph (default: None)\n  --with-ph PH          pH values to use when applying the results of the\n                        selected pH calculation method. (default: 7.0)\n\nPROPKA invocation options:\n  -f FILENAMES, --file FILENAMES\n                        read data from <filename>, i.e. <filename> is added to\n                        arguments (default: [])\n  -r REFERENCE, --reference REFERENCE\n                        setting which reference to use for stability\n                        calculations [neutral/low-pH] (default: neutral)\n  -c CHAINS, --chain CHAINS\n                        creating the protein with only a specified chain.\n                        Specify \" \" for chains without ID [all] (default:\n                        None)\n  -i TITRATE_ONLY, --titrate_only TITRATE_ONLY\n                        Treat only the specified residues as titratable. Value\n                        should be a comma-separated list of \"chain:resnum\"\n                        values; for example: -i \"A:10,A:11\" (default: None)\n  -t THERMOPHILES, --thermophile THERMOPHILES\n                        defining a thermophile filename; usually used in\n                        'alignment-mutations' (default: None)\n  -a ALIGNMENT, --alignment ALIGNMENT\n                        alignment file connecting <filename> and <thermophile>\n                        [<thermophile>.pir] (default: None)\n  -m MUTATIONS, --mutation MUTATIONS\n                        specifying mutation labels which is used to modify\n                        <filename> according to, e.g. N25R/N181D (default:\n                        None)\n  -p PARAMETERS, --parameters PARAMETERS\n                        set the parameter file (default:\n                        /Users/sashwathselvakumar/Documents/Biohub/antigenify-\n                        providers/lib/python3.11/site-\n                        packages/propka/propka.cfg)\n  --log-level {DEBUG,INFO,WARNING,ERROR,CRITICAL}\n                        logging level verbosity (default: INFO)\n  -o PH, --pH PH        setting pH-value used in e.g. stability calculations\n                        [7.0] (default: 7.0)\n  -w WINDOW WINDOW WINDOW, --window WINDOW WINDOW WINDOW\n                        setting the pH-window to show e.g. stability profiles\n                        [0.0, 14.0, 1.0] (default: (0.0, 14.0, 1.0))\n  -g GRID GRID GRID, --grid GRID GRID GRID\n                        setting the pH-grid to calculate e.g. stability\n                        related properties [0.0, 14.0, 0.1] (default: (0.0,\n                        14.0, 0.1))\n  --mutator MUTATOR     setting approach for mutating <filename>\n                        [alignment/scwrl/jackal] (default: None)\n  --mutator-option MUTATOR_OPTIONS\n                        setting property for mutator [e.g. type=\"side-chain\"]\n                        (default: None)\n  -d, --display-coupled-residues\n                        Displays alternative pKa values due to coupling of\n                        titratable groups (default: False)\n  -l, --reuse-ligand-mol2-files\n                        Reuses the ligand mol2 files allowing the user to\n                        alter ligand bond orders (default: False)\n  -k, --keep-protons    Keep protons in input file (default: False)\n  -q, --quiet           suppress non-warning messages (default: None)\n  --protonate-all       Protonate all atoms (will not influence pKa\n                        calculation) (default: False)",
+    "python_packages": "3.11.16 (main, Sep  2 2026, 23:33:55) [Clang 21.1.8 ]\nMDTraj 1.11.1\nPROPKA 3.5.1"
+  }
+}
