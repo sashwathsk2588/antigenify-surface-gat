@@ -36,7 +36,8 @@
     "ses_area_sha256": "afa371eedea7a3ceed1eedc75a500445b15213aa820dc22b052282097d98a442",
     "potential_dx_sha256": "2dfd1c85e9839835bc771a834eb241660a5d3c72703b5480f5c0caa4ac09f351",
     "sasa_npy_sha256": "ece46cddaf30d3f5f746de37193f45d5401eb69f72a8689ef69639532a79667c",
-    "identity_mapping_sha256": "769b9f82284e060d672a1455f0b905394205d3dc92c7320410d2dfbedb3e09ba"
+    "identity_mapping_sha256": "af227ec311d7c9d7bf17c9f66eb144da26c813befd75e6a01eedc57b9a913db4",
+    "source_residue_count": 46
   },
   "apbs_grid": {
     "dime": [97, 97, 97],

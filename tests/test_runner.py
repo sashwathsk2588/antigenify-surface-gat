@@ -3,6 +3,10 @@ import sys
 import pytest
 import numpy as np
 
+from antigenify_surface.preparation.pilot import (
+    _biological_residue_indices,
+    _run_producing_outputs,
+)
 from antigenify_surface.preparation.records import PreparedAtoms
 from antigenify_surface.preparation.runner import run_checked
 
@@ -18,6 +22,33 @@ def test_run_checked_passes_argv_without_shell_interpolation(tmp_path):
         tmp_path,
     )
     assert stdout == "$(false)\n"
+
+
+def test_provider_exit_zero_cannot_reuse_stale_output(tmp_path):
+    stale = tmp_path / "provider.out"
+    stale.write_text("old result\n")
+    commands = []
+
+    with pytest.raises(RuntimeError, match="output missing or empty"):
+        _run_producing_outputs(
+            [sys.executable, "-c", "raise SystemExit(0)"],
+            tmp_path,
+            commands,
+            [(stale, "fake provider")],
+        )
+
+    assert not stale.exists()
+    assert commands[-1]["exit_code"] == 0
+
+
+def test_forcefield_patch_name_does_not_split_biological_residue_index():
+    atoms = [
+        {"chain": "A", "residue_number": 1, "insertion_code": "", "residue_name": "THR"},
+        {"chain": "A", "residue_number": 1, "insertion_code": "", "residue_name": "TER"},
+        {"chain": "A", "residue_number": 2, "insertion_code": "A", "residue_name": "ASN"},
+    ]
+
+    assert _biological_residue_indices(atoms) == [0, 0, 1]
 
 
 def test_prepared_atoms_accepts_consistent_finite_arrays():

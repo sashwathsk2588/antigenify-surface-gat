@@ -31,6 +31,30 @@ def _require_file(path: Path, label: str) -> None:
         raise RuntimeError(f"{label} output missing or empty: {path}")
 
 
+def _run_producing_outputs(
+    argv: list[str],
+    cwd: Path,
+    commands: list[dict[str, Any]],
+    outputs: list[tuple[Path, str]],
+    timeout: int = 300,
+    accepted_exit_codes: tuple[int, ...] = (0,),
+) -> str:
+    """Run a provider only after removing its fixed-name expected outputs."""
+
+    for path, _ in outputs:
+        path.unlink(missing_ok=True)
+    stdout = _run_recorded(
+        argv,
+        cwd,
+        commands,
+        timeout=timeout,
+        accepted_exit_codes=accepted_exit_codes,
+    )
+    for path, label in outputs:
+        _require_file(path, label)
+    return stdout
+
+
 def _run_recorded(
     argv: list[str],
     cwd: Path,
@@ -101,6 +125,20 @@ def _identity_key(atom: dict[str, Any]) -> tuple[str, int, str, str]:
         atom["insertion_code"],
         atom["atom_name"],
     )
+
+
+def _biological_residue_key(atom: dict[str, Any]) -> tuple[str, int, str]:
+    return atom["chain"], atom["residue_number"], atom["insertion_code"]
+
+
+def _biological_residue_indices(atoms: list[dict[str, Any]]) -> list[int]:
+    """Index residue positions without treating force-field patch names as residues."""
+
+    lookup: dict[tuple[str, int, str], int] = {}
+    return [
+        lookup.setdefault(_biological_residue_key(atom), len(lookup))
+        for atom in atoms
+    ]
 
 
 def _stable_id(atom: dict[str, Any]) -> str:
@@ -174,8 +212,6 @@ def _parse_pqr(
     xyz: list[list[float]] = []
     charges: list[float] = []
     radii: list[float] = []
-    residue_lookup: dict[tuple[str, int, str, str], int] = {}
-    residue_indices: list[int] = []
     for line in path.read_text().splitlines():
         if line[:6].strip() not in {"ATOM", "HETATM"}:
             continue
@@ -185,13 +221,6 @@ def _parse_pqr(
             raise RuntimeError(f"PQR charge/radius fields missing: {line}")
         charge, radius = map(float, tail[-2:])
         coordinate = [float(line[30:38]), float(line[38:46]), float(line[46:54])]
-        residue_key = (
-            atom["chain"],
-            atom["residue_number"],
-            atom["insertion_code"],
-            atom["residue_name"],
-        )
-        residue_indices.append(residue_lookup.setdefault(residue_key, len(residue_lookup)))
         atom["stable_id"] = _stable_id(atom)
         atom["prepared_index"] = len(atoms)
         atom["charge"] = charge
@@ -200,6 +229,7 @@ def _parse_pqr(
         xyz.append(coordinate)
         charges.append(charge)
         radii.append(radius)
+    residue_indices = _biological_residue_indices(atoms)
     prepared = PreparedAtoms(
         ids=[atom["stable_id"] for atom in atoms],
         xyz=np.asarray(xyz, dtype=np.float64),
@@ -220,6 +250,64 @@ def _parse_pdb_atoms(path: Path) -> list[dict[str, Any]]:
         for line in path.read_text().splitlines()
         if line[:6].strip() in {"ATOM", "HETATM"}
     ]
+
+
+def _source_residues(canonical_atoms: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return ordered, unique biological residues from canonical source atoms."""
+
+    residues: list[dict[str, Any]] = []
+    lookup: dict[tuple[str, int, str], int] = {}
+    for atom in canonical_atoms:
+        key = _biological_residue_key(atom)
+        if key in lookup:
+            residue = residues[lookup[key]]
+            if residue["residue_name"] != atom["residue_name"]:
+                raise RuntimeError(
+                    "source residue locator has conflicting residue names: "
+                    f"{key} -> {residue['residue_name']}/{atom['residue_name']}"
+                )
+            continue
+        lookup[key] = len(residues)
+        residues.append(
+            {
+                "source_residue_index": len(residues),
+                "chain": atom["chain"],
+                "residue_number": atom["residue_number"],
+                "insertion_code": atom["insertion_code"],
+                "residue_name": atom["residue_name"],
+            }
+        )
+    return residues
+
+
+def _resolve_source_residue_indices(
+    provider_atoms: list[dict[str, Any]],
+    source_residues: list[dict[str, Any]],
+    provider_name: str,
+) -> list[int]:
+    """Resolve provider atom residue locators to source biological residues."""
+
+    source_lookup = {
+        _biological_residue_key(residue): residue["source_residue_index"]
+        for residue in source_residues
+    }
+    source_chains = {residue["chain"] for residue in source_residues}
+    indices: list[int] = []
+    for atom in provider_atoms:
+        key = _biological_residue_key(atom)
+        matches = [source_lookup[key]] if key in source_lookup else []
+        if not matches and source_chains == {""} and atom["chain"] == "A":
+            normalized = ("", atom["residue_number"], atom["insertion_code"])
+            if normalized in source_lookup:
+                matches = [source_lookup[normalized]]
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"{provider_name} residue assignment does not uniquely resolve to source: "
+                f"chain={atom['chain']!r} residue={atom['residue_number']} "
+                f"insertion={atom['insertion_code']!r} forcefield_name={atom['residue_name']!r}"
+            )
+        indices.append(matches[0])
+    return indices
 
 
 def _parse_msms(
@@ -462,8 +550,12 @@ def run_provider_pilot(
         "--errorlevel",
         "4",
     ]
-    _run_recorded(openbabel_argv, evidence_dir, commands)
-    _require_file(openbabel_pdb, "Open Babel PDB")
+    _run_producing_outputs(
+        openbabel_argv,
+        evidence_dir,
+        commands,
+        [(openbabel_pdb, "Open Babel PDB")],
+    )
     openbabel_stats_argv = [
         str(executables["python"]),
         "-c",
@@ -488,8 +580,15 @@ def run_provider_pilot(
         str(canonical_pdb),
         str(amber_pqr),
     ]
-    _run_recorded(amber_argv, evidence_dir, commands)
-    _require_file(amber_pqr, "rejected AMBER PQR")
+    _run_producing_outputs(
+        amber_argv,
+        evidence_dir,
+        commands,
+        [
+            (amber_pqr, "rejected AMBER PQR"),
+            (amber_pdb, "rejected AMBER companion PDB"),
+        ],
+    )
     amber_nonpositive = []
     amber_atom_count = 0
     for line in amber_pqr.read_text().splitlines():
@@ -523,14 +622,35 @@ def run_provider_pilot(
         str(canonical_pdb),
         str(pqr),
     ]
-    _run_recorded(pdb2pqr_argv, evidence_dir, commands)
-    _require_file(pqr, "PDB2PQR PQR")
-    _require_file(prepared_pdb, "PDB2PQR companion PDB")
-    _require_file(generated_input, "PDB2PQR-generated APBS input")
+    _run_producing_outputs(
+        pdb2pqr_argv,
+        evidence_dir,
+        commands,
+        [
+            (pqr, "PDB2PQR PQR"),
+            (prepared_pdb, "PDB2PQR companion PDB"),
+            (generated_input, "PDB2PQR-generated APBS input"),
+        ],
+    )
     prepared, prepared_atoms = _parse_pqr(pqr, force_field)
     companion_atoms = _parse_pdb_atoms(prepared_pdb)
     if len(companion_atoms) != len(prepared_atoms):
         raise RuntimeError("PDB2PQR companion PDB and PQR atom counts differ")
+
+    source_residues = _source_residues(canonical["canonical_atoms"])
+    prepared_source_residue_indices = _resolve_source_residue_indices(
+        prepared_atoms, source_residues, "PDB2PQR"
+    )
+    prepared.residue_index = np.asarray(
+        prepared_source_residue_indices, dtype=np.int64
+    )
+    prepared.validate()
+    openbabel_atoms = _parse_pdb_atoms(openbabel_pdb)
+    if len(openbabel_atoms) != openbabel_stats["atom_count"]:
+        raise RuntimeError("Open Babel parsed atom count differs from provider statistics")
+    openbabel_source_residue_indices = _resolve_source_residue_indices(
+        openbabel_atoms, source_residues, "Open Babel"
+    )
 
     original_by_key = {
         _identity_key(atom): atom for atom in canonical["canonical_atoms"]
@@ -540,7 +660,14 @@ def run_provider_pilot(
     }
     canonical_chains = {atom["chain"] for atom in canonical["canonical_atoms"]}
     forcefield_renames = []
-    for atom in prepared_atoms:
+    for prepared_index, atom in enumerate(prepared_atoms):
+        source_residue = source_residues[prepared_source_residue_indices[prepared_index]]
+        atom["forcefield_residue_name"] = atom["residue_name"]
+        atom["source_residue_index"] = source_residue["source_residue_index"]
+        atom["source_chain"] = source_residue["chain"]
+        atom["source_residue_number"] = source_residue["residue_number"]
+        atom["source_insertion_code"] = source_residue["insertion_code"]
+        atom["source_residue_name"] = source_residue["residue_name"]
         source = original_by_key.get(_identity_key(atom))
         mapping_method = "chain/residue/insertion-code/atom-name"
         if source is None and canonical_chains == {""} and atom["chain"] == "A":
@@ -640,7 +767,14 @@ def run_provider_pilot(
         "-density",
         str(settings["ses"]["density_vertices_per_square_angstrom"]),
     ]
-    recovery_stdout = _run_recorded(recovery_argv, evidence_dir, commands)
+    recovery_outputs = [
+        (evidence_dir / "pilot-ses-recovery-investigation.vert", "recovered MSMS vertices"),
+        (evidence_dir / "pilot-ses-recovery-investigation.face", "recovered MSMS faces"),
+        (recovery_area, "recovered MSMS area"),
+    ]
+    recovery_stdout = _run_producing_outputs(
+        recovery_argv, evidence_dir, commands, recovery_outputs
+    )
     recovery_changes = []
     for match in re.finditer(
         r"radius of atom (\d+) goes from ([0-9.]+) to ([0-9.]+)",
@@ -655,13 +789,6 @@ def run_provider_pilot(
                 "retry_radius_angstrom": float(match.group(3)),
             }
         )
-    for output, label in (
-        (evidence_dir / "pilot-ses-recovery-investigation.vert", "recovered MSMS vertices"),
-        (evidence_dir / "pilot-ses-recovery-investigation.face", "recovered MSMS faces"),
-        (recovery_area, "recovered MSMS area"),
-    ):
-        _require_file(output, label)
-
     ses_prefix = evidence_dir / "pilot-ses"
     area = evidence_dir / "pilot-ses.area"
     msms_argv = [
@@ -678,11 +805,14 @@ def run_provider_pilot(
         str(settings["ses"]["density_vertices_per_square_angstrom"]),
         "-no_rest",
     ]
-    strict_stdout = _run_recorded(msms_argv, evidence_dir, commands)
     vert = evidence_dir / "pilot-ses.vert"
     face = evidence_dir / "pilot-ses.face"
-    for output, label in ((vert, "MSMS vertices"), (face, "MSMS faces"), (area, "MSMS area")):
-        _require_file(output, label)
+    strict_stdout = _run_producing_outputs(
+        msms_argv,
+        evidence_dir,
+        commands,
+        [(vert, "MSMS vertices"), (face, "MSMS faces"), (area, "MSMS area")],
+    )
     ses = _parse_msms(vert, face, area, len(prepared_atoms))
     if not ses["closed_manifold"]:
         raise RuntimeError(
@@ -721,9 +851,14 @@ def run_provider_pilot(
     locked_input = evidence_dir / "pilot-locked.in"
     _lock_apbs_input(generated_input, locked_input, settings)
     _require_file(locked_input, "locked APBS input")
-    _run_recorded([str(executables["apbs"]), str(locked_input)], evidence_dir, commands, timeout=600)
     potential = evidence_dir / "pilot-potential.dx"
-    _require_file(potential, "APBS potential grid")
+    _run_producing_outputs(
+        [str(executables["apbs"]), str(locked_input)],
+        evidence_dir,
+        commands,
+        [(potential, "APBS potential grid")],
+        timeout=600,
+    )
     potential_summary = _parse_dx(potential)
 
     sasa_npy = evidence_dir / "pilot-sasa-nm2.npy"
@@ -737,13 +872,12 @@ def run_provider_pilot(
         "bonds=[[x.index,y.index] for x,y in t.topology.bonds]; "
         "json.dump({'n_atoms':t.n_atoms,'n_residues':t.n_residues,'shape':list(a.shape),'sum_nm2':float(a.sum()),'atoms':atoms,'bonds':bonds},open(sys.argv[3],'w'),indent=2)"
     )
-    _run_recorded(
+    _run_producing_outputs(
         [str(executables["python"]), "-c", mdtraj_code, str(prepared_pdb), str(sasa_npy), str(mdtraj_json)],
         evidence_dir,
         commands,
+        [(sasa_npy, "MDTraj SASA"), (mdtraj_json, "MDTraj topology mapping")],
     )
-    _require_file(sasa_npy, "MDTraj SASA")
-    _require_file(mdtraj_json, "MDTraj topology mapping")
     sasa_array = np.load(sasa_npy)
     mdtraj = json.loads(mdtraj_json.read_text())
     if sasa_array.shape != (1, len(prepared_atoms)):
@@ -764,6 +898,12 @@ def run_provider_pilot(
         atom["prepared_atom_name"] = companion["atom_name"]
         atom["prepared_chain"] = companion["chain"]
         atom["prepared_insertion_code"] = companion["insertion_code"]
+        source_residue = source_residues[prepared_source_residue_indices[index]]
+        atom["source_residue_index"] = source_residue["source_residue_index"]
+        atom["source_chain"] = source_residue["chain"]
+        atom["source_residue_number"] = source_residue["residue_number"]
+        atom["source_insertion_code"] = source_residue["insertion_code"]
+        atom["source_residue_name"] = source_residue["residue_name"]
         if atom["name"] != companion["atom_name"]:
             mdtraj_renames.append(
                 {
@@ -806,9 +946,60 @@ def run_provider_pilot(
     mdtraj["name_normalizations"] = mdtraj_renames
     mdtraj_json.write_text(json.dumps(mdtraj, indent=2, sort_keys=True) + "\n")
 
+    source_residue_index_set = set(range(len(source_residues)))
+    pqr_raw_residue_count = len(
+        {
+            (
+                atom["chain"],
+                atom["residue_number"],
+                atom["insertion_code"],
+                atom["forcefield_residue_name"],
+            )
+            for atom in prepared_atoms
+        }
+    )
+    openbabel_raw_residue_count = len(
+        {
+            (
+                atom["chain"],
+                atom["residue_number"],
+                atom["insertion_code"],
+                atom["residue_name"],
+            )
+            for atom in openbabel_atoms
+        }
+    )
+    provider_residue_inputs = {
+        "pdb2pqr": (prepared_source_residue_indices, pqr_raw_residue_count),
+        "msms": (prepared_source_residue_indices, pqr_raw_residue_count),
+        "mdtraj": (prepared_source_residue_indices, mdtraj["n_residues"]),
+        "openbabel": (openbabel_source_residue_indices, openbabel_raw_residue_count),
+    }
+    provider_residue_reconciliation = {
+        "all_assignments_resolved": True,
+        "all_providers_cover_all_source_residues": all(
+            set(indices) == source_residue_index_set
+            for indices, _ in provider_residue_inputs.values()
+        ),
+        "providers": {
+            name: {
+                "atom_assignment_count": len(indices),
+                "resolved_assignment_count": len(indices),
+                "raw_provider_residue_count": raw_count,
+                "biological_residue_count": len(set(indices)),
+            }
+            for name, (indices, raw_count) in provider_residue_inputs.items()
+        },
+    }
+    if not provider_residue_reconciliation["all_providers_cover_all_source_residues"]:
+        raise RuntimeError("provider residue assignments do not cover all source residues")
+
     identity_mapping = {
         "prepared_atom_count": len(prepared_atoms),
         "prepared_residue_count": len(set(prepared.residue_index.tolist())),
+        "source_residue_count": len(source_residues),
+        "source_residues": source_residues,
+        "provider_residue_reconciliation": provider_residue_reconciliation,
         "retained_input_atoms": sum(atom["origin"] == "retained_input_atom" for atom in prepared_atoms),
         "added_hydrogens": sum(atom["origin"] == "provider_added_hydrogen" for atom in prepared_atoms),
         "added_heavy_atoms": sum(atom["origin"] == "provider_added_heavy_atom" for atom in prepared_atoms),
@@ -922,7 +1113,8 @@ def run_provider_pilot(
             "potential": {**potential_summary, "format": "OpenDX"},
             "sasa": {
                 "atom_count": len(prepared_atoms),
-                "residue_count": mdtraj["n_residues"],
+                "residue_count": len(set(prepared.residue_index.tolist())),
+                "raw_topology_residue_count": mdtraj["n_residues"],
                 "shape": list(sasa_array.shape),
                 "sum_nm2": float(sasa_array.sum()),
                 "units": "nm^2",
@@ -952,6 +1144,20 @@ def run_provider_pilot(
         prior = json.loads(prior_report_path.read_text())
         if prior.get("source", {}).get("path", "").endswith("5L33.pdb"):
             prior_ses = prior["outputs"]["ses"]
+            prior_recovery = prior_ses["recovery_investigation"]
+            prior_recovery_command = next(
+                command
+                for command in prior["commands"]
+                if "pilot-ses-recovery-investigation" in command["argv"]
+            )
+            prior_recovery_artifacts = {
+                name: {
+                    "sha256": artifact["sha256"],
+                    "bytes": artifact["bytes"],
+                }
+                for name, artifact in prior["artifacts"].items()
+                if name.startswith("pilot-ses-recovery-investigation.")
+            }
             report["rejected_pilots"] = [
                 {
                     "source": "5L33",
@@ -963,6 +1169,20 @@ def run_provider_pilot(
                     "mesh_area_angstrom2": 3199.956,
                     "analytical_area_angstrom2": prior_ses["atom_ses_area_sum_angstrom2"],
                     "volume_angstrom3": prior_ses.get("volume_angstrom3"),
+                    "default_recovery_investigation": {
+                        "status": prior_recovery["status"],
+                        "reason": prior_recovery["reason"],
+                        "mapped_radius_changes": prior_recovery["mapped_radius_changes"],
+                        "command": {
+                            "argv": prior_recovery_command["argv"],
+                            "cwd": prior_recovery_command["cwd"],
+                            "exit_code": prior_recovery_command["exit_code"],
+                            "executable_sha256": prior_recovery_command[
+                                "executable_sha256"
+                            ],
+                        },
+                        "output_artifacts": prior_recovery_artifacts,
+                    },
                 }
             ]
     (evidence_dir / "provider-feasibility.json").write_text(

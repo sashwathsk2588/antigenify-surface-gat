@@ -90,6 +90,19 @@ def test_real_provider_pilot(request, tmp_path):
     assert mapping["unmapped_original_atoms"] == 0
     assert mapping["unmapped_sasa_atoms"] == 0
     assert mapping["added_hydrogens_with_parent"] == mapping["added_hydrogens"]
+    assert mapping["source_residue_count"] == 46
+    assert mapping["prepared_residue_count"] == 46
+    reconciliation = mapping["provider_residue_reconciliation"]
+    assert reconciliation["all_assignments_resolved"] is True
+    assert reconciliation["all_providers_cover_all_source_residues"] is True
+    assert {
+        name: provider["biological_residue_count"]
+        for name, provider in reconciliation["providers"].items()
+    } == {"mdtraj": 46, "msms": 46, "openbabel": 46, "pdb2pqr": 46}
+    assert {
+        name: provider["raw_provider_residue_count"]
+        for name, provider in reconciliation["providers"].items()
+    } == {"mdtraj": 55, "msms": 54, "openbabel": 46, "pdb2pqr": 54}
     assert report["outputs"]["ses"]["face_count"] > 0
     assert report["outputs"]["potential"]["item_count"] > 0
     assert report["outputs"]["sasa"]["atom_count"] > 0
