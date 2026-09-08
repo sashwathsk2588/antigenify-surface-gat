@@ -31,6 +31,29 @@ ANTIGENIFY_PROVIDER_SOURCE_PDB=/absolute/path/to/eligible-input.pdb \
 
 Set `ANTIGENIFY_PROVIDER_EVIDENCE_DIR` and `ANTIGENIFY_PROVIDER_SUMMARY` to retain raw outputs and publish a compact report. The checked pilot used `reports/provider-pilot/` for ignored raw data and `reports/provider-feasibility.json` for the tracked summary. Exact hashes and tested builds are in `configs/preparation-lock.json`.
 
+## Prepared chemistry and legacy features
+
+`prepare_structure(pdb, work, config)` applies the accepted CHARMM preparation and produces both `protein-forcefield.mol2` and `protein.mol2`. The first preserves raw PDB2PQR/Open Babel labels. The second maps every atom uniquely by residue number, atom name, and coordinate, then replaces only the force-field residue label with the source biological residue. Raw `TER` and disulfide `ISU` labels therefore remain auditable without creating false biological residues. Ambiguous mappings, unsupported residues or elements, provider-added heavy atoms, and dropped input protein atoms are errors. Alternate locations are selected by highest occupancy, with blank label first and then lexicographic label for ties; every dropped conformer is recorded in `PreparedAtoms.provenance`.
+
+Stable atom IDs are compact JSON tuples of source chain, residue number, insertion code, and atom name. This avoids delimiter ambiguity and keeps identity independent of provider array ordering. Added hydrogens are recorded explicitly. The chemistry bridge runs the provider Python in a subprocess capped at 60 seconds because RDKit, MDTraj, MDAnalysis, and Open Babel live in the frozen provider environment rather than the model environment.
+
+`legacy_features(mol2, atoms)` returns the original 59 GrASP channels in pinned order. The source residue, element, and hybridization tables, including counterintuitive CYS, GLU, and TYR entries, are retained exactly from commit `0a0125147aa8b5e8501155b7be57dcd2e887ae6e`. Radial bins retain the upstream cumulative 2–10 Å boundaries and volume normalization; SciPy distances replace the Linux-only compiled distance call in the adapted implementation. Channel 59 (`graph_degree`) is added later by graph construction and remains the 60th upstream schema channel.
+
+The legacy SASA channel keeps GrASP's definition: a heavy atom's MDTraj SASA plus the SASA of each directly bonded hydrogen. Its model unit is Å², converted from the upstream nm² by exactly 100. The extractor separately exports strict heavy-atom SASA without hydrogen aggregation for the Task 8 descriptor. The named duplicate mask is `sasa`, `hydrophobe`, `not_hydrophobe`, `lumped_hydrophobe`, and `not_lumped_hydrophobe`.
+
+The accepted 1CRN parity run compiled the exact pinned float32 Cython distance source in a scratch directory with Cython 3.3.0 and ran the unchanged upstream extractor on the same canonical MOL2. All 59 columns pass `rtol=1e-4`, `atol=1e-5`; 58 are exact, and converted SASA has a global maximum absolute difference of `3.725290298461914e-06 Å²`. Columnwise evidence is in `reports/grasp-feature-parity.json`, and the compact numeric regression is `tests/data/1crn-legacy-features.npz`.
+
+Run the real chemistry and upstream parity gate with:
+
+```bash
+ANTIGENIFY_PROVIDER_ENV=/absolute/path/to/provider-conda-env \
+ANTIGENIFY_PROVIDER_SOURCE_PDB=/absolute/path/to/1crn.pdb \
+ANTIGENIFY_GRASP_REFERENCE=/absolute/path/to/pinned/GrASP \
+.venv/bin/python -m pytest tests/integration/test_chemistry.py --run-providers -q
+```
+
 ## Licensing
 
 MSMS is kept external. Its published terms permit free academic research and teaching and direct commercial researchers to contact Michel Sanner; no redistribution grant is assumed. PDB2PQR and APBS are BSD-3-Clause, Open Babel is GPL-2.0-only, and MDTraj is LGPL-2.1-or-later. The feasibility report records the source URLs and installed package provenance.
+
+The adapted legacy feature constants and extraction semantics retain the pinned GrASP MIT notice: Copyright (c) 2024 Tiwary Research Group. The frozen reference checkout and vendored GrASP snapshot are unchanged.

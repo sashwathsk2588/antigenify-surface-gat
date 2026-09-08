@@ -46,7 +46,13 @@ _UPSTREAM = tuple(
         for radius in range(2, 11)
     ]
     + [
-        _channel("sasa", "geometry", "Upstream MDTraj atomic solvent-accessible surface area", "nm^2", "continuous"),
+        _channel(
+            "sasa",
+            "geometry",
+            "GrASP hydrogen-aggregated MDTraj atomic solvent-accessible surface area, converted from upstream nm^2",
+            "angstrom^2",
+            "continuous",
+        ),
         _channel("formal_charge", "chemistry", "RDKit formal charge", "elementary_charge", "continuous"),
         _channel("heavy_atom_degree", "chemistry", "Number of bonds to heavy atoms", "count", "continuous"),
         _channel("in_ring", "ring_membership", "Atom is in a ring", "1", "binary"),
@@ -101,6 +107,13 @@ _SCHEMA = {
     "descriptors": _indexed(_DESCRIPTORS, 60),
     "validity": _indexed(_VALIDITY, 65),
     "corruption": _indexed(_CORRUPTION, 70),
+    "duplicate_channels": [
+        "sasa",
+        "hydrophobe",
+        "not_hydrophobe",
+        "lumped_hydrophobe",
+        "not_lumped_hydrophobe",
+    ],
     "edge_channels": [
         {"index": 0, "name": "distance_proximity", "meaning": "(cutoff - distance) / cutoff", "unit": "1"},
         {"index": 1, "name": "single_bond", "meaning": "Single-bond indicator", "unit": "1"},

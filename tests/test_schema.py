@@ -100,6 +100,14 @@ def test_feature_schema_names_all_channels_and_units():
         "not_lumped_hydrophobe",
         "graph_degree",
     ]
+    assert schema["upstream"][41]["unit"] == "angstrom^2"
+    assert schema["duplicate_channels"] == [
+        "sasa",
+        "hydrophobe",
+        "not_hydrophobe",
+        "lumped_hydrophobe",
+        "not_lumped_hydrophobe",
+    ]
     assert [(entry["name"], entry["unit"]) for entry in schema["descriptors"]] == [
         ("mean_curvature", "angstrom^-1"),
         ("gaussian_curvature", "angstrom^-2"),

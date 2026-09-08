@@ -11,6 +11,10 @@
     "apbs": {"cli_version": "3.4.1", "package": "3.4.1-py311h1b32347_3", "sha256": "b746c2cdf4ef85796e5b726155444ed20e2a9b5f6ec6bea834d5f70f9b8a33dd"},
     "openbabel": {"cli_version": "3.1.0", "package": "3.1.1-py311h292ccdb_9", "sha256": "fd75d9981d566ff560d2b86d4ea04bd8b363bd5599c7d1823e67d32df9269c60"},
     "mdtraj": {"package": "1.11.1-py311h3e83387_2"},
+    "cython": {
+      "package": "3.3.0-py311h71a39cc_0",
+      "role": "compile the unchanged pinned GrASP distance extension in an isolated arm64 scratch directory"
+    },
     "msms": {"cli_version": "2.6.1", "architecture": "Mach-O arm64", "sha256": "1eb597b190f15263eb68ab397fbc44f0c041acf4e18587a538739540232b13c4"}
   },
   "parameter_files": {

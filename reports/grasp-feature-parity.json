@@ -1,0 +1,458 @@
+{
+  "atol": 1e-05,
+  "canonical_mol2_sha256": "1995d3a79ea64d5bc019f7e86a6a15fe72b0e3a51b762fe49e6bf62d03fd084c",
+  "columns": [
+    {
+      "index": 0,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_ala",
+      "passing": true
+    },
+    {
+      "index": 1,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_arg",
+      "passing": true
+    },
+    {
+      "index": 2,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_asn",
+      "passing": true
+    },
+    {
+      "index": 3,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_asp",
+      "passing": true
+    },
+    {
+      "index": 4,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_cys",
+      "passing": true
+    },
+    {
+      "index": 5,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_gln",
+      "passing": true
+    },
+    {
+      "index": 6,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_glu",
+      "passing": true
+    },
+    {
+      "index": 7,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_gly",
+      "passing": true
+    },
+    {
+      "index": 8,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_his",
+      "passing": true
+    },
+    {
+      "index": 9,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_ile",
+      "passing": true
+    },
+    {
+      "index": 10,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_leu",
+      "passing": true
+    },
+    {
+      "index": 11,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_lys",
+      "passing": true
+    },
+    {
+      "index": 12,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_met",
+      "passing": true
+    },
+    {
+      "index": 13,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_phe",
+      "passing": true
+    },
+    {
+      "index": 14,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_pro",
+      "passing": true
+    },
+    {
+      "index": 15,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_ser",
+      "passing": true
+    },
+    {
+      "index": 16,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_thr",
+      "passing": true
+    },
+    {
+      "index": 17,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_trp",
+      "passing": true
+    },
+    {
+      "index": 18,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_tyr",
+      "passing": true
+    },
+    {
+      "index": 19,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_val",
+      "passing": true
+    },
+    {
+      "index": 20,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_polar",
+      "passing": true
+    },
+    {
+      "index": 21,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_nonpolar",
+      "passing": true
+    },
+    {
+      "index": 22,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_acidic",
+      "passing": true
+    },
+    {
+      "index": 23,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_basic",
+      "passing": true
+    },
+    {
+      "index": 24,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_neutral",
+      "passing": true
+    },
+    {
+      "index": 25,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_charge_positive",
+      "passing": true
+    },
+    {
+      "index": 26,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_charge_negative",
+      "passing": true
+    },
+    {
+      "index": 27,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "residue_charge_neutral",
+      "passing": true
+    },
+    {
+      "index": 28,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "element_c",
+      "passing": true
+    },
+    {
+      "index": 29,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "element_n",
+      "passing": true
+    },
+    {
+      "index": 30,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "element_o",
+      "passing": true
+    },
+    {
+      "index": 31,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "element_s",
+      "passing": true
+    },
+    {
+      "index": 32,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "radial_density_2_angstrom",
+      "passing": true
+    },
+    {
+      "index": 33,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "radial_density_3_angstrom",
+      "passing": true
+    },
+    {
+      "index": 34,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "radial_density_4_angstrom",
+      "passing": true
+    },
+    {
+      "index": 35,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "radial_density_5_angstrom",
+      "passing": true
+    },
+    {
+      "index": 36,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "radial_density_6_angstrom",
+      "passing": true
+    },
+    {
+      "index": 37,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "radial_density_7_angstrom",
+      "passing": true
+    },
+    {
+      "index": 38,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "radial_density_8_angstrom",
+      "passing": true
+    },
+    {
+      "index": 39,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "radial_density_9_angstrom",
+      "passing": true
+    },
+    {
+      "index": 40,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "radial_density_10_angstrom",
+      "passing": true
+    },
+    {
+      "index": 41,
+      "max_absolute_difference": 3.725290298461914e-06,
+      "max_relative_difference_where_reference_gt_atol": 7.46373260371864e-08,
+      "name": "sasa",
+      "passing": true
+    },
+    {
+      "index": 42,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "formal_charge",
+      "passing": true
+    },
+    {
+      "index": 43,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "heavy_atom_degree",
+      "passing": true
+    },
+    {
+      "index": 44,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "in_ring",
+      "passing": true
+    },
+    {
+      "index": 45,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "not_in_ring",
+      "passing": true
+    },
+    {
+      "index": 46,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "aromatic",
+      "passing": true
+    },
+    {
+      "index": 47,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "not_aromatic",
+      "passing": true
+    },
+    {
+      "index": 48,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "atomic_mass",
+      "passing": true
+    },
+    {
+      "index": 49,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "hybridization_sp2",
+      "passing": true
+    },
+    {
+      "index": 50,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "hybridization_sp3",
+      "passing": true
+    },
+    {
+      "index": 51,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "acceptor",
+      "passing": true
+    },
+    {
+      "index": 52,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "not_acceptor",
+      "passing": true
+    },
+    {
+      "index": 53,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "donor",
+      "passing": true
+    },
+    {
+      "index": 54,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "not_donor",
+      "passing": true
+    },
+    {
+      "index": 55,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "hydrophobe",
+      "passing": true
+    },
+    {
+      "index": 56,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "not_hydrophobe",
+      "passing": true
+    },
+    {
+      "index": 57,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "lumped_hydrophobe",
+      "passing": true
+    },
+    {
+      "index": 58,
+      "max_absolute_difference": 0.0,
+      "max_relative_difference_where_reference_gt_atol": 0.0,
+      "name": "not_lumped_hydrophobe",
+      "passing": true
+    }
+  ],
+  "definitions": {
+    "legacy_sasa": "heavy-atom SASA plus directly bonded hydrogen SASA",
+    "strict_heavy_atom_sasa": "heavy atom's own MDTraj atomic SASA without hydrogen aggregation"
+  },
+  "duplicate_channels": [
+    "sasa",
+    "hydrophobe",
+    "not_hydrophobe",
+    "lumped_hydrophobe",
+    "not_lumped_hydrophobe"
+  ],
+  "global_max_absolute_difference": 3.725290298461914e-06,
+  "legacy_feature_columns": 59,
+  "numeric_regression": {
+    "arrays": [
+      "features",
+      "strict_heavy_atom_sasa_angstrom2",
+      "legacy_hydrogen_aggregated_sasa_angstrom2",
+      "atom_ids"
+    ],
+    "path": "tests/data/1crn-legacy-features.npz",
+    "sha256": "a7c2c33c1dadeb91c3304a6c48b288dd9a75eef1a6d3123c592d553a92f78094"
+  },
+  "rows": 327,
+  "rtol": 0.0001,
+  "sasa_conversion": {
+    "compared_unit": "angstrom^2",
+    "factor": 100.0,
+    "upstream_unit": "nm^2"
+  },
+  "status": "pass",
+  "structure": "1CRN",
+  "upstream": {
+    "commit": "0a0125147aa8b5e8501155b7be57dcd2e887ae6e",
+    "compiled_arm64_extension_sha256": "61e936455541fd542435b44b566bfde0adf1b541d0ff368297fcf7d0442c33e4",
+    "cython_version": "3.3.0",
+    "fast_distance_computation_pyx_sha256": "05ce65ba92d9c2eb50e2879752a50e43446465d7d83907abd71328fa13795549",
+    "featurize_protein_sha256": "6c8d97ad1b242b7ae21e95983ea07e9b5b25579738141366661e937fc04b3d4f"
+  }
+}

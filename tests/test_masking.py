@@ -28,9 +28,10 @@ def test_masking_hides_named_descriptors_and_duplicate_without_mutation():
 
     assert target_mask.all()
     assert not corrupt.x[:, 41].any()  # upstream SASA duplicates the named target
+    assert not corrupt.x[:, 55:59].any()  # named hydrophobic duplicates of hydropathy
     assert not corrupt.x[:, 60:65].any()
     assert corrupt.x[:, 70:75].eq(1).all()
-    assert reconstruction_mask[:, [41, 60, 61, 62, 63, 64]].all()
+    assert reconstruction_mask[:, [41, 55, 56, 57, 58, 60, 61, 62, 63, 64]].all()
     assert not reconstruction_mask[:, 65:75].any()
     assert torch.equal(graph.x, clean_x)
     assert torch.equal(graph.y, clean_y)
