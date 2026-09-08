@@ -7,11 +7,13 @@ from antigenify_surface.preparation.chemistry import (
     _canonicalize_mol2,
     _canonicalize_pdb,
     _map_prepared_records,
+    _pdb_record,
     stable_atom_id,
 )
 from antigenify_surface.preparation.legacy_features import (
     LEGACY_FEATURE_NAMES,
     RESIDUE_FEATURES,
+    _parse_mol2,
 )
 
 
@@ -180,3 +182,147 @@ def test_canonicalization_rejects_unsupported_hetero_residue(tmp_path):
 
     with pytest.raises(ValueError, match="unsupported HETATM residue.*MSE"):
         _canonicalize_pdb(source, tmp_path / "canonical.pdb")
+
+
+def test_mol2_bonds_resolve_sparse_out_of_order_atom_ids(tmp_path):
+    mol2 = tmp_path / "sparse.mol2"
+    mol2.write_text(
+        """@<TRIPOS>MOLECULE
+protein
+2 1 0 0 0
+SMALL
+USER_CHARGES
+
+@<TRIPOS>ATOM
+     30  C          1.0000    2.0000    3.0000 C.3     1  ALA1        0.1000
+     10  H          2.0000    2.0000    3.0000 H       1  ALA1        0.0000
+@<TRIPOS>BOND
+      8  10  30  1
+"""
+    )
+
+    records, bonds = _parse_mol2(mol2)
+
+    assert [record["mol2_id"] for record in records] == [30, 10]
+    assert bonds == [(1, 0, "1")]
+
+
+def test_mol2_rejects_duplicate_and_unknown_atom_ids(tmp_path):
+    duplicate = tmp_path / "duplicate.mol2"
+    duplicate.write_text(
+        """@<TRIPOS>MOLECULE
+protein
+2 0 0 0 0
+SMALL
+USER_CHARGES
+@<TRIPOS>ATOM
+      7 C 0 0 0 C.3 1 ALA1 0
+      7 H 1 0 0 H   1 ALA1 0
+"""
+    )
+    with pytest.raises(ValueError, match="duplicate MOL2 atom id 7"):
+        _parse_mol2(duplicate)
+
+    unknown = tmp_path / "unknown.mol2"
+    unknown.write_text(
+        """@<TRIPOS>MOLECULE
+protein
+1 1 0 0 0
+SMALL
+USER_CHARGES
+@<TRIPOS>ATOM
+      7 C 0 0 0 C.3 1 ALA1 0
+@<TRIPOS>BOND
+      1 7 99 1
+"""
+    )
+    with pytest.raises(ValueError, match="unknown MOL2 atom id 99"):
+        _parse_mol2(unknown)
+
+
+def _mapping_atom(serial, name, element, xyz, *, charge=None, radius=None):
+    record = {
+        "serial": serial,
+        "atom_name": name,
+        "residue_name": "ALA",
+        "chain": "A",
+        "residue_number": 1,
+        "insertion_code": "",
+        "element": element,
+        "xyz_angstrom": list(xyz),
+    }
+    if charge is not None:
+        record["charge"] = charge
+    if radius is not None:
+        record["radius_angstrom"] = radius
+    return record
+
+
+def test_prepared_mapping_retains_source_hydrogen_identity():
+    source = [
+        _mapping_atom(1, "CA", "C", (0, 0, 0)),
+        _mapping_atom(2, "HA", "H", (1, 0, 0)),
+    ]
+    provider = [
+        _mapping_atom(8, "CA", "C", (0, 0, 0), charge=0.1, radius=1.7),
+        _mapping_atom(9, "HA", "H", (1, 0, 0), charge=0.0, radius=1.0),
+    ]
+
+    atoms, records = _map_prepared_records(source, provider)
+
+    assert records[1]["origin"] == "retained_input_atom"
+    assert records[1]["source_atom_name"] == "HA"
+    assert atoms.provenance["added_hydrogens"] == 0
+    assert atoms.provenance["retained_input_hydrogens"] == 1
+
+
+def test_prepared_mapping_rejects_dropped_source_hydrogen():
+    source = [
+        _mapping_atom(1, "CA", "C", (0, 0, 0)),
+        _mapping_atom(2, "HA", "H", (1, 0, 0)),
+    ]
+    provider = [_mapping_atom(8, "CA", "C", (0, 0, 0), charge=0.1, radius=1.7)]
+
+    with pytest.raises(RuntimeError, match="dropped 1 input protein atoms.*HA"):
+        _map_prepared_records(source, provider)
+
+
+def test_prepared_mapping_rejects_added_dropped_and_ambiguous_heavy_atoms():
+    source = [_mapping_atom(1, "CA", "C", (0, 0, 0))]
+    added = [_mapping_atom(8, "CB", "C", (4, 0, 0), charge=0.1, radius=1.7)]
+    with pytest.raises(RuntimeError, match="added or ambiguously renamed a heavy atom"):
+        _map_prepared_records(source, added)
+
+    dropped_source = [
+        _mapping_atom(1, "CA", "C", (0, 0, 0)),
+        _mapping_atom(2, "CB", "C", (1, 0, 0)),
+    ]
+    retained = [_mapping_atom(8, "CA", "C", (0, 0, 0), charge=0.1, radius=1.7)]
+    with pytest.raises(RuntimeError, match="dropped 1 input protein atoms.*CB"):
+        _map_prepared_records(dropped_source, retained)
+
+    ambiguous_source = [
+        _mapping_atom(1, "CA", "C", (0, 0, 0)),
+        _mapping_atom(2, "CB", "C", (0, 0, 0)),
+    ]
+    ambiguous = [_mapping_atom(8, "CX", "C", (0, 0, 0), charge=0.1, radius=1.7)]
+    with pytest.raises(RuntimeError, match="added or ambiguously renamed a heavy atom"):
+        _map_prepared_records(ambiguous_source, ambiguous)
+
+
+def test_explicit_unsupported_element_is_preserved_for_rejection():
+    selenium = _pdb_line(1, "SE", "", "ALA", "A", 1, "", 1.0, (0, 0, 0))
+    selenium = selenium[:-2] + "SE"
+    record = _pdb_record(selenium)
+
+    assert record["element"] == "SE"
+    provider = [{**record, "charge": 0.0, "radius_angstrom": 1.9}]
+    with pytest.raises(ValueError, match="unsupported protein elements.*SE"):
+        _map_prepared_records([record], provider)
+
+
+def test_malformed_legacy_element_field_still_infers_from_atom_name():
+    legacy = _pdb_line(1, "SG", "", "CYS", "A", 1, "", 1.0, (0, 0, 0))
+    legacy = legacy[:-2] + " 3"
+
+    assert _pdb_record(legacy)["element"] == "S"

@@ -87,6 +87,7 @@ def test_real_1crn_preparation_and_legacy_features(request, tmp_path):
 
     assert len(atoms.ids) == 642
     assert atoms.provenance["added_hydrogens"] == 315
+    assert atoms.provenance["retained_input_hydrogens"] == 0
     assert atoms.provenance["added_heavy_atoms"] == 0
     assert atoms.provenance["dropped_protein_atoms"] == 0
     assert len(set(atoms.residue_index.tolist())) == 46

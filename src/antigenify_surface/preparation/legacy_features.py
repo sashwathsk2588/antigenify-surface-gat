@@ -177,14 +177,19 @@ def _parse_mol2(path: Path) -> tuple[list[dict[str, Any]], list[tuple[int, int, 
         elif current and line.strip() and not line.startswith("#"):
             sections[current].append(line)
     records = []
+    atom_rows_by_id: dict[int, int] = {}
     for line in sections.get("ATOM", []):
         fields = line.split()
         if len(fields) < 8:
             raise ValueError(f"malformed MOL2 atom row: {line}")
         atom_type = fields[5]
+        mol2_id = int(fields[0])
+        if mol2_id in atom_rows_by_id:
+            raise ValueError(f"duplicate MOL2 atom id {mol2_id}")
+        atom_rows_by_id[mol2_id] = len(records)
         records.append(
             {
-                "mol2_id": int(fields[0]),
+                "mol2_id": mol2_id,
                 "atom_name": fields[1],
                 "xyz_angstrom": [float(value) for value in fields[2:5]],
                 "atom_type": atom_type,
@@ -196,7 +201,15 @@ def _parse_mol2(path: Path) -> tuple[list[dict[str, Any]], list[tuple[int, int, 
     bonds = []
     for line in sections.get("BOND", []):
         fields = line.split()
-        bonds.append((int(fields[1]) - 1, int(fields[2]) - 1, fields[3]))
+        if len(fields) < 4:
+            raise ValueError(f"malformed MOL2 bond row: {line}")
+        endpoints = (int(fields[1]), int(fields[2]))
+        for atom_id in endpoints:
+            if atom_id not in atom_rows_by_id:
+                raise ValueError(f"bond references unknown MOL2 atom id {atom_id}")
+        bonds.append(
+            (atom_rows_by_id[endpoints[0]], atom_rows_by_id[endpoints[1]], fields[3])
+        )
     if not records:
         raise ValueError(f"MOL2 contains no atoms: {path}")
     return records, bonds

@@ -47,7 +47,7 @@ def _element_from_name(name: str) -> str:
 def _pdb_record(line: str) -> dict[str, Any]:
     name = line[12:16].strip()
     declared_element = line[76:78].strip().upper()
-    element = declared_element if declared_element in SUPPORTED_ELEMENTS else _element_from_name(name)
+    element = declared_element if declared_element.isalpha() else _element_from_name(name)
     return {
         "serial": int(line[6:11]),
         "atom_name": name,
@@ -172,49 +172,82 @@ def _map_prepared_records(
     ids: list[str] = []
     residue_indices: list[int] = []
     for provider in provider_records:
-        residue_candidates = [source for source in source_records if _same_residue(provider, source, source_chains)]
-        if not residue_candidates:
+        residue_candidate_indices = [
+            index
+            for index, source in enumerate(source_records)
+            if _same_residue(provider, source, source_chains)
+        ]
+        if not residue_candidate_indices:
             raise RuntimeError(
                 "provider residue does not resolve to a biological residue: "
                 f"{provider['chain']!r}/{provider['residue_number']}/{provider['insertion_code']!r}"
             )
         source_residue_keys = {
             (candidate["chain"], candidate["residue_number"], candidate["insertion_code"], candidate["residue_name"])
-            for candidate in residue_candidates
+            for candidate in (source_records[index] for index in residue_candidate_indices)
         }
         if len(source_residue_keys) != 1:
             raise RuntimeError("provider residue mapping is ambiguous")
-        source_residue = residue_candidates[0]
+        source_residue = source_records[residue_candidate_indices[0]]
 
         source_atom = None
+        source_index = None
         origin = "provider_added_hydrogen"
         mapping_method = "biological residue locator"
-        if not _is_hydrogen(provider):
-            exact = [
-                candidate for candidate in residue_candidates
-                if candidate["atom_name"] == provider["atom_name"]
+        provider_is_hydrogen = _is_hydrogen(provider)
+        identity_candidates = [
+            index
+            for index in residue_candidate_indices
+            if _is_hydrogen(source_records[index]) == provider_is_hydrogen
+        ]
+        exact = [
+            index
+            for index in identity_candidates
+            if source_records[index]["atom_name"] == provider["atom_name"]
+        ]
+        if len(exact) == 1:
+            source_index = exact[0]
+            source_atom = source_records[source_index]
+            mapping_method = "chain/residue/insertion/name"
+        elif len(exact) > 1:
+            raise RuntimeError("provider atom name mapping is ambiguous")
+        elif not provider_is_hydrogen:
+            coordinate = np.asarray(provider["xyz_angstrom"], dtype=np.float64)
+            coordinate_matches = [
+                index
+                for index in identity_candidates
+                if np.allclose(
+                    source_records[index]["xyz_angstrom"], coordinate, rtol=0, atol=1e-3
+                )
             ]
-            if len(exact) == 1:
-                source_atom = exact[0]
-                mapping_method = "chain/residue/insertion/name"
-            elif len(exact) > 1:
-                raise RuntimeError("provider heavy-atom name mapping is ambiguous")
-            else:
-                coordinate = np.asarray(provider["xyz_angstrom"], dtype=np.float64)
-                coordinate_matches = [
-                    candidate for candidate in residue_candidates
-                    if np.allclose(candidate["xyz_angstrom"], coordinate, rtol=0, atol=1e-3)
-                ]
-                if len(coordinate_matches) != 1:
-                    raise RuntimeError(
-                        "provider added or ambiguously renamed a heavy atom: "
-                        f"{provider['residue_name']} {provider['atom_name']}"
-                    )
-                source_atom = coordinate_matches[0]
-                mapping_method = "chain/residue/insertion/exact-coordinate rename"
-            source_index = source_records.index(source_atom)
+            if len(coordinate_matches) != 1:
+                raise RuntimeError(
+                    "provider added or ambiguously renamed a heavy atom: "
+                    f"{provider['residue_name']} {provider['atom_name']}"
+                )
+            source_index = coordinate_matches[0]
+            source_atom = source_records[source_index]
+            mapping_method = "chain/residue/insertion/exact-coordinate rename"
+        else:
+            coordinate = np.asarray(provider["xyz_angstrom"], dtype=np.float64)
+            coordinate_matches = [
+                index
+                for index in identity_candidates
+                if np.allclose(
+                    source_records[index]["xyz_angstrom"], coordinate, rtol=0, atol=1e-3
+                )
+            ]
+            if len(coordinate_matches) == 1:
+                source_index = coordinate_matches[0]
+                source_atom = source_records[source_index]
+                mapping_method = "chain/residue/insertion/exact-coordinate hydrogen rename"
+            elif len(coordinate_matches) > 1:
+                raise RuntimeError("provider hydrogen coordinate mapping is ambiguous")
+
+        if source_atom is not None:
+            assert source_index is not None
             if source_index in used_source:
-                raise RuntimeError("multiple provider atoms mapped to one input heavy atom")
+                raise RuntimeError("multiple provider atoms mapped to one input atom")
             used_source.add(source_index)
             origin = "retained_input_atom"
 
@@ -240,11 +273,11 @@ def _map_prepared_records(
         ids.append(atom_id)
         residue_indices.append(residues[source_key])
 
-    source_heavy = {index for index, record in enumerate(source_records) if not _is_hydrogen(record)}
-    dropped = sorted(source_heavy - used_source)
+    source_atom_indices = set(range(len(source_records)))
+    dropped = sorted(source_atom_indices - used_source)
     if dropped:
         names = [source_records[index]["atom_name"] for index in dropped[:10]]
-        raise RuntimeError(f"provider dropped {len(dropped)} input protein heavy atoms: {names}")
+        raise RuntimeError(f"provider dropped {len(dropped)} input protein atoms: {names}")
     if len(set(ids)) != len(ids):
         raise RuntimeError("prepared stable atom identities are not unique")
 
@@ -257,6 +290,10 @@ def _map_prepared_records(
         provenance={
             "atom_records": mapped,
             "added_hydrogens": sum(record["origin"] == "provider_added_hydrogen" for record in mapped),
+            "retained_input_hydrogens": sum(
+                record["origin"] == "retained_input_atom" and _is_hydrogen(record)
+                for record in mapped
+            ),
             "added_heavy_atoms": 0,
             "dropped_protein_atoms": 0,
         },
