@@ -91,6 +91,29 @@ def test_mesh_descriptors_rejects_invalid_surface_topology(mutate, message):
         mesh_descriptors(vertices, mutate(faces))
 
 
+def test_mesh_descriptors_rejects_closed_shells_with_a_shared_vertex():
+    vertices = np.array(
+        [
+            [0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0],
+            [0.0, 0.0, 1.0],
+            [-1.0, 0.0, 0.0],
+            [0.0, -1.0, 0.0],
+            [0.0, 0.0, -1.0],
+        ]
+    )
+    faces = np.array(
+        [
+            [0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3],
+            [0, 4, 5], [0, 6, 4], [4, 6, 5], [5, 6, 0],
+        ]
+    )
+
+    with pytest.raises(ValueError, match="manifold"):
+        mesh_descriptors(vertices, faces)
+
+
 def test_sample_dx_interpolates_affine_field_in_nonsingular_grid_basis(tmp_path):
     origin = np.array([0.25, -1.0, 2.0])
     basis = np.array([[1.0, 0.2, 0.0], [0.0, 1.5, 0.1], [0.3, 0.0, 2.0]])
@@ -181,5 +204,18 @@ def test_msms_owner_adapter_requires_hydrogen_parent_mapping():
                 {"stable_id": "H-orphan", "origin": "provider_added_hydrogen"},
                 {"stable_id": "heavy", "origin": "retained_input_atom"},
             ],
+            heavy_atom_ids=["heavy"],
+        )
+
+
+def test_msms_owner_adapter_rejects_duplicate_sphere_stable_ids():
+    with pytest.raises(ValueError, match="unique.*stable"):
+        map_msms_owners(
+            np.array([1, 2]),
+            [
+                {"sphere_index_1based": 1, "stable_id": "heavy"},
+                {"sphere_index_1based": 2, "stable_id": "heavy"},
+            ],
+            [{"stable_id": "heavy", "origin": "retained_input_atom"}],
             heavy_atom_ids=["heavy"],
         )

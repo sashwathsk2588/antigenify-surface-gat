@@ -88,6 +88,7 @@ def map_msms_owners(
             raise ValueError(f"heavy atom output ID is missing or identifies hydrogen: {stable_id}")
 
     sphere_to_stable: dict[int, str] = {}
+    sphere_stable_ids: set[str] = set()
     for identity in sphere_identities:
         sphere_id = identity.get("sphere_index_1based")
         stable_id = identity.get("stable_id")
@@ -96,10 +97,12 @@ def map_msms_owners(
             or sphere_id < 1
             or sphere_id in sphere_to_stable
             or not isinstance(stable_id, str)
+            or stable_id in sphere_stable_ids
             or stable_id not in records
         ):
             raise ValueError("sphere identities require unique explicit sphere and stable IDs")
         sphere_to_stable[sphere_id] = stable_id
+        sphere_stable_ids.add(stable_id)
 
     sphere_to_owner: dict[int, int] = {}
     for sphere_id, stable_id in sphere_to_stable.items():
@@ -152,6 +155,7 @@ def _validated_mesh(
     directed: dict[tuple[int, int], int] = {}
     undirected: dict[tuple[int, int], int] = {}
     adjacency: list[list[int]] = [[] for _ in range(len(vertices))]
+    links: list[dict[int, set[int]]] = [{} for _ in range(len(vertices))]
     for a, b, c in faces.tolist():
         for left, right in ((a, b), (b, c), (c, a)):
             directed[(left, right)] = directed.get((left, right), 0) + 1
@@ -159,6 +163,9 @@ def _validated_mesh(
             undirected[edge] = undirected.get(edge, 0) + 1
             adjacency[left].append(right)
             adjacency[right].append(left)
+        for vertex, left, right in ((a, b, c), (b, c, a), (c, a, b)):
+            links[vertex].setdefault(left, set()).add(right)
+            links[vertex].setdefault(right, set()).add(left)
     edge_counts = np.fromiter(undirected.values(), dtype=np.int64)
     if np.any(edge_counts > 2):
         raise ValueError("mesh is non-manifold: an edge has more than two incident faces")
@@ -166,6 +173,19 @@ def _validated_mesh(
         raise ValueError("mesh is not closed: a boundary edge has one incident face")
     if any(directed.get((b, a), 0) != 1 for a, b in undirected):
         raise ValueError("mesh faces do not have a consistent orientation")
+    for link in links:
+        if not link:
+            continue
+        if any(len(neighbors) != 2 for neighbors in link.values()):
+            raise ValueError("mesh is non-manifold: a vertex link is not a cycle")
+        unseen_link = set(link)
+        stack = [unseen_link.pop()]
+        while stack:
+            unseen_neighbors = link[stack.pop()].intersection(unseen_link)
+            unseen_link.difference_update(unseen_neighbors)
+            stack.extend(unseen_neighbors)
+        if unseen_link:
+            raise ValueError("mesh is non-manifold: a vertex link has disconnected cycles")
 
     # Every connected closed component must enclose positive signed volume.
     unseen = set(np.unique(faces).tolist())
