@@ -1,6 +1,6 @@
 import pytest
 import numpy as np
-from antigenify_surface.descriptors.bundle import cache_key
+from antigenify_surface.descriptors.bundle import cache_key, _metadata_digest, SCHEMA_VERSION
 
 
 def test_cache_includes_scientific_settings():
@@ -51,11 +51,11 @@ def test_cache_roundtrip_tampering(tmp_path):
     actual,mask,_=load_cache(tmp_path,key,['a','b'])
     np.testing.assert_equal(actual,values);np.testing.assert_equal(mask,valid)
     with pytest.raises(ValueError,match='atom-ID'):load_cache(tmp_path,key,['b','a'])
-    sidecar=tmp_path/key/'metadata.json'; data=json.loads(sidecar.read_text());data['config']['probe']=1.5;sidecar.write_text(json.dumps(data))
+    sidecar=tmp_path/key/'metadata.json'; data=json.loads(sidecar.read_text());data['config']['probe']=1.5;data['metadata_sha256']=_metadata_digest(data);sidecar.write_text(json.dumps(data))
     with pytest.raises(ValueError,match='provenance hash'):load_cache(tmp_path,key,['a','b'])
-    data['config']['probe']=1.4;data['schema_version']=99;sidecar.write_text(json.dumps(data))
+    data['config']['probe']=1.4;data['schema_version']=99;data['metadata_sha256']=_metadata_digest(data);sidecar.write_text(json.dumps(data))
     with pytest.raises(ValueError,match='schema'):load_cache(tmp_path,key,['a','b'])
-    data['schema_version']=1;sidecar.write_text(json.dumps(data));(tmp_path/key/'arrays.npz').write_bytes(b'broken')
+    data['schema_version']=SCHEMA_VERSION;data['metadata_sha256']=_metadata_digest(data);sidecar.write_text(json.dumps(data));(tmp_path/key/'arrays.npz').write_bytes(b'broken')
     with pytest.raises(ValueError,match='array hash'):load_cache(tmp_path,key,['a','b'])
 
 
@@ -103,3 +103,35 @@ def test_bundle_rejects_settings_and_input_hash_mismatch(tmp_path):
     data['artifacts']={k:dict(path=str(file),sha256='wrong') for k in ('vert','face','dx','spheres')}
     manifest.write_text(json.dumps(data))
     with pytest.raises(ValueError,match='hash mismatch'):compute_descriptors(atoms,tmp_path,config)
+
+
+@pytest.mark.parametrize('field,replacement', [
+    ('surface_atom_ids', []), ('families', ['wrong']),
+    ('prepared_provenance', {'changed': True}),
+])
+def test_cache_rejects_complete_sidecar_tampering(tmp_path, field, replacement):
+    metadata=dict(atom_ids=['a'],surface_atom_ids=['a'],families=['H','K','potential','SASA','hydropathy'],prepared_provenance={'source':'original'},inputs={},config={},versions={})
+    key=cache_key({}, {}, {})
+    save_cache(tmp_path,key,np.ones((1,5)),np.ones((1,5),dtype=bool),metadata)
+    path=tmp_path/key/'metadata.json';data=json.loads(path.read_text());data[field]=replacement;path.write_text(json.dumps(data))
+    with pytest.raises(ValueError,match='sidecar hash'):load_cache(tmp_path,key,['a'])
+
+
+def test_worker_runtime_versions_invalidate_cache(monkeypatch):
+    import subprocess
+    runtime={'mdtraj':'test-mdtraj','numpy':'worker-numpy1','python':'worker-python1'}
+    def worker(argv, **kwargs):
+        Path(argv[-1]).write_text(json.dumps({'areas_angstrom2':{'z':1.0,'a':2.0},'mdtraj_version':runtime['mdtraj'],'runtime_versions':dict(runtime)}))
+        return subprocess.CompletedProcess(argv,0,'','')
+    monkeypatch.setattr(subprocess,'run',worker)
+    settings=json.loads(Path('configs/preparation.json').read_text())['sasa']
+    from antigenify_surface.descriptors.bundle import _descriptor_versions
+    keys=[]
+    for field,value in [('numpy','worker-numpy1'),('numpy','worker-numpy2'),('python','worker-python2')]:
+        runtime[field]=value
+        _,provenance=compute_sasa(atom_fixture(),settings)
+        assert provenance['worker_runtime']==runtime
+        versions=_descriptor_versions({},provenance)
+        assert versions['sasa_worker']==runtime
+        keys.append(cache_key({},settings,versions))
+    assert len(set(keys))==3

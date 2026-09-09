@@ -1,6 +1,7 @@
 """Explicit MDTraj Shrake–Rupley atom areas (all atoms occlude; no H aggregation)."""
 from __future__ import annotations
 import json
+import platform
 from pathlib import Path
 import subprocess
 import sys
@@ -34,7 +35,7 @@ def compute_sasa(atoms, settings: dict) -> tuple[dict[str, float], dict]:
     areas = data['areas_angstrom2']
     if set(areas) != set(atoms.ids) or any(not np.isfinite(v) or v < 0 for v in areas.values()):
         raise ValueError('invalid SASA provider atom mapping/areas')
-    return areas, dict(settings=settings, mdtraj_version=data['mdtraj_version'], target_unit='angstrom^2', definition='strict atom area with all prepared atoms as occluders; hydrogen area is not aggregated')
+    return areas, dict(settings=settings, mdtraj_version=data['mdtraj_version'], worker_runtime=data['runtime_versions'], target_unit='angstrom^2', definition='strict atom area with all prepared atoms as occluders; hydrogen area is not aggregated')
 
 
 def _worker(source, dest):
@@ -47,7 +48,7 @@ def _worker(source, dest):
     trajectory = md.Trajectory(np.asarray(data['xyz'], dtype=np.float32)[None], top)
     settings = data['settings']
     areas = md.shrake_rupley(trajectory, probe_radius=settings['probe_radius_nanometer'], n_sphere_points=settings['sphere_points'], mode='atom', change_radii=settings['radii_nanometer'])[0] * 100
-    Path(dest).write_text(json.dumps(dict(areas_angstrom2=dict(zip(data['ids'], map(float, areas), strict=True)), mdtraj_version=md.__version__)))
+    Path(dest).write_text(json.dumps(dict(areas_angstrom2=dict(zip(data['ids'], map(float, areas), strict=True)), mdtraj_version=md.__version__, runtime_versions={'mdtraj': md.__version__, 'numpy': np.__version__, 'python': platform.python_version()})))
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-# Descriptor bundle contract (schema 1)
+# Descriptor bundle contract (schema 2)
 
 `compute_descriptors(atoms, work, config)` returns `(values, valid, metadata)`.
 Rows use `heavy_atom_view(atoms).ids`, sorted stable IDs. Columns are H (Å⁻¹), K
@@ -59,9 +59,15 @@ geometry repair or radius inflation occurs in assembly.
 
 Cache keys hash canonical inputs/configuration/versions, including all manifested
 inputs, full prepared digest, manifest, implementation source hashes, NumPy and
-actual MDTraj version. MDTraj is invoked with a 60-second subprocess limit before
+actual MDTraj version. The SASA worker separately reports its Python, NumPy and
+MDTraj runtime versions under `versions.sasa_worker` and `sasa.worker_runtime`;
+worker-only runtime changes invalidate the cache. MDTraj is invoked with a 60-second subprocess limit before
 lookup to determine its runtime version; cache hits currently still calculate
 SASA. Completed arrays and JSON sidecar publish together by directory rename on
 the same filesystem. Interrupted staging directories are never cache entries.
-Loads check schema, key, atom IDs, configuration provenance and array content hash.
+The sidecar contains `metadata_sha256`, hashing the canonical JSON of every field
+except that checksum itself. Loads verify this complete checksum before consuming
+metadata, then check schema, key, atom IDs, configuration provenance and array
+content hash. Schema 2 rejects older sidecars without this integrity field. This
+checksum detects corruption; it is not an authenticated signature.
 This is atomic visibility, not an fsync-based power-loss durability guarantee.

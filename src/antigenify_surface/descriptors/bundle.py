@@ -12,7 +12,7 @@ from .sasa import compute_sasa
 from .mesh import parse_msms_mesh, map_msms_owners, mesh_descriptors, map_vertices
 from .potential import sample_dx
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 FAMILIES = ['H', 'K', 'potential', 'SASA', 'hydropathy']
 KYTE_DOOLITTLE = dict(ILE=4.5, VAL=4.2, LEU=3.8, PHE=2.8, CYS=2.5, MET=1.9, ALA=1.8, GLY=-0.4, THR=-0.7, SER=-0.8, TRP=-0.9, TYR=-1.3, PRO=-1.6, HIS=-3.2, GLU=-3.5, GLN=-3.5, ASP=-3.5, ASN=-3.5, LYS=-3.9, ARG=-4.5)
 
@@ -20,6 +20,20 @@ KYTE_DOOLITTLE = dict(ILE=4.5, VAL=4.2, LEU=3.8, PHE=2.8, CYS=2.5, MET=1.9, ALA=
 def cache_key(inputs: dict[str, str], config: dict, versions: dict) -> str:
     payload = json.dumps(dict(inputs=inputs, config=config, versions=versions), sort_keys=True, separators=(',', ':'), allow_nan=False)
     return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _metadata_digest(metadata: dict) -> str:
+    payload = {name: value for name, value in metadata.items() if name != 'metadata_sha256'}
+    canonical = json.dumps(payload, sort_keys=True, separators=(',', ':'), allow_nan=False)
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def _descriptor_versions(provider_versions: dict, sasa_provenance: dict) -> dict:
+    versions = dict(provider_versions, bundle_schema=SCHEMA_VERSION, numpy=np.__version__)
+    versions['implementation_sha256'] = {name: _sha(Path(__file__).with_name(name + '.py')) for name in ('bundle', 'sasa', 'mesh', 'potential')}
+    versions['mdtraj'] = sasa_provenance['mdtraj_version']
+    versions['sasa_worker'] = dict(sasa_provenance['worker_runtime'])
+    return versions
 
 
 def _sha(path):
@@ -96,6 +110,7 @@ def save_cache(directory: Path, key: str, values, valid, metadata: dict):
         stage.mkdir()
         np.savez_compressed(stage/'arrays.npz', values=values, valid=valid)
         sidecar = dict(metadata, schema_version=SCHEMA_VERSION, cache_key=key, arrays_sha256=_sha(stage/'arrays.npz'))
+        sidecar['metadata_sha256'] = _metadata_digest(sidecar)
         (stage/'metadata.json').write_text(json.dumps(sidecar, sort_keys=True, allow_nan=False))
         try:
             os.rename(stage, target)
@@ -108,6 +123,8 @@ def save_cache(directory: Path, key: str, values, valid, metadata: dict):
 def load_cache(directory: Path, key: str, atom_ids: list[str]):
     target = directory/key
     metadata = json.loads((target/'metadata.json').read_text())
+    if metadata.get('metadata_sha256') != _metadata_digest(metadata):
+        raise ValueError('cache sidecar hash mismatch')
     if metadata.get('schema_version') != SCHEMA_VERSION or metadata.get('cache_key') != key or metadata.get('atom_ids') != atom_ids:
         raise ValueError('cache schema/key/atom-ID mismatch')
     if metadata.get('arrays_sha256') != _sha(target/'arrays.npz'):
@@ -155,11 +172,9 @@ def compute_descriptors(atoms: PreparedAtoms, work: Path, config: dict):
     for name, field in [('pqr', 'prepared_pqr'), ('mol2', 'mol2')]:
         if _sha(atoms.provenance[field]) != inputs[name]:
             raise ValueError('prepared ' + name + ' differs from manifest')
-    versions = dict(manifest['versions'], bundle_schema=SCHEMA_VERSION, numpy=np.__version__)
-    versions['implementation_sha256'] = {name: _sha(Path(__file__).with_name(name + '.py')) for name in ('bundle', 'sasa', 'mesh', 'potential')}
     # SASA provider version is obtained before cache lookup, avoiding stale environment hits.
     sasa, sasa_provenance = compute_sasa(atoms, config['sasa'])
-    versions['mdtraj'] = sasa_provenance['mdtraj_version']
+    versions = _descriptor_versions(manifest['versions'], sasa_provenance)
     key = cache_key(inputs, config, versions)
     cache = Path(work)/'descriptor-cache'
     if (cache/key).exists():
