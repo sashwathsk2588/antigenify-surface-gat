@@ -106,11 +106,12 @@ def test_public_preparation_adapter():
     assert callable(getattr(preparation,'prepare_with_descriptors',None))
 
 
-def test_preparation_one_same_run_apbs_template_and_applied_argv(tmp_path, monkeypatch):
+@pytest.fixture
+def fake_chemistry(tmp_path, monkeypatch):
     import subprocess
     provider=tmp_path/'providers'
     (provider/'bin').mkdir(parents=True)
-    for name in ['pdb2pqr','obabel']:
+    for name in ['python','pdb2pqr','obabel']:
         (provider/'bin'/name).write_text('fake executable')
     source=tmp_path/'source.pdb'
     line='ATOM      1  N   ALA A   1       0.000   0.000   0.000  1.00 10.00           N'
@@ -130,6 +131,21 @@ def test_preparation_one_same_run_apbs_template_and_applied_argv(tmp_path, monke
     monkeypatch.setattr(chemistry,'_run',run)
     config=json.loads(Path('configs/preparation.json').read_text())
     config.update(provider_environment=str(provider),timeout_seconds=12)
+    from antigenify_surface.preparation import raw
+    resource=provider/'CHARMM.DAT'
+    resource.write_text('parameters A')
+    snapshots=[]
+    def runtime(provider,work,timeout):
+        snapshot=({'pdb2pqr_CHARMM.DAT':raw.file_record(resource)},
+                  {'python':'test-version','executables':{name:raw.file_record(provider/'bin'/name) for name in ['python','pdb2pqr','obabel']}})
+        snapshots.append(snapshot)
+        return snapshot
+    monkeypatch.setattr(raw,'_runtime_inputs',runtime)
+    return source,work,config,calls,resource,snapshots
+
+
+def test_preparation_one_same_run_apbs_template_and_applied_argv(fake_chemistry):
+    source,work,config,calls,resource,snapshots=fake_chemistry
     atoms=chemistry.prepare_structure(source,work,config)
     pdb_calls=[a for a in calls if Path(a[0]).name=='pdb2pqr']
     assert len(pdb_calls)==1
@@ -201,3 +217,34 @@ def test_descriptor_failure_keeps_no_success_manifest_and_uses_fresh_attempts(tm
     for path in tmp_path.rglob('status.json'):
         result=json.loads(path.read_text())
         assert result['status']=='failed' and result['graph_eligible'] is False
+
+
+@pytest.mark.parametrize('changed', ['resource','python','pdb2pqr','obabel'])
+def test_staged_surface_rejects_same_path_runtime_change(fake_chemistry,monkeypatch,changed):
+    from antigenify_surface.preparation import raw
+    source,work,config,calls,resource,snapshots=fake_chemistry
+    atoms=chemistry.prepare_structure(source,work,config)
+    assert len(snapshots)==2, 'chemistry must snapshot runtime before and after providers'
+    snapshot=atoms.provenance['chemistry_runtime']
+    assert snapshot['resources']['pdb2pqr_CHARMM.DAT']==raw.file_record(resource)
+    target=resource if changed=='resource' else Path(config['provider_environment'])/'bin'/changed
+    target.write_text('replacement at identical path')
+    def unexpected(*args,**kwargs):
+        pytest.fail('MSMS/APBS invoked after applied chemistry runtime changed')
+    monkeypatch.setattr(raw,'run_recorded',unexpected)
+    with pytest.raises(ValueError,match='chemistry resource/runtime.*changed'):
+        raw.generate_surface_artifacts(atoms,work,config)
+    assert not list(work.rglob('manifest.json'))
+
+
+def test_chemistry_rejects_runtime_change_during_provider_execution(fake_chemistry,monkeypatch):
+    source,work,config,calls,resource,snapshots=fake_chemistry
+    run=chemistry._run
+    def changing_run(argv,cwd,timeout):
+        resource.write_text('changed during chemistry')
+        return run(argv,cwd,timeout)
+    monkeypatch.setattr(chemistry,'_run',changing_run)
+    with pytest.raises(ValueError,match='chemistry resource/runtime.*changed'):
+        chemistry.prepare_structure(source,work,config)
+    assert len(snapshots)==2
+    assert snapshots[0]!=snapshots[1]

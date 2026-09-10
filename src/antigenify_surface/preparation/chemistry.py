@@ -420,7 +420,7 @@ def prepare_structure(pdb: Path, work: Path, config: dict) -> PreparedAtoms:
     provider_setting = config.get("provider_environment") or os.environ.get("ANTIGENIFY_PROVIDER_ENV")
     if not provider_setting:
         raise RuntimeError("provider_environment or ANTIGENIFY_PROVIDER_ENV is required")
-    provider_env = Path(provider_setting)
+    provider_env = Path(provider_setting).resolve()
     if not provider_env.is_dir():
         raise RuntimeError(f"provider environment is unavailable: {provider_env}")
     timeout = int(config.get("timeout_seconds", 60))
@@ -439,6 +439,14 @@ def prepare_structure(pdb: Path, work: Path, config: dict) -> PreparedAtoms:
     for executable in (pdb2pqr, obabel):
         if not executable.is_file():
             raise RuntimeError(f"required provider is unavailable: {executable}")
+    # Freeze the scientific resources and observed runtime before either chemistry
+    # provider consumes them. The raw stage must match this applied snapshot.
+    from .raw import _runtime_inputs
+    from .runner import file_record
+    resources_before, versions_before = _runtime_inputs(provider_env, work, timeout)
+    chemistry_runtime = {"resources": resources_before, "versions": versions_before}
+    runtime_snapshot = work / "chemistry-runtime.json"
+    runtime_snapshot.write_text(json.dumps(chemistry_runtime, indent=2, sort_keys=True) + "\n")
     generated.unlink(missing_ok=True)
     pqr.unlink(missing_ok=True)
     companion.unlink(missing_ok=True)
@@ -489,11 +497,16 @@ def prepare_structure(pdb: Path, work: Path, config: dict) -> PreparedAtoms:
     atoms.provenance["mol2_identity_mapping"] = mol2_mapping
     _attach_hydrogen_parents(mol2, mapped, mol2_mapping)
     atoms.provenance["atom_records"] = mapped
+    resources_after, versions_after = _runtime_inputs(provider_env, work, timeout)
+    if (resources_after, versions_after) != (resources_before, versions_before):
+        raise ValueError("chemistry resource/runtime changed during preparation")
+    atoms.provenance["chemistry_runtime"] = chemistry_runtime
     from .runner import file_record
     atoms.provenance["source_pdb"] = file_record(pdb)
     atoms.provenance["preparation_files"] = {name: file_record(path) for name, path in {
         "pqr": pqr, "mol2": mol2, "canonical_pdb": work / "canonical.pdb",
         "prepared_pdb": companion, "raw_mol2": raw_mol2, "generated_apbs": generated,
+        "chemistry_runtime": runtime_snapshot,
     }.items()}
     from antigenify_surface.descriptors.bundle import prepared_digest
     atoms.provenance["prepared_digest"] = prepared_digest(atoms)

@@ -161,6 +161,9 @@ print(json.dumps({'resources':resources,'versions':{'python':platform.python_ver
     if not set(mandatory) <= data['resources'].keys() or not any(k.startswith('openbabel_') for k in data['resources']):
         raise ValueError('configured provider runtime lacks scientific parameter resources')
     resources = {key: file_record(value) for key,value in data['resources'].items()}
+    data['versions']['executables'] = {
+        name: file_record(provider/'bin'/name) for name in ('python','pdb2pqr','obabel')
+    }
     _json(work/'runtime.json', data)
     return resources, data['versions']
 
@@ -218,7 +221,7 @@ def generate_surface_artifacts(full_atoms, work, config):
         spheres = [dict(sphere_index_1based=i+1, stable_id=stable_id) for i,stable_id in enumerate(full_atoms.ids)]
         _json(attempt/'spheres.json', spheres)
         write_xyzr(attempt/'input.xyzr', np.column_stack((full_atoms.xyz,full_atoms.radii)))
-        if not np.array_equal(np.loadtxt(attempt/'input.xyzr'), np.column_stack((full_atoms.xyz, full_atoms.radii))):
+        if not np.array_equal(np.loadtxt(attempt/'input.xyzr', ndmin=2), np.column_stack((full_atoms.xyz, full_atoms.radii))):
             raise ValueError('XYZR formatting altered preparation')
         provider = Path(config.get('provider_environment') or os.environ['ANTIGENIFY_PROVIDER_ENV']).resolve()
         if Path(provenance['provider_python']).resolve() != (provider/'bin'/'python').resolve():
@@ -226,7 +229,13 @@ def generate_surface_artifacts(full_atoms, work, config):
         timeout = config.get('timeout_seconds',60)
         status['stage'] = 'provider_resources'
         resources, versions = _runtime_inputs(provider,attempt,timeout)
+        applied_runtime = provenance.get('chemistry_runtime')
+        if applied_runtime != {'resources': resources, 'versions': versions}:
+            raise ValueError('chemistry resource/runtime changed since preparation')
+        if json.loads(Path(inputs['chemistry_runtime']['path']).read_text()) != applied_runtime:
+            raise ValueError('chemistry resource/runtime snapshot binding changed')
         inputs.update(resources)
+        inputs.update({'chemistry_executable_'+name: record for name, record in versions['executables'].items()})
         inputs.update(radii=resources['pdb2pqr_CHARMM.DAT'],charges=resources['pdb2pqr_CHARMM.DAT'],topology=resources['pdb2pqr_TOPOLOGY.xml'])
         msms = Path(config['msms_executable']).resolve()
         apbs = provider/'bin'/'apbs'
