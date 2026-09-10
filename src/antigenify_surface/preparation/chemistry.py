@@ -320,13 +320,8 @@ def _parse_pqr(path: Path) -> list[dict[str, Any]]:
 
 
 def _run(argv: list[str], cwd: Path, timeout: int) -> subprocess.CompletedProcess[str]:
-    try:
-        result = subprocess.run(argv, cwd=cwd, text=True, capture_output=True, timeout=timeout, check=False)
-    except subprocess.TimeoutExpired as error:
-        raise RuntimeError(f"provider timed out after {timeout}s: {argv[0]}") from error
-    if result.returncode != 0:
-        raise RuntimeError(f"provider exit={result.returncode}: {result.stderr[-2000:]}")
-    return result
+    from .runner import run_recorded
+    return run_recorded(argv, cwd, timeout)
 
 
 def _canonicalize_mol2(
@@ -389,9 +384,37 @@ def _canonicalize_mol2(
     return evidence
 
 
+def _attach_hydrogen_parents(mol2, records, mapping):
+    """Resolve canonical bond endpoints by MOL2 IDs, never by prepared row order."""
+    from .legacy_features import _parse_mol2
+    mol_rows, bonds = _parse_mol2(mol2)
+    by_id = {row['stable_id']: row for row in records}
+    bridge = {row['mol2_atom_id']: row['prepared_stable_id'] for row in mapping}
+    if (len(by_id) != len(records) or len(bridge) != len(mapping)
+            or set(bridge) != {row['mol2_id'] for row in mol_rows}
+            or len(set(bridge.values())) != len(bridge) or set(bridge.values()) != set(by_id)):
+        raise ValueError('MOL2 identity mapping requires complete unique stable IDs')
+    neighbors = {stable_id: set() for stable_id in by_id}
+    for a, b, _ in bonds:
+        left, right = bridge[mol_rows[a]['mol2_id']], bridge[mol_rows[b]['mol2_id']]
+        neighbors[left].add(right)
+        neighbors[right].add(left)
+    for mol_row in mol_rows:
+        if mol_row['element'] != by_id[bridge[mol_row['mol2_id']]]['element'].upper():
+            raise ValueError('MOL2 identity mapping element mismatch')
+    for stable_id, row in by_id.items():
+        if row['element'].upper() == 'H':
+            heavy = [i for i in neighbors[stable_id] if by_id[i]['element'].upper() != 'H']
+            if len(heavy) != 1:
+                raise ValueError(f'hydrogen requires exactly one mapped bonded heavy parent: {stable_id}')
+            row['parent_heavy_atom_id'] = heavy[0]
+            row['parent_mapping_method'] = 'canonical MOL2 topology bond'
+
+
 def prepare_structure(pdb: Path, work: Path, config: dict) -> PreparedAtoms:
     """Prepare a PDB with CHARMM and write the aligned canonical ``protein.mol2``."""
 
+    work = Path(work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     canonical = _canonicalize_pdb(Path(pdb), work / "canonical.pdb")
     provider_setting = config.get("provider_environment") or os.environ.get("ANTIGENIFY_PROVIDER_ENV")
@@ -408,6 +431,7 @@ def prepare_structure(pdb: Path, work: Path, config: dict) -> PreparedAtoms:
     if force_field != "CHARMM":
         raise ValueError("the compatibility preparation requires the accepted CHARMM parameterization")
     ph = float(protonation.get("ph", 7.4))
+    generated = work / "generated.in"
     pqr = work / "prepared.pqr"
     companion = work / "prepared.pdb"
     pdb2pqr = provider_env / "bin" / "pdb2pqr"
@@ -415,6 +439,7 @@ def prepare_structure(pdb: Path, work: Path, config: dict) -> PreparedAtoms:
     for executable in (pdb2pqr, obabel):
         if not executable.is_file():
             raise RuntimeError(f"required provider is unavailable: {executable}")
+    generated.unlink(missing_ok=True)
     pqr.unlink(missing_ok=True)
     companion.unlink(missing_ok=True)
     _run(
@@ -427,12 +452,15 @@ def prepare_structure(pdb: Path, work: Path, config: dict) -> PreparedAtoms:
             "--drop-water",
             "--keep-chain",
             f"--pdb-output={companion}",
+            f"--apbs-input={generated}",
             str(work / "canonical.pdb"),
             str(pqr),
         ],
         work,
         timeout,
     )
+    if not generated.is_file() or not generated.stat().st_size:
+        raise RuntimeError("PDB2PQR did not produce same-run APBS input")
     atoms, mapped = _map_prepared_records(list(canonical), _parse_pqr(pqr))
     atoms.provenance.update(
         {
@@ -442,6 +470,7 @@ def prepare_structure(pdb: Path, work: Path, config: dict) -> PreparedAtoms:
             "provider_python": str(provider_env / "bin" / "python"),
             "prepared_pdb": str(companion.resolve()),
             "prepared_pqr": str(pqr.resolve()),
+            "apbs_generated_input": str(generated),
         }
     )
     raw_mol2 = work / "protein-forcefield.mol2"
@@ -458,7 +487,16 @@ def prepare_structure(pdb: Path, work: Path, config: dict) -> PreparedAtoms:
     atoms.provenance["mol2"] = str(mol2.resolve())
     atoms.provenance["raw_forcefield_mol2"] = str(raw_mol2.resolve())
     atoms.provenance["mol2_identity_mapping"] = mol2_mapping
+    _attach_hydrogen_parents(mol2, mapped, mol2_mapping)
     atoms.provenance["atom_records"] = mapped
+    from .runner import file_record
+    atoms.provenance["source_pdb"] = file_record(pdb)
+    atoms.provenance["preparation_files"] = {name: file_record(path) for name, path in {
+        "pqr": pqr, "mol2": mol2, "canonical_pdb": work / "canonical.pdb",
+        "prepared_pdb": companion, "raw_mol2": raw_mol2, "generated_apbs": generated,
+    }.items()}
+    from antigenify_surface.descriptors.bundle import prepared_digest
+    atoms.provenance["prepared_digest"] = prepared_digest(atoms)
     return atoms
 
 
