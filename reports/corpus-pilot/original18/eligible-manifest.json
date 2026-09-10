@@ -1,0 +1,122 @@
+[
+  {
+    "access_date": "2026-09-10",
+    "accession": "1CRN",
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P01542",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "chain": "A",
+    "citation_dois": [
+      "10.1073/pnas.81.19.6014"
+    ],
+    "citation_pubmed_ids": [
+      "16593516"
+    ],
+    "cleanup": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/work/1CRN_A/cleanup.json",
+      "sha256": "43f7b4d24192b10d9cb36b0415108fcecd2f9237aaeaab22c245aaa4e8315c5a"
+    },
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1crn/pdb",
+    "graph": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/graphs/1CRN_A.pt",
+      "sha256": "2019276cfd5947720bdb5266bdf4cf66f912e5cd626dc421f0897e400abfb455"
+    },
+    "graph_path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/graphs/1CRN_A.pt",
+    "label_asym_ids": [
+      "A"
+    ],
+    "license_note": "PDB archive coordinate data: CC0-1.0; attribute depositors; no warranty",
+    "node_count": 327,
+    "preparation_hash": "ba2d75bfce714a4c621b730c99c479df6ef22f0f6e6a9e8300ff2c894ec0b73d",
+    "provider_manifest": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/work/1CRN_A/prepare-klbhzwmn/surface-q8fdyqt9/manifest.json",
+      "sha256": "a1391445c63254544c4ab34931370bcda30b3b29b0e46e63cfd128803fc03955"
+    },
+    "revision_dates": [
+      "1981-07-28",
+      "2008-03-24",
+      "2011-07-13",
+      "2012-07-11",
+      "2017-11-29",
+      "2024-10-30"
+    ],
+    "selected_source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/work/1CRN_A/selected.pdb",
+      "sha256": "cbab592186e44809d672982ce8cf8dc9605d122aecf831706847dcdfd95673e9"
+    },
+    "sequence": "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN",
+    "sequence_cluster": "component:1CRN_A",
+    "sequence_sha256": "6f284e8edba221b51718d8f6864cb976e35f7708dd5bccd0c144b6ebe307be6d",
+    "source_hash": "42199a30a0701864a2a5cc76cd7f35cc544cd0e65fbcf63e03c166543249b811",
+    "source_url": "https://files.rcsb.org/download/1CRN.pdb",
+    "structure_hash": "42199a30a0701864a2a5cc76cd7f35cc544cd0e65fbcf63e03c166543249b811",
+    "structure_id": "1CRN_A",
+    "valid_counts": [
+      210,
+      210,
+      210,
+      327,
+      327
+    ]
+  },
+  {
+    "access_date": "2026-09-10",
+    "accession": "1UBQ",
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P62988",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "chain": "A",
+    "citation_dois": [
+      "10.1016/0022-2836(87)90679-6"
+    ],
+    "citation_pubmed_ids": [
+      "3041007"
+    ],
+    "cleanup": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/work/1UBQ_A/cleanup.json",
+      "sha256": "0d04758848ec30d878d9643691940cd625512f7afdcf5169ae540bebbe42b4b6"
+    },
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1ubq/pdb",
+    "graph": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/graphs/1UBQ_A.pt",
+      "sha256": "66e20b86fa503279c58cd6c7ea65c7d2aed6d2d9b2b49e3b7b88cf0550673ecf"
+    },
+    "graph_path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/graphs/1UBQ_A.pt",
+    "label_asym_ids": [
+      "A"
+    ],
+    "license_note": "PDB archive coordinate data: CC0-1.0; attribute depositors; no warranty",
+    "node_count": 592,
+    "preparation_hash": "5edd74f23ad53a11ebcec9b12dea9a6fda77ca61396d4c09d1fcdb52874ef47c",
+    "provider_manifest": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/work/1UBQ_A/prepare-8xfxqpnw/surface-dq4hty4i/manifest.json",
+      "sha256": "d7ff98addc07eec47d92286401cc94d2633d3f52a60b5a74415f3892ec76c461"
+    },
+    "revision_dates": [
+      "1987-04-16",
+      "2008-03-24",
+      "2011-07-13",
+      "2024-02-14"
+    ],
+    "selected_source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/work/1UBQ_A/selected.pdb",
+      "sha256": "b3dd4103f338f741fbfcee70f3b01c245ed79b385109e920be1fcc2599634768"
+    },
+    "sequence": "MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG",
+    "sequence_cluster": "component:1UBQ_A",
+    "sequence_sha256": "233b4b0b8c4616095bc3249f9375fc345d32af7deaef07117d0383c51d6f19aa",
+    "source_hash": "d4a6812d8951cf6594e6a0763f089e35f5a80b62acb3c117b2c5565228a7b161",
+    "source_url": "https://files.rcsb.org/download/1UBQ.pdb",
+    "structure_hash": "d4a6812d8951cf6594e6a0763f089e35f5a80b62acb3c117b2c5565228a7b161",
+    "structure_id": "1UBQ_A",
+    "valid_counts": [
+      337,
+      337,
+      337,
+      592,
+      592
+    ]
+  }
+]

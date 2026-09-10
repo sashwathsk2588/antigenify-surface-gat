@@ -1,0 +1,538 @@
+[
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P00818",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1016/0022-2836(92)91005-A"
+    ],
+    "citation_pubmed_ids": [
+      "1313885"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1aps/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1992-07-15",
+      "2008-03-24",
+      "2011-07-13",
+      "2022-02-16",
+      "2024-05-22"
+    ],
+    "sequence": "STARPLKSVDYEVFGRVQGVCFRMYAEDEARKIGVVGWVKNTSKGTVTGQVQGPEEKVNSMKSWLSKVGSPSSRIDRTNFSNEKTISKLEYSNFSVRY",
+    "sequence_sha256": "dea20306d49d08b68e4101f8bc59a7495cb3bab2b24af1dc6a2dd3596174bbda",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1APS.cif",
+      "sha256": "0ee3323385aa4316731138205173ceb05b62207e2d1595b7372109b0795a4e92"
+    },
+    "structure_id": "1APS_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P00648",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1006/jmbi.1993.1630"
+    ],
+    "citation_pubmed_ids": [
+      "8254677"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1bni/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1995-09-15",
+      "2008-03-24",
+      "2011-07-13",
+      "2024-02-07"
+    ],
+    "sequence": "AQVINTFDGVADYLQTYHKLPDNYITKSEAQALGWVASKGNLADVAPGKSIGGDIFSNREGKLPGKSGRTWREADINYTSGFRNSDRILYSSDWLIYKTTDHYQTFTKIR",
+    "sequence_sha256": "de6ee3cdb0fd76b4756d3c3bacbc6b22567b1cee43248044f4385c3b9af675c2",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1BNI.cif",
+      "sha256": "65db34bf1a22c31732aadc40b0dd219e44cf25726a74362b376678ed7d68ae6b"
+    },
+    "structure_id": "1BNI_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P01542",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1073/pnas.81.19.6014"
+    ],
+    "citation_pubmed_ids": [
+      "16593516"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1crn/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1981-07-28",
+      "2008-03-24",
+      "2011-07-13",
+      "2012-07-11",
+      "2017-11-29",
+      "2024-10-30"
+    ],
+    "sequence": "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN",
+    "sequence_sha256": "6f284e8edba221b51718d8f6864cb976e35f7708dd5bccd0c144b6ebe307be6d",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1CRN.cif",
+      "sha256": "23787562c427d7c1abe5420e86d5f1d0a6c7007dec1e8ce85645a6d69c32e8ba"
+    },
+    "structure_id": "1CRN_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P32081",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1038/364164a0"
+    ],
+    "citation_pubmed_ids": [
+      "8321288"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1csp/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1995-05-12",
+      "2008-03-24",
+      "2011-07-13",
+      "2017-11-29",
+      "2024-02-07"
+    ],
+    "sequence": "MLEGKVKWFNSEKGFGFIEVEGQDDVFVHFSAIQGEGFKTLEEGQAVSFEIVEGNRGPQAANVTKEA",
+    "sequence_sha256": "27d80e68627641f5e24efced906e06a7d8309055a4ec509a9ff9f2cb621b27c7",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1CSP.cif",
+      "sha256": "c23f6e4bf192bbd0c181da9a90f1942c51cb5660e23af1eb846356d5711c018f"
+    },
+    "structure_id": "1CSP_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P02836",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [],
+    "citation_pubmed_ids": [
+      "7849596"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1enh/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1994-08-31",
+      "2008-03-24",
+      "2011-07-13",
+      "2024-02-07"
+    ],
+    "sequence": "RPRTAFSSEQLARLKREFNENRYLTERRRQQLSSELGLNEAQIKIWFQNKRAKI",
+    "sequence_sha256": "a6cfb329e465e0fb59876a34a0cab00de6cad6440b8ab67c6caabce399b46de8",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1ENH.cif",
+      "sha256": "80c861fd8559f1a8842e0ae1de7d742aca803aabaf0b3107f93dab91d70e8ca5"
+    },
+    "structure_id": "1ENH_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P00698",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1016/0022-2836(74)90598-1"
+    ],
+    "citation_pubmed_ids": [
+      "4856347"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1lyz/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1977-04-12",
+      "2008-03-24",
+      "2011-07-13",
+      "2017-11-29",
+      "2024-10-16"
+    ],
+    "sequence": "KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL",
+    "sequence_sha256": "eaf1f8d7f5bf78bbefe1100d912a09893361c57dda057f634adb5c5af6dfe79c",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1LYZ.cif",
+      "sha256": "7d4eeceaeee0adf6946dd07903907066c3923e103797caee2d40318a1af3cad6"
+    },
+    "structure_id": "1LYZ_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P0A9X9",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1073/pnas.91.11.5119"
+    ],
+    "citation_pubmed_ids": [
+      "8197194"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1mjc/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1994-06-22",
+      "2008-03-24",
+      "2011-07-13",
+      "2017-11-29",
+      "2019-07-17",
+      "2019-08-14",
+      "2024-02-14"
+    ],
+    "sequence": "SGKMTGIVKWFNADKGFGFITPDDGSKDVFVHFSAIQNDGYKSLDEGQKVSFTIESGAKGPAAGNVTSL",
+    "sequence_sha256": "2eda23a73937566174d5056e3d1c15c52725cbe4dd7d5a247c0c61d485e3881b",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1MJC.cif",
+      "sha256": "2ce3a3b1694eb4a07930bcd4350892066ce6b064dffb495435427e645013d9f4"
+    },
+    "structure_id": "1MJC_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P06654",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1021/bi00181a032"
+    ],
+    "citation_pubmed_ids": [
+      "8161530"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1pgb/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1994-04-30",
+      "2008-03-24",
+      "2011-07-13",
+      "2017-11-29",
+      "2024-02-14"
+    ],
+    "sequence": "MTYKLILNGKTLKGETTTEAVDAATAEKVFKQYANDNGVDGEWTYDDATKTFTVTE",
+    "sequence_sha256": "7e859d82171047700fd3e9632f7a47eab4a39baedc8c3316d2fc62d3ce2260bb",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1PGB.cif",
+      "sha256": "70dee89314535f274a5ebcd496d32fb825feb335ab2e9bc716479d7ea22b2626"
+    },
+    "structure_id": "1PGB_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P16117",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1016/0022-2836(89)90375-6"
+    ],
+    "citation_pubmed_ids": [
+      "2926803"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1r69/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1989-10-15",
+      "2008-03-24",
+      "2011-07-13",
+      "2024-02-14"
+    ],
+    "sequence": "SISSRVKSKRIQLGLNQAELAQKVGTTQQSIEQLENGKTKRPRFLPELASALGVSVDWLLNGTSDSNVR",
+    "sequence_sha256": "4181a9e1c39ff426a397a67e922ab5186089159d20a561ea85185c251c95cb7a",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1R69.cif",
+      "sha256": "7168278d932b1a17d240792dd59f04ed34d6f167763d19fb318ed02ba0504464"
+    },
+    "structure_id": "1R69_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P07751",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1038/359851a0"
+    ],
+    "citation_pubmed_ids": [
+      "1279434"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1shg/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1993-10-31",
+      "2008-03-24",
+      "2011-07-13",
+      "2019-07-17",
+      "2019-08-14",
+      "2024-02-14"
+    ],
+    "sequence": "MDETGKELVLALYDYQEKSPREVTMKKGDILTLLNSTNKDWWKVEVNDRQGFVPAAYVKKLD",
+    "sequence_sha256": "5d8a306662618fc3b38486c8b63692e453fb408483b388d76981999833fb079e",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1SHG.cif",
+      "sha256": "c278e2e544b120b060ee893094f4083add38db1dd421952b9ab1a98891a99dc1"
+    },
+    "structure_id": "1SHG_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P24821",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [],
+    "citation_pubmed_ids": [
+      "1279805"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1ten/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1993-10-31",
+      "2008-03-24",
+      "2011-07-13",
+      "2011-11-16",
+      "2024-02-14"
+    ],
+    "sequence": "RLDAPSQIEVKDVTDTTALITWFKPLAEIDGIELTYGIKDVPGDRTTIDLTEDENQYSIGNLKPDTEYEVSLISRRGDMSSNPAKETFTT",
+    "sequence_sha256": "097fd915fdff69e3196a4cf5e97e8b85c6ba66c4f84c4efb648d3e5e3d7df4ba",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1TEN.cif",
+      "sha256": "8244778c8f2e85688274cc78da4e30a37505ffb860268864bb4ca325e02eaab2"
+    },
+    "structure_id": "1TEN_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P62988",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1016/0022-2836(87)90679-6"
+    ],
+    "citation_pubmed_ids": [
+      "3041007"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1ubq/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1987-04-16",
+      "2008-03-24",
+      "2011-07-13",
+      "2024-02-14"
+    ],
+    "sequence": "MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG",
+    "sequence_sha256": "233b4b0b8c4616095bc3249f9375fc345d32af7deaef07117d0383c51d6f19aa",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1UBQ.cif",
+      "sha256": "056f98710cb2b36f633c45e41902a02eb446e82871da21ff2dd44f74a56ca0f6"
+    },
+    "structure_id": "1UBQ_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P02640",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1038/nsb0397-180"
+    ],
+    "citation_pubmed_ids": [
+      "9164455"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1vii/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1997-08-12",
+      "2008-03-24",
+      "2011-07-13",
+      "2022-03-02",
+      "2024-05-22"
+    ],
+    "sequence": "MLSDEDFKAVFGMTRSAFANLPLWKQQNLKKEKGLF",
+    "sequence_sha256": "4611fbd99ec215fde112c852a42435eb79d59906457ef09d8bf5116732b6a587",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/1VII.cif",
+      "sha256": "f8f69df4a43443d0c06c58384f147bd28815453e2b16707954401183a441a566"
+    },
+    "structure_id": "1VII_A"
+  },
+  {
+    "auth_asym_id": "I",
+    "canonical_protein_id": "UniProt:P01053",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1021/bi00375a036"
+    ],
+    "citation_pubmed_ids": [
+      "3828302"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb2ci2/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1988-09-07",
+      "2008-03-10",
+      "2011-07-13",
+      "2017-11-29",
+      "2024-02-14"
+    ],
+    "sequence": "SSVEKKPEGVNTGAGDRHNLKTEWPELVGKSVEEAKKVILQDKPEAQIIVLPVGTIVTMEYRIDRVRLFVDKLDNIAEVPRVG",
+    "sequence_sha256": "82c0685d86e8f5d4828086021e3cb0d9de5360d7b4c1ee9a4f32ae7424a58cda",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/2CI2.cif",
+      "sha256": "62c6ec30a5986404a30417f585b77c59d95b4f6029587c810b4b5d213d9727cc"
+    },
+    "structure_id": "2CI2_I"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "PDB:5L33:entity:1",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1126/science.aah7389"
+    ],
+    "citation_pubmed_ids": [
+      "28082595"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb5l33/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "2017-01-25",
+      "2017-02-01",
+      "2024-03-06"
+    ],
+    "sequence": "GSHMPEEEKAARLFIEALEKGDPELMRKVISPDTRMEDNGREFTGDEVVEYVKEIQKRGEQWHLRRYTKEGNSWRFEVQVDNNGQTEQWEVQIEVRNGRIKRVTITHV",
+    "sequence_sha256": "ba9f7608b4d144309fd3f60e032522f81e5234dcc07e312b39677bb69b67a5fc",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/5L33.cif",
+      "sha256": "e79f3f7427a646d6f8b8b4d360ceaf918cf42cb6843bdd3f3e0ed6d232d7790a"
+    },
+    "structure_id": "5L33_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P00974",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1016/S0022-2836(84)80006-6"
+    ],
+    "citation_pubmed_ids": [
+      "6210373"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb5pti/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1984-10-29",
+      "2008-03-27",
+      "2011-07-13",
+      "2011-07-27",
+      "2018-10-24",
+      "2024-10-30"
+    ],
+    "sequence": "RPDFCLEPPYTGPCKARIIRYFYNAKAGLCQTFVYGGCRAKRNNFKSAEDCMRTCGGA",
+    "sequence_sha256": "70b8ee8cfe717fd0ba7d4d5a9b53a0c7587ddc9b2623765f9866fe1773f4febb",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/5PTI.cif",
+      "sha256": "d39881b81af60445d9cb7ca59c6b4858a1efd989d5c404e99730c475b26fb55b"
+    },
+    "structure_id": "5PTI_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "PDB:6MRR:entity:1",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1038/s41586-019-1274-4"
+    ],
+    "citation_pubmed_ids": [
+      "31168091"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb6mrr/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "2019-06-12",
+      "2019-06-19",
+      "2019-06-26",
+      "2019-11-20",
+      "2024-03-13",
+      "2024-04-03"
+    ],
+    "sequence": "GWSTELEKHREELKEFLKKEGITNVEIRIDNGRLEVRVEGGTERLKRFLEELRQKLEKKGYTVDIKIE",
+    "sequence_sha256": "2de221cc30b0ee8697d8553e8e5243f01365e4c36b5e75d2a01bebacce34dd43",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/6MRR.cif",
+      "sha256": "9e7dcd9da13ad7916735740fe31669869cb9a252a4c80adc193c82cc728f900c"
+    },
+    "structure_id": "6MRR_A"
+  },
+  {
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P00656",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "citation_dois": [
+      "10.1021/bi00408a010"
+    ],
+    "citation_pubmed_ids": [
+      "3401445"
+    ],
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb7rsa/pdb",
+    "label_asym_ids": [
+      "A"
+    ],
+    "revision_dates": [
+      "1988-10-09",
+      "2008-03-03",
+      "2011-07-13",
+      "2023-03-15",
+      "2024-05-22"
+    ],
+    "sequence": "KETAAAKFERQHMDSSTSAASSSNYCNQMMKSRNLTKDRCKPVNTFVHESLADVQAVCSQKNVACKNGQTNCYQSYSTMSITDCRETGSSKYPNCAYKTTQANKHIIVACEGNPYVPVHFDASV",
+    "sequence_sha256": "3fdb0ecddf682ea329409cbd65f1023ab86b89d3649887fc5fd63ee07a63f307",
+    "source": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/data/corpus-pilot/raw/7RSA.cif",
+      "sha256": "715cece1a426fbcf0d6b4e93a6810f700dd8b9455a2eb666be71aaddd21f2846"
+    },
+    "structure_id": "7RSA_A"
+  }
+]

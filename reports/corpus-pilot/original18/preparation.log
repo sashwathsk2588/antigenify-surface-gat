@@ -1,0 +1,18 @@
+{"structure_id": "1APS_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "provider dropped 111 input protein atoms: ['H1', 'H2', 'H3', 'HG', 'H', 'H', 'H', 'H', 'H', 'H']", "elapsed_seconds": 1.184}
+{"structure_id": "1BNI_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "provider added or ambiguously renamed a heavy atom: LYS CD", "elapsed_seconds": 0.771}
+{"structure_id": "1CRN_A", "status": "eligible", "stage": "complete", "node_count": 327, "reason": null, "elapsed_seconds": 11.005}
+{"structure_id": "1CSP_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "provider added or ambiguously renamed a heavy atom: GLU CG", "elapsed_seconds": 0.535}
+{"structure_id": "1ENH_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "provider added or ambiguously renamed a heavy atom: TER OT2", "elapsed_seconds": 0.547}
+{"structure_id": "1LYZ_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "mesh contains a degenerate triangle", "elapsed_seconds": 2.336}
+{"structure_id": "1MJC_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "mesh contains a degenerate triangle", "elapsed_seconds": 1.414}
+{"structure_id": "1PGB_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "mesh contains a degenerate triangle", "elapsed_seconds": 1.443}
+{"structure_id": "1R69_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "provider added or ambiguously renamed a heavy atom: TER OT2", "elapsed_seconds": 0.593}
+{"structure_id": "1SHG_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "mesh contains a degenerate triangle", "elapsed_seconds": 1.404}
+{"structure_id": "1TEN_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "provider added or ambiguously renamed a heavy atom: TER N", "elapsed_seconds": 0.609}
+{"structure_id": "1UBQ_A", "status": "eligible", "stage": "complete", "node_count": 592, "reason": null, "elapsed_seconds": 23.124}
+{"structure_id": "1VII_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "provider dropped 95 input protein atoms: ['H1', 'H2', 'H3', 'HB3', 'HG3', 'H', 'HB3', 'H', 'HB3', 'HG']", "elapsed_seconds": 0.595}
+{"structure_id": "2CI2_I", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "mesh contains a degenerate triangle", "elapsed_seconds": 1.701}
+{"structure_id": "5L33_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "mesh contains a degenerate triangle", "elapsed_seconds": 1.964}
+{"structure_id": "5PTI_A", "status": "excluded", "stage": "cleanup", "node_count": null, "reason": "unsupported HETATM in selected model: PO4 (line 1329)", "elapsed_seconds": 0.021}
+{"structure_id": "6MRR_A", "status": "excluded", "stage": "strict_provider", "node_count": null, "reason": "provider added or ambiguously renamed a heavy atom: GLU CD", "elapsed_seconds": 0.62}
+{"structure_id": "7RSA_A", "status": "excluded", "stage": "cleanup", "node_count": null, "reason": "unsupported HETATM in selected model: TBU (line 2392)", "elapsed_seconds": 0.034}

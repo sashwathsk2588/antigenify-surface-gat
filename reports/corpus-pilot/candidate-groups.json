@@ -1,0 +1,98 @@
+{
+  "candidate_count": 18,
+  "group_count": 17,
+  "groups": [
+    [
+      "1APS_A"
+    ],
+    [
+      "1BNI_A"
+    ],
+    [
+      "1CRN_A"
+    ],
+    [
+      "1CSP_A",
+      "1MJC_A"
+    ],
+    [
+      "1ENH_A"
+    ],
+    [
+      "1LYZ_A"
+    ],
+    [
+      "1PGB_A"
+    ],
+    [
+      "1R69_A"
+    ],
+    [
+      "1SHG_A"
+    ],
+    [
+      "1TEN_A"
+    ],
+    [
+      "1UBQ_A"
+    ],
+    [
+      "1VII_A"
+    ],
+    [
+      "2CI2_I"
+    ],
+    [
+      "5L33_A"
+    ],
+    [
+      "5PTI_A"
+    ],
+    [
+      "6MRR_A"
+    ],
+    [
+      "7RSA_A"
+    ]
+  ],
+  "qualifying_nonself": [
+    {
+      "alnlen": 64,
+      "evalue": 5.129e-25,
+      "fident": 0.625,
+      "fident_printed": 0.625,
+      "nident": 40,
+      "qcov": 0.9402985074626866,
+      "qcov_printed": 0.94,
+      "qend": 64,
+      "qlen": 67,
+      "qstart": 2,
+      "query": "1CSP_A",
+      "target": "1MJC_A",
+      "tcov": 0.927536231884058,
+      "tcov_printed": 0.928,
+      "tend": 67,
+      "tlen": 69,
+      "tstart": 4
+    },
+    {
+      "alnlen": 64,
+      "evalue": 5.653e-25,
+      "fident": 0.625,
+      "fident_printed": 0.625,
+      "nident": 40,
+      "qcov": 0.927536231884058,
+      "qcov_printed": 0.928,
+      "qend": 67,
+      "qlen": 69,
+      "qstart": 4,
+      "query": "1MJC_A",
+      "target": "1CSP_A",
+      "tcov": 0.9402985074626866,
+      "tcov_printed": 0.94,
+      "tend": 64,
+      "tlen": 67,
+      "tstart": 2
+    }
+  ]
+}

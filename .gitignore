@@ -10,8 +10,10 @@ __pycache__/
 # Generated model and graph artifacts
 checkpoints/
 graphs/
-data/processed/
+# Anchored: generated corpus data only, never the src/antigenify_surface/data package.
+/data/
 reports/provider-pilot/
+reports/**/mmseqs-tmp/
 *.ckpt
 *.pth
 *.pt
