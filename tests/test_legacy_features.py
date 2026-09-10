@@ -276,37 +276,53 @@ def test_prepared_mapping_retains_source_hydrogen_identity():
     assert atoms.provenance["retained_input_hydrogens"] == 1
 
 
-def test_prepared_mapping_rejects_dropped_source_hydrogen():
+def test_prepared_mapping_accepts_dropped_source_hydrogen_as_replaced():
+    # PDB2PQR always re-protonates: a source hydrogen it does not re-emit is a
+    # legitimate replacement, not a loss. See antigenify_surface.preparation.reconciliation.
     source = [
         _mapping_atom(1, "CA", "C", (0, 0, 0)),
         _mapping_atom(2, "HA", "H", (1, 0, 0)),
     ]
     provider = [_mapping_atom(8, "CA", "C", (0, 0, 0), charge=0.1, radius=1.7)]
 
-    with pytest.raises(RuntimeError, match="dropped 1 input protein atoms.*HA"):
-        _map_prepared_records(source, provider)
+    atoms, records = _map_prepared_records(source, provider)
+
+    assert len(records) == 1
+    assert atoms.provenance["dropped_protein_atoms"] == 1
 
 
-def test_prepared_mapping_rejects_added_dropped_and_ambiguous_heavy_atoms():
+def test_prepared_mapping_classifies_reconstructed_and_rejects_dropped_and_ambiguous_heavy_atoms():
+    # An unmatched heavy atom is a legitimate provider rebuild (e.g. a side chain
+    # the depositor never resolved), not a rejection. It is accepted and flagged
+    # via origin="provider_reconstructed_heavy_atom" for later invalidation.
     source = [_mapping_atom(1, "CA", "C", (0, 0, 0))]
-    added = [_mapping_atom(8, "CB", "C", (4, 0, 0), charge=0.1, radius=1.7)]
-    with pytest.raises(RuntimeError, match="added or ambiguously renamed a heavy atom"):
-        _map_prepared_records(source, added)
+    added = [
+        _mapping_atom(7, "CA", "C", (0, 0, 0), charge=0.1, radius=1.7),
+        _mapping_atom(8, "CB", "C", (4, 0, 0), charge=0.1, radius=1.7),
+    ]
+    atoms, records = _map_prepared_records(source, added)
+    assert records[0]["origin"] == "retained_input_atom"
+    assert records[1]["origin"] == "provider_reconstructed_heavy_atom"
+    assert records[1]["source_atom_name"] is None
+    assert atoms.provenance["added_heavy_atoms"] == 1
 
+    # A source heavy atom no provider atom maps to at all is genuine loss and
+    # still rejects.
     dropped_source = [
         _mapping_atom(1, "CA", "C", (0, 0, 0)),
         _mapping_atom(2, "CB", "C", (1, 0, 0)),
     ]
     retained = [_mapping_atom(8, "CA", "C", (0, 0, 0), charge=0.1, radius=1.7)]
-    with pytest.raises(RuntimeError, match="dropped 1 input protein atoms.*CB"):
+    with pytest.raises(RuntimeError, match="dropped input heavy atom.*CB"):
         _map_prepared_records(dropped_source, retained)
 
+    # Two same-coordinate heavy candidates with no name match are still ambiguous.
     ambiguous_source = [
         _mapping_atom(1, "CA", "C", (0, 0, 0)),
         _mapping_atom(2, "CB", "C", (0, 0, 0)),
     ]
     ambiguous = [_mapping_atom(8, "CX", "C", (0, 0, 0), charge=0.1, radius=1.7)]
-    with pytest.raises(RuntimeError, match="added or ambiguously renamed a heavy atom"):
+    with pytest.raises(RuntimeError, match="coordinate mapping is ambiguous"):
         _map_prepared_records(ambiguous_source, ambiguous)
 
 
