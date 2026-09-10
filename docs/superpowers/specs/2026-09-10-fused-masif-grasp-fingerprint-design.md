@@ -129,19 +129,28 @@ correspondence between them and is reused rather than recomputed.
 
 ### 5.1 Input features
 
-Five per-vertex channels, all derived from descriptor families the existing pipeline already
-computes. No new provider dependency is introduced.
+Five channels in the fixed upstream order below, all derived from descriptor families the existing
+pipeline already computes. No new provider dependency is introduced.
 
-| Channel | Derivation | Source |
-|---|---|---|
-| Shape index | from existing mean and Gaussian curvature | Task 7 |
-| Distance-dependent curvature | from existing mean and Gaussian curvature | Task 7 |
-| Electrostatic potential | existing APBS potential sampled at vertices | Task 7 |
-| Hydrophobicity | existing versioned Kyte-Doolittle value of the owning residue | Task 8 |
-| Hydrogen-bond donor/acceptor | existing GrASP donor and acceptor flags of the owning atom | Task 6 |
+| # | Channel | Scope | Derivation | Source |
+|---|---|---|---|---|
+| 0 | Shape index | per vertex | from existing mean and Gaussian curvature | Task 7 |
+| 1 | Distance-dependent curvature | **per (patch, member)** | from vertex normals relative to the patch centre | new |
+| 2 | Hydrogen-bond donor/acceptor | per vertex | existing GrASP donor and acceptor flags of the owning atom | Task 6 |
+| 3 | Electrostatic potential | per vertex | existing APBS potential sampled at vertices | Task 7 |
+| 4 | Hydrophobicity | per vertex | existing versioned Kyte-Doolittle value of the owning residue | Task 8 |
 
-Record the exact formulae used for shape index and distance-dependent curvature with their citation,
-including the sign and normalization conventions, since these differ between published definitions.
+Distance-dependent curvature is **patch-relative, not per-vertex**. It is computed for each
+(patch, member vertex) pair against the mean normal within 2.5 Angstrom of that patch's centre
+(Yin et al., PNAS 2009), so the same vertex takes different values in different patches. The input
+tensor is therefore `[patches, max_patch_size, 5]`, not `[V, 5]`. Channel order is fixed by upstream
+and must not be reordered.
+
+Shape index is `arctan((k1 + k2) / (k1 - k2)) * 2/pi` with `k1 >= k2` the principal curvatures,
+recovered from the existing signed mean and Gaussian curvature as `k = H +/- sqrt(H^2 - K)`. At
+umbilic points the ratio diverges and the analytic limit is `sign(k1 + k2)`; handle this limit
+explicitly rather than relying on floating-point division. Record both formulae with their citation,
+including sign and normalization conventions, since these differ between published definitions.
 Curvature sign depends on the outward-normal convention already fixed in the prior specification and
 must be verified against it rather than assumed.
 
