@@ -34,7 +34,7 @@ def _inputs():
         ),
         radii=np.ones(5),
         charges=np.zeros(5),
-        residue_index=np.array([0, 0, 1, 1, 2]),
+        residue_index=np.array([10, 10, 20, 30, 40]),
         provenance={"structure_id": "hand-checked"},
     )
     legacy = np.zeros((5, 59), dtype=np.float64)
@@ -46,6 +46,8 @@ def _inputs():
     valid = np.ones((5, 5), dtype=bool)
     valid[1, 2] = False
     descriptors[1, 2] = np.nan
+    valid[3, [0, 4]] = False
+    descriptors[3, [0, 4]] = np.nan
     return atoms, legacy, descriptors, valid
 
 
@@ -80,11 +82,20 @@ def test_build_graph_selects_surface_neighbors_and_remaps_atoms_and_edges():
     assert graph.structure_id == "hand-checked"
     assert graph.feature_hash == "feature-v1"
     assert graph.source_atom_index.tolist() == [0, 1, 3]
-    assert graph.source_residue_index.tolist() == [0, 0, 1]
+    assert graph.source_residue_index.tolist() == [10, 10, 30]
     assert graph.residue_index.tolist() == [0, 0, 1]
     assert graph.num_residues == 2
     assert graph.surf_mask.tolist() == [True, False, False]
-    assert graph.target_valid.tolist()[1] == [True, True, False, True, True]
+    np.testing.assert_allclose(
+        graph.y.numpy(),
+        [[0, 1, 2, 3, 4], [5, 6, np.nan, 8, 9], [np.nan, 16, 17, 18, np.nan]],
+        equal_nan=True,
+    )
+    assert graph.target_valid.tolist() == [
+        [True, True, True, True, True],
+        [True, True, False, True, True],
+        [False, True, True, True, False],
+    ]
     assert torch.isnan(graph.y[1, 2])
     assert graph.x[1, 62].item() == 0.0
 
