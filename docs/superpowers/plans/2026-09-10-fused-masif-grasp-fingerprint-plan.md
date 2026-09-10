@@ -216,7 +216,7 @@ EOF
 
 ---
 
-## Task 2: Classify provider atoms into four outcomes
+## Task 2: Classify provider atoms into three outcomes
 
 **Files:**
 - Create: `src/antigenify_surface/preparation/reconciliation.py`
@@ -435,8 +435,8 @@ git add src/antigenify_surface/preparation/reconciliation.py src/antigenify_surf
 git commit -m "$(cat <<'EOF'
 fix: classify provider chemistry outcomes instead of rejecting repairs
 
-Rebuilt side chains, terminal aliases and replaced hydrogens are
-legitimate provider behaviour. Only genuine heavy-atom loss now rejects.
+Rebuilt side chains and replaced hydrogens are legitimate provider
+behaviour. Only genuine heavy-atom loss now rejects.
 
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 EOF
