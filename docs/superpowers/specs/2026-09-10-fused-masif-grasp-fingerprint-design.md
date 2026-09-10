@@ -67,19 +67,32 @@ source atom within 1e-3 Angstrom. Observed rejections are all legitimate PDB2PQR
 missing side-chain atoms (`GLU CG`, `GLU CD`, `LYS CD`), terminal-atom naming (`TER OT2`, `TER N`),
 and replacement of source hydrogens during re-protonation (111 and 95 atoms in NMR entries).
 
-Replace the single rejection with four explicitly classified outcomes. Each must be recorded per
+Replace the single rejection with three explicitly classified outcomes. Each must be recorded per
 atom in the preparation record:
 
 | Case | Detection | Outcome |
 |---|---|---|
 | Rebuilt heavy atom | provider heavy atom with no source match by identity or coordinate | accept; set `reconstructed = True` |
-| Terminal alias | name differs only by an entry in an explicit terminal alias table (OXT/OT1/OT2 and terminal N) | accept; record original and mapped name |
 | Source hydrogen replaced | dropped atom is a hydrogen and protonation was requested | accept; record count |
 | Heavy atom lost or altered | any other dropped or unmatched heavy atom | reject the structure |
 
-The alias table is data with an explicit source, not inline logic. Ambiguity, meaning more than one
-candidate match, remains a rejection; the existing prohibition on resolving matches by array order
-is unchanged.
+Ambiguity, meaning more than one candidate match, remains a rejection; the existing prohibition on
+resolving matches by array order is unchanged.
+
+**Revised 2026-09-10 after the Task 1 diagnostic.** An earlier draft of this section specified a
+fourth outcome, a terminal-atom name-alias table, and suspected the `TER` residue label of being a
+fixed-width parsing bug. Both were wrong, and the evidence is recorded in
+`reports/reconciliation-diagnosis.md`:
+
+- `TER` genuinely occupies the residue-name column of PDB2PQR `ATOM` records. It is the CHARMM
+  terminal-patch label, emitted at both chain ends. The parser is correct.
+- Zero terminal-alias cases occur. The `OT2` rejections are rebuilt atoms, not renames: the
+  deposited C-terminal residues carry no `OXT`, so PDB2PQR adds the second carboxylate oxygen.
+- The one real rename present in the data, `OT1` to source `O`, is already resolved by the existing
+  exact-coordinate fallback and never reaches a rejection.
+
+A name-alias table would therefore be unreachable code. Do not add one. If a future corpus produces
+a genuine alias case, add the table then, driven by the same kind of evidence.
 
 Reconstructed atoms carry provider-invented coordinates. They participate in graph construction and
 message passing, but every descriptor target at a reconstructed atom is emitted with validity

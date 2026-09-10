@@ -128,7 +128,16 @@ EOF
 
 ## Task 1: Diagnose the real provider chemistry rejections
 
-Specification §4.1 names four outcomes, but the exact provider atom names driving them must be read from evidence, not guessed. Two observed rejection messages mention a residue name of `TER`, which is not a biological residue and needs explaining before any alias table is written.
+Specification §4.1 names the outcomes, but the exact provider atom names driving them must be read from evidence, not guessed. Two observed rejection messages mention a residue name of `TER`, which is not a biological residue and needs explaining first.
+
+**Completed 2026-09-10 (commit `34b2db9`). Findings, which changed Task 2:**
+
+- `TER` genuinely occupies the residue-name column of PDB2PQR `ATOM` records — the CHARMM terminal-patch label, emitted at both chain ends. **The parser is correct; there is no parsing bug.**
+- **Zero terminal-alias cases exist.** The `OT2` rejections are rebuilt atoms: the deposited C-terminal residues carry no `OXT`, so PDB2PQR adds the second carboxylate oxygen. Verified directly against `1ENH_A` residue 56 (ILE), whose source heavy atoms are N, CA, C, O, CB, CG1, CG2, CD1 and no OXT.
+- The one genuine rename in the data, `OT1` to source `O`, is already resolved by the existing exact-coordinate fallback and never reaches a rejection.
+- Final classification over 18 structures: 6 rebuilt heavy atom, 2 source hydrogen replaced, 0 terminal alias, 0 genuine heavy-atom loss, 0 parser bug.
+
+Task 2 therefore implements **three** outcomes and **no alias table**, since such a table would be unreachable code.
 
 **Files:**
 - Create: `scripts/diagnose_reconciliation.py`
@@ -250,10 +259,12 @@ def test_unmatched_heavy_atom_is_reconstructed():
     assert index is None
 
 
-def test_terminal_alias_maps_to_source_atom():
+def test_coordinate_match_retains_a_renamed_atom():
+    # PDB2PQR renames the C-terminal O to OT1 without moving it. The
+    # coordinate fallback resolves this without any name-alias table.
     outcome, index = classify_provider_atom(
-        provider=source("OXT", element="O"),
-        candidates=[source("OT2", element="O")],
+        provider=source("OT1", element="O", xyz=(1.0, 2.0, 3.0)),
+        candidates=[source("O", element="O", xyz=(1.0, 2.0, 3.0))],
         candidate_indices=[0],
     )
     assert outcome is Outcome.RETAINED
@@ -300,13 +311,6 @@ from typing import Any
 
 import numpy as np
 
-# Terminal-oxygen naming differs between the PDB convention and provider output.
-# Populate only from evidence recorded in reports/reconciliation-diagnosis.md.
-TERMINAL_ALIASES: dict[str, tuple[str, ...]] = {
-    "OXT": ("OT2", "OT1", "O''"),
-    "O": ("OT1", "O'"),
-}
-
 COORDINATE_TOLERANCE_ANGSTROM = 1e-3
 
 
@@ -319,10 +323,6 @@ class Outcome(enum.Enum):
 
 def _is_hydrogen(record: dict[str, Any]) -> bool:
     return str(record.get("element", "")).strip().upper() == "H"
-
-
-def _alias_names(name: str) -> tuple[str, ...]:
-    return TERMINAL_ALIASES.get(name, ())
 
 
 def classify_provider_atom(
@@ -349,13 +349,8 @@ def classify_provider_atom(
     if len(exact) == 1:
         return Outcome.RETAINED, exact[0]
 
-    aliases = _alias_names(name)
-    aliased = [index for index, candidate in same_kind if candidate["atom_name"] in aliases]
-    if len(aliased) > 1:
-        raise RuntimeError(f"provider terminal alias mapping is ambiguous: {name}")
-    if len(aliased) == 1:
-        return Outcome.RETAINED, aliased[0]
-
+    # A provider rename that does not move the atom (C-terminal O to OT1) is
+    # resolved here by position. No name-alias table is needed; see spec 4.1.
     coordinate = np.asarray(provider["xyz_angstrom"], dtype=np.float64)
     matches = [
         index
@@ -387,12 +382,7 @@ def classify_dropped_atom(source: dict[str, Any], *, protonated: bool) -> Outcom
     )
 
 
-__all__ = [
-    "Outcome",
-    "TERMINAL_ALIASES",
-    "classify_dropped_atom",
-    "classify_provider_atom",
-]
+__all__ = ["Outcome", "classify_dropped_atom", "classify_provider_atom"]
 ```
 
 - [ ] **Step 4: Run the test to verify it passes**
@@ -401,7 +391,7 @@ __all__ = [
 python -m pytest tests/test_reconciliation.py -q
 ```
 
-Expected: PASS, 6 passed.
+Expected: PASS, 5 passed.
 
 - [ ] **Step 5: Wire the classifier into `chemistry.py`**
 
@@ -2705,7 +2695,7 @@ State plainly whether the fused model beat both single branches. If it did not, 
 
 **Known gap.** Specification §10 also requires that single-graph and batched predictions agree, and that fused export round-trips. Task 11 Step 5 changes the export but no task adds a batched-agreement test for the MaSIF branch specifically. Add one to Task 11 if batching is introduced there; the current `SurfaceEncoder` executes graphs one at a time, so the existing guarantee is unchanged and no new test is required yet.
 
-**Placeholder scan.** No TBD, TODO, or "similar to Task N" references. Every code step contains complete code. The one deliberately empty structure is `TERMINAL_ALIASES` in Task 2, which Task 1 Step 4 fills from recorded evidence rather than guesswork; this is intentional and is called out in both tasks.
+**Placeholder scan.** No TBD, TODO, or "similar to Task N" references. Every code step contains complete code. An earlier draft left `TERMINAL_ALIASES` in Task 2 deliberately unpopulated, to be filled from Task 1's evidence; Task 1 showed no alias cases exist, so the table was removed rather than filled. Task 2 now implements three outcomes.
 
 **Type consistency.** `Patches` is defined in Task 7 and consumed with the same field names in Tasks 8 and 14. `patch_features` has one signature, used identically in Tasks 8 and 14. `GeodesicConv.forward(features, rho, theta, mask)` matches its call in Task 10. `MasifBranch.forward` keyword names match the dict keys returned by `build_masif_inputs` in Task 14 and the test helpers in Tasks 10 and 11. `mask_contiguous_patch` returns `MaskedView` with the field names used in Tasks 12 and 13. `shape_index` returns a bare array in Task 6 and is called that way in Task 14.
 
