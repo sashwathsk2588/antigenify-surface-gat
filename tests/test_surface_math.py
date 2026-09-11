@@ -81,14 +81,51 @@ def test_refined_sphere_curvature_converges_to_analytic_values():
     "mutate, message",
     [
         (lambda faces: faces[:-1], "closed"),
-        (lambda faces: np.column_stack((faces[:, 0], faces[:, 2], faces[:, 1])), "outward"),
-        (lambda faces: np.vstack((faces, faces[0])), "manifold"),
     ],
 )
 def test_mesh_descriptors_rejects_invalid_surface_topology(mutate, message):
     vertices, faces = _sphere_mesh(1)
     with pytest.raises(ValueError, match=message):
         mesh_descriptors(vertices, mutate(faces))
+
+
+def test_mesh_descriptors_recovers_globally_inverted_orientation():
+    """mesh_descriptors regularizes before validating, and regularization
+
+    (via trimesh's fix_normals) auto-corrects a purely global winding
+    inversion -- this used to be a fatal "outward orientation" ValueError.
+    A pure global flip is a lossless, unambiguous defect (no geometry
+    changes, only the per-face winding direction), so recovering from it
+    is correctness-preserving: verified below by comparing curvature to the
+    untouched, correctly-oriented mesh.
+    """
+    vertices, faces = _sphere_mesh(1)
+    inverted = np.column_stack((faces[:, 0], faces[:, 2], faces[:, 1]))
+
+    baseline_curvature, baseline_areas = mesh_descriptors(vertices, faces)
+    curvature, areas = mesh_descriptors(vertices, inverted)
+
+    assert np.all(curvature[:, 0] > 0), "recovered mesh must have outward (positive) mean curvature"
+    np.testing.assert_allclose(curvature, baseline_curvature, atol=1e-9)
+    np.testing.assert_allclose(areas, baseline_areas, atol=1e-9)
+
+
+def test_mesh_descriptors_recovers_duplicated_face():
+    """A duplicated face (all three vertices shared with another face) is one
+
+    of the two MSMS defect classes this pipeline exists to tolerate (see
+    regularize_mesh). It no longer raises a fatal "non-manifold" error;
+    regularize_mesh's duplicate-face removal recovers the original,
+    uncorrupted mesh exactly, verified below against the untouched baseline.
+    """
+    vertices, faces = _sphere_mesh(1)
+    duplicated = np.vstack((faces, faces[0]))
+
+    baseline_curvature, baseline_areas = mesh_descriptors(vertices, faces)
+    curvature, areas = mesh_descriptors(vertices, duplicated)
+
+    np.testing.assert_allclose(curvature, baseline_curvature, atol=1e-12)
+    np.testing.assert_allclose(areas, baseline_areas, atol=1e-12)
 
 
 def test_mesh_descriptors_rejects_closed_shells_with_a_shared_vertex():

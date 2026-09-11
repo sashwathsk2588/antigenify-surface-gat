@@ -253,7 +253,11 @@ def test_compute_descriptors_masks_reconstructed_atom_at_correct_heavy_ids_row(t
     # isolating the reconstruction mask as the only source of invalidation below.
     monkeypatch.setattr(bundle_module, 'parse_msms_mesh', lambda vert, face: (np.zeros((2, 3)), np.zeros((1, 3), dtype=np.int64), np.array([1, 1])))
     monkeypatch.setattr(bundle_module, 'map_msms_owners', lambda closest, spheres, atom_records, heavy_ids: np.array([0, 1]))
-    monkeypatch.setattr(bundle_module, 'mesh_descriptors', lambda vertices, faces: (np.array([[1.0, 2.0], [3.0, 4.0]]), np.array([1.0, 1.0])))
+    monkeypatch.setattr(
+        bundle_module,
+        'mesh_descriptors',
+        lambda vertices, faces, provenance=None: (np.array([[1.0, 2.0], [3.0, 4.0]]), np.array([1.0, 1.0])),
+    )
     monkeypatch.setattr(bundle_module, 'sample_dx', lambda path, vertices: np.array([5.0, 6.0]))
     monkeypatch.setattr(bundle_module, 'compute_sasa', lambda atoms, settings: (
         {'a': 10.0, 'z': 20.0},
@@ -271,3 +275,4 @@ def test_compute_descriptors_masks_reconstructed_atom_at_correct_heavy_ids_row(t
 
     assert metadata['reconstructed_heavy_atom_count'] == 1
     assert metadata['heavy_atom_count'] == 2
+    assert 'mesh_regularization' in metadata, "compute_descriptors must thread mesh regularization provenance for audit"

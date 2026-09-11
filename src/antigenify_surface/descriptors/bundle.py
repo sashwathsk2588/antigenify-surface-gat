@@ -30,7 +30,7 @@ def _metadata_digest(metadata: dict) -> str:
 
 def _descriptor_versions(provider_versions: dict, sasa_provenance: dict) -> dict:
     versions = dict(provider_versions, bundle_schema=SCHEMA_VERSION, numpy=np.__version__)
-    versions['implementation_sha256'] = {name: _sha(Path(__file__).with_name(name + '.py')) for name in ('bundle', 'sasa', 'mesh', 'potential')}
+    versions['implementation_sha256'] = {name: _sha(Path(__file__).with_name(name + '.py')) for name in ('bundle', 'sasa', 'mesh', 'potential', 'regularize')}
     versions['mdtraj'] = sasa_provenance['mdtraj_version']
     versions['sasa_worker'] = dict(sasa_provenance['worker_runtime'])
     return versions
@@ -194,7 +194,8 @@ def compute_descriptors(atoms: PreparedAtoms, work: Path, config: dict):
     vertices, faces, closest = parse_msms_mesh(Path(files['vert']['path']), Path(files['face']['path']))
     spheres = json.loads(Path(files['spheres']['path']).read_text())
     owners = map_msms_owners(closest, spheres, atoms.provenance['atom_records'], heavy.ids)
-    curvature, areas = mesh_descriptors(vertices, faces)
+    mesh_regularization: dict = {}
+    curvature, areas = mesh_descriptors(vertices, faces, provenance=mesh_regularization)
     potential = sample_dx(Path(files['dx']['path']), vertices)
     surface, observed = map_vertices(np.column_stack((curvature, potential)), areas, owners, len(heavy.ids))
     records = _records(heavy)
@@ -209,6 +210,6 @@ def compute_descriptors(atoms: PreparedAtoms, work: Path, config: dict):
     valid = apply_reconstructed_mask(valid, reconstructed)
     values[~valid] = 0
     validate_targets(values, valid)
-    metadata = dict(atom_ids=heavy.ids, surface_atom_ids=[i for i, present in zip(heavy.ids, observed[:, 0], strict=True) if present], families=FAMILIES, units=['angstrom^-1', 'angstrom^-2', 'kT/e', 'angstrom^2', 'Kyte-Doolittle'], inputs=inputs, config=config, versions=versions, sasa=sasa_provenance, prepared_provenance=atoms.provenance, reconstructed_heavy_atom_count=int(reconstructed.sum()), heavy_atom_count=len(heavy.ids))
+    metadata = dict(atom_ids=heavy.ids, surface_atom_ids=[i for i, present in zip(heavy.ids, observed[:, 0], strict=True) if present], families=FAMILIES, units=['angstrom^-1', 'angstrom^-2', 'kT/e', 'angstrom^2', 'Kyte-Doolittle'], inputs=inputs, config=config, versions=versions, sasa=sasa_provenance, prepared_provenance=atoms.provenance, reconstructed_heavy_atom_count=int(reconstructed.sum()), heavy_atom_count=len(heavy.ids), mesh_regularization=mesh_regularization)
     save_cache(cache, key, values, valid, metadata)
     return load_cache(cache, key, heavy.ids)
