@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from .records import PreparedAtoms
+from .records import PreparedAtoms, record_is_hydrogen as _is_hydrogen
 from .reconciliation import Outcome, classify_dropped_atom, classify_provider_atom
 
 
@@ -133,10 +133,6 @@ def _canonicalize_pdb(source: Path, destination: Path) -> CanonicalRecords:
             "dropped_alternates": dropped,
         },
     )
-
-
-def _is_hydrogen(record: dict[str, Any]) -> bool:
-    return record["element"].upper() == "H" or record["atom_name"].lstrip("0123456789").upper().startswith("H")
 
 
 def _same_residue(provider: dict[str, Any], source: dict[str, Any], source_chains: set[str]) -> bool:

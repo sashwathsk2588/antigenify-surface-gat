@@ -7,6 +7,8 @@ from typing import Any
 
 import numpy as np
 
+from .records import record_is_hydrogen as _is_hydrogen
+
 COORDINATE_TOLERANCE_ANGSTROM = 1e-3
 
 
@@ -15,10 +17,6 @@ class Outcome(enum.Enum):
     RECONSTRUCTED = "provider_reconstructed_heavy_atom"
     ADDED_HYDROGEN = "provider_added_hydrogen"
     HYDROGEN_REPLACED = "source_hydrogen_replaced"
-
-
-def _is_hydrogen(record: dict[str, Any]) -> bool:
-    return str(record.get("element", "")).strip().upper() == "H"
 
 
 def classify_provider_atom(
