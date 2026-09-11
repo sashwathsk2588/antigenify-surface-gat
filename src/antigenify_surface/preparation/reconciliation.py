@@ -68,10 +68,13 @@ def classify_provider_atom(
     return Outcome.RECONSTRUCTED, None
 
 
-def classify_dropped_atom(source: dict[str, Any], *, protonated: bool) -> Outcome:
-    """Return the outcome for a source atom the provider did not emit."""
+def classify_dropped_atom(source: dict[str, Any]) -> Outcome:
+    """Return the outcome for a source atom the provider did not emit.
 
-    if _is_hydrogen(source) and protonated:
+    PDB2PQR always re-protonates, so a dropped hydrogen is a replacement.
+    """
+
+    if _is_hydrogen(source):
         return Outcome.HYDROGEN_REPLACED
     raise RuntimeError(
         f"provider dropped input heavy atom: {source.get('atom_name')!r}"

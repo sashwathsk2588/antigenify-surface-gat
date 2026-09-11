@@ -244,7 +244,7 @@ def _map_prepared_records(
     dropped = sorted(source_atom_indices - used_source)
     replaced_hydrogens = 0
     for index in dropped:
-        outcome = classify_dropped_atom(source_records[index], protonated=True)
+        outcome = classify_dropped_atom(source_records[index])
         if outcome is Outcome.HYDROGEN_REPLACED:
             replaced_hydrogens += 1
     if len(set(ids)) != len(ids):

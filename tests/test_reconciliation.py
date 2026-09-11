@@ -51,9 +51,9 @@ def test_ambiguous_match_is_rejected():
 
 
 def test_dropped_hydrogen_is_accepted_when_protonating():
-    assert classify_dropped_atom(source("HG", element="H"), protonated=True) is Outcome.HYDROGEN_REPLACED
+    assert classify_dropped_atom(source("HG", element="H")) is Outcome.HYDROGEN_REPLACED
 
 
 def test_dropped_heavy_atom_is_rejected():
     with pytest.raises(RuntimeError, match="heavy atom"):
-        classify_dropped_atom(source("CB"), protonated=True)
+        classify_dropped_atom(source("CB"))
