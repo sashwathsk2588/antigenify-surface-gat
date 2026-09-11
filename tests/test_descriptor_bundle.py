@@ -135,3 +135,139 @@ def test_worker_runtime_versions_invalidate_cache(monkeypatch):
         assert versions['sasa_worker']==runtime
         keys.append(cache_key({},settings,versions))
     assert len(set(keys))==3
+
+
+def test_reconstructed_atoms_have_invalid_targets():
+    from antigenify_surface.descriptors.bundle import apply_reconstructed_mask
+    import numpy as np
+
+    valid = np.ones((3, 5), dtype=bool)
+    reconstructed = np.array([False, True, False])
+    masked = apply_reconstructed_mask(valid, reconstructed)
+
+    assert masked[0].all()
+    assert not masked[1].any()
+    assert masked[2].all()
+    assert valid.all(), "input must not be mutated"
+
+
+def test_reconstructed_mask_follows_heavy_ids_order_not_record_order():
+    # Insertion order ('z','a') differs from heavy_atom_view's sorted-ID order ('a','z').
+    # Only 'z' is reconstructed; the mask must land on 'z' regardless of which position
+    # it occupies in the original atom_records list vs. the sorted heavy.ids output.
+    records = [
+        dict(stable_id='z', element='C', xyz_angstrom=[0., 0., 0.], source_residue_name='ALA', origin='provider_reconstructed_heavy_atom'),
+        dict(stable_id='a', element='O', xyz_angstrom=[20., 0., 0.], source_residue_name='GLY', origin='retained_input_atom'),
+    ]
+    atoms = PreparedAtoms(['z', 'a'], np.array([[0., 0., 0.], [20., 0., 0.]]), np.array([1.7, 1.52]), np.zeros(2), np.array([0, 1]), dict(atom_records=records))
+    heavy = heavy_atom_view(atoms)
+    assert heavy.ids == ['a', 'z']
+
+    from antigenify_surface.descriptors.bundle import _records, apply_reconstructed_mask
+    records_by_id = _records(heavy)
+    reconstructed = np.array([records_by_id[i]['origin'] == 'provider_reconstructed_heavy_atom' for i in heavy.ids])
+    np.testing.assert_equal(reconstructed, [False, True])
+
+    valid = np.ones((2, 5), dtype=bool)
+    masked = apply_reconstructed_mask(valid, reconstructed)
+    assert masked[0].all(), "'a' (index 0 in heavy.ids order) is retained and must stay valid"
+    assert not masked[1].any(), "'z' (index 1 in heavy.ids order) is reconstructed and must be invalidated"
+
+    # A naive implementation built from atom_records list order (['z','a'], reconstructed
+    # first) would invalidate index 0 instead of index 1 -- catch that misalignment directly.
+    wrong_order_mask = np.array([True, False])
+    wrong_masked = apply_reconstructed_mask(valid, wrong_order_mask)
+    assert not np.array_equal(wrong_masked, masked), "sanity check: order actually matters for this fixture"
+
+
+def test_compute_descriptors_masks_reconstructed_atom_at_correct_heavy_ids_row(tmp_path, monkeypatch):
+    """End-to-end wiring check: compute_descriptors must invalidate the reconstructed
+    atom's row in heavy.ids-sorted order, not atom_records insertion order.
+
+    Real MSMS/APBS/PDB2PQR/MDTraj provider binaries are not available offline, so the
+    provider-facing seams (compute_sasa, parse_msms_mesh, map_msms_owners,
+    mesh_descriptors, sample_dx) are monkeypatched to return small, deterministic
+    values. map_vertices runs for real. This exercises the actual code path inside
+    compute_descriptors -- including the exact `records`/`heavy.ids` construction --
+    rather than only the extracted helper.
+    """
+    import hashlib
+    from antigenify_surface.descriptors import bundle as bundle_module
+    from antigenify_surface.descriptors.bundle import compute_descriptors
+
+    # Insertion order is ['z', 'a']; heavy_atom_view sorts to ['a', 'z']. 'z' is the
+    # reconstructed atom, deliberately placed first in insertion order so a bug that
+    # reads reconstruction flags in insertion order (rather than heavy.ids order) would
+    # invalidate row 0 ('a') instead of the correct row 1 ('z').
+    atom_records = [
+        dict(stable_id='z', element='C', xyz_angstrom=[0., 0., 0.], source_residue_name='GLY', origin='provider_reconstructed_heavy_atom'),
+        dict(stable_id='a', element='O', xyz_angstrom=[20., 0., 0.], source_residue_name='ALA', origin='retained_input_atom'),
+    ]
+
+    def write(name, content):
+        path = tmp_path / name
+        path.write_text(content)
+        return dict(path=str(path), sha256=hashlib.sha256(content.encode()).hexdigest())
+
+    pqr = write('structure.pqr', 'pqr-content')
+    mol2 = write('structure.mol2', 'mol2-content')
+    provenance = dict(
+        atom_records=atom_records,
+        prepared_pqr=pqr['path'],
+        mol2=mol2['path'],
+    )
+    atoms = PreparedAtoms(
+        ['z', 'a'],
+        np.array([[0., 0., 0.], [20., 0., 0.]]),
+        np.array([1.7, 1.52]),
+        np.zeros(2),
+        np.array([0, 1]),
+        provenance,
+    )
+
+    config = json.loads(Path('configs/preparation.json').read_text())
+    manifest = dict(
+        prepared_digest=prepared_digest(atoms),
+        settings={name: config[name] for name in ('protonation', 'ses', 'apbs')},
+        input_files={
+            'pqr': pqr, 'mol2': mol2,
+            'source_pdb': write('source.pdb', 'pdb-content'),
+            'radii': write('radii.txt', 'radii-content'),
+            'charges': write('charges.txt', 'charges-content'),
+            'topology': write('topology.txt', 'topology-content'),
+        },
+        artifacts={
+            'vert': write('mesh.vert', 'vert-content'),
+            'face': write('mesh.face', 'face-content'),
+            'dx': write('potential.dx', 'dx-content'),
+            'spheres': write('spheres.json', '[]'),
+        },
+        versions={},
+    )
+    manifest_path = tmp_path / 'manifest.json'
+    manifest_path.write_text(json.dumps(manifest))
+    config['descriptor_artifacts'] = str(manifest_path)
+
+    # Two mesh vertices: vertex 0 owned by heavy.ids[0] ('a'), vertex 1 owned by
+    # heavy.ids[1] ('z'). Both atoms get positive weight, so both are "observed" --
+    # isolating the reconstruction mask as the only source of invalidation below.
+    monkeypatch.setattr(bundle_module, 'parse_msms_mesh', lambda vert, face: (np.zeros((2, 3)), np.zeros((1, 3), dtype=np.int64), np.array([1, 1])))
+    monkeypatch.setattr(bundle_module, 'map_msms_owners', lambda closest, spheres, atom_records, heavy_ids: np.array([0, 1]))
+    monkeypatch.setattr(bundle_module, 'mesh_descriptors', lambda vertices, faces: (np.array([[1.0, 2.0], [3.0, 4.0]]), np.array([1.0, 1.0])))
+    monkeypatch.setattr(bundle_module, 'sample_dx', lambda path, vertices: np.array([5.0, 6.0]))
+    monkeypatch.setattr(bundle_module, 'compute_sasa', lambda atoms, settings: (
+        {'a': 10.0, 'z': 20.0},
+        dict(settings=settings, mdtraj_version='test-mdtraj', worker_runtime={'mdtraj': 'test-mdtraj', 'numpy': 'x', 'python': 'x'}),
+    ))
+
+    values, valid, metadata = compute_descriptors(atoms, tmp_path, config)
+
+    assert metadata['atom_ids'] == ['a', 'z']
+    a_row, z_row = 0, 1
+    assert valid[a_row].all(), "'a' is retained_input_atom and observed; its targets must stay valid"
+    assert not valid[z_row].any(), "'z' is provider_reconstructed_heavy_atom; every target must be invalidated"
+    np.testing.assert_equal(values[z_row], np.zeros(5))
+    np.testing.assert_equal(values[a_row], [1.0, 2.0, 5.0, 10.0, 1.8])  # H, K, potential, SASA, hydropathy(ALA)
+
+    assert metadata['reconstructed_heavy_atom_count'] == 1
+    assert metadata['heavy_atom_count'] == 2

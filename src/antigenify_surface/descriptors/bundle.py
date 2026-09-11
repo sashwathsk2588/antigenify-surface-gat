@@ -85,6 +85,18 @@ def prepared_digest(atoms: PreparedAtoms) -> str:
     return cache_key({}, {'prepared_atoms': payload}, {})
 
 
+def apply_reconstructed_mask(valid, reconstructed):
+    """Return *valid* with every target of a reconstructed atom set False."""
+
+    valid = np.asarray(valid, dtype=bool)
+    reconstructed = np.asarray(reconstructed, dtype=bool)
+    if valid.ndim != 2:
+        raise ValueError('valid must have shape (atoms, targets)')
+    if reconstructed.shape != (valid.shape[0],):
+        raise ValueError('reconstructed must have one entry per atom')
+    return valid & ~reconstructed[:, None]
+
+
 def validate_targets(values, valid):
     if values.ndim != 2 or values.shape[1] != 5 or valid.shape != values.shape or valid.dtype != np.bool_:
         raise ValueError('descriptor values/masks must have shape (N,5), boolean mask')
@@ -188,8 +200,15 @@ def compute_descriptors(atoms: PreparedAtoms, work: Path, config: dict):
     records = _records(heavy)
     values = np.column_stack((surface, [sasa[i] for i in heavy.ids], hydropathy([records[i]['source_residue_name'] for i in heavy.ids])))
     valid = np.column_stack((observed, np.ones((len(heavy.ids), 2), dtype=bool)))
+    # Reconstructed side-chain atoms carry PDB2PQR-invented coordinates: they stay in the
+    # graph for connectivity but must never serve as regression targets. `reconstructed`
+    # is built by looking up each ID in heavy.ids order (not atom_records list order),
+    # matching the row order of `values`/`valid` -- misaligning this would silently
+    # invalidate the wrong atoms' targets.
+    reconstructed = np.array([records[i].get('origin') == 'provider_reconstructed_heavy_atom' for i in heavy.ids], dtype=bool)
+    valid = apply_reconstructed_mask(valid, reconstructed)
     values[~valid] = 0
     validate_targets(values, valid)
-    metadata = dict(atom_ids=heavy.ids, surface_atom_ids=[i for i, present in zip(heavy.ids, observed[:, 0], strict=True) if present], families=FAMILIES, units=['angstrom^-1', 'angstrom^-2', 'kT/e', 'angstrom^2', 'Kyte-Doolittle'], inputs=inputs, config=config, versions=versions, sasa=sasa_provenance, prepared_provenance=atoms.provenance)
+    metadata = dict(atom_ids=heavy.ids, surface_atom_ids=[i for i, present in zip(heavy.ids, observed[:, 0], strict=True) if present], families=FAMILIES, units=['angstrom^-1', 'angstrom^-2', 'kT/e', 'angstrom^2', 'Kyte-Doolittle'], inputs=inputs, config=config, versions=versions, sasa=sasa_provenance, prepared_provenance=atoms.provenance, reconstructed_heavy_atom_count=int(reconstructed.sum()), heavy_atom_count=len(heavy.ids))
     save_cache(cache, key, values, valid, metadata)
     return load_cache(cache, key, heavy.ids)
