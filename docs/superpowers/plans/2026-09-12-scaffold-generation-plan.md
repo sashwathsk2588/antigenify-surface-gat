@@ -421,6 +421,42 @@ def test_ca_coordinates_rejects_a_pdb_with_no_ca_atoms():
         ca_coordinates("ATOM      1  N   ALA A   1       0.000   0.000   0.000\n")
 
 
+def test_ca_coordinates_parses_negative_coordinates():
+    # Column-sliced parsing must not clip a minus sign; whitespace splitting
+    # would hide an off-by-one here that negative values expose.
+    line = "ATOM      1  CA  ALA A   1     -12.345  -0.500  -7.000  1.00  0.00           C\n"
+    assert np.allclose(ca_coordinates(line)[0], [-12.345, -0.5, -7.0])
+
+
+def test_ca_coordinates_accepts_single_model_text():
+    single = (
+        "MODEL     1\n"
+        "ATOM      1  CA  ALA A   1       1.000   2.000   3.000  1.00  0.00           C\n"
+        "ENDMDL\n"
+    )
+    assert ca_coordinates(single).shape == (1, 3)
+
+
+def test_ca_coordinates_rejects_multi_model_trajectory_text():
+    # FrameDiff's save_traj writes a multi-model trajectory beside the single
+    # state; concatenating its frames would silently yield the wrong length.
+    trajectory = (
+        "MODEL     1\n"
+        "ATOM      1  CA  ALA A   1       1.000   2.000   3.000  1.00  0.00           C\n"
+        "ENDMDL\n"
+        "MODEL     2\n"
+        "ATOM      1  CA  ALA A   1       9.000   9.000   9.000  1.00  0.00           C\n"
+        "ENDMDL\n"
+    )
+    with pytest.raises(ValueError, match="multiple MODEL records"):
+        ca_coordinates(trajectory)
+
+
+def test_ca_coordinates_rejects_a_truncated_atom_record():
+    with pytest.raises(ValueError, match="too short"):
+        ca_coordinates("ATOM      2  CA  ALA A   1\n")
+
+
 def test_identical_structures_have_zero_rmsd():
     coords = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 3.0]])
     assert aligned_rmsd(coords, coords) == pytest.approx(0.0, abs=1e-9)
@@ -479,18 +515,42 @@ from __future__ import annotations
 import numpy as np
 
 
+# x/y/z occupy columns 31-54, so a record shorter than this cannot hold them.
+_COORDINATE_END = 54
+
+
 def _is_atom(line: str) -> bool:
     return line[:6].strip() == "ATOM"
 
 
 def ca_coordinates(pdb_text: str) -> np.ndarray:
-    """Return the (L, 3) array of CA coordinates in residue order."""
+    """Return the (L, 3) array of CA coordinates in residue order.
 
-    coords = [
-        (float(line[30:38]), float(line[38:46]), float(line[46:54]))
-        for line in pdb_text.splitlines()
-        if _is_atom(line) and line[12:16].strip() == "CA"
-    ]
+    Single-state text only. The vendored writer emits one MODEL record per frame
+    (`vendor/se3_diffusion/data/protein.py:179`), and FrameDiff's `save_traj`
+    writes a multi-model trajectory beside the single-state sample, so a
+    trajectory reaching here would otherwise parse as one silently concatenated
+    structure of the wrong length rather than failing.
+    """
+
+    lines = pdb_text.splitlines()
+    if sum(1 for line in lines if line[:6].strip() == "MODEL") > 1:
+        raise ValueError(
+            "PDB text holds multiple MODEL records; pass a single-state "
+            "structure, not a trajectory"
+        )
+    coords = []
+    for line in lines:
+        if not (_is_atom(line) and line[12:16].strip() == "CA"):
+            continue
+        # A job killed mid-write leaves a truncated record; say so rather than
+        # failing later inside float() with an empty string.
+        if len(line) < _COORDINATE_END:
+            raise ValueError(
+                f"ATOM record too short to hold coordinates ({len(line)} chars, "
+                f"need {_COORDINATE_END}): {line!r}"
+            )
+        coords.append((float(line[30:38]), float(line[38:46]), float(line[46:54])))
     if not coords:
         raise ValueError("no CA atoms found in PDB text")
     return np.asarray(coords, dtype=float)
@@ -525,7 +585,7 @@ __all__ = ["aligned_rmsd", "ca_coordinates"]
 - [ ] **Step 4: Run the test to verify it passes**
 
 Run: `python -m pytest tests/test_scaffold_geometry.py -q`
-Expected: PASS (7 tests)
+Expected: PASS (11 tests)
 
 - [ ] **Step 5: Commit**
 

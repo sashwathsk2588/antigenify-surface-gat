@@ -24,6 +24,42 @@ def test_ca_coordinates_rejects_a_pdb_with_no_ca_atoms():
         ca_coordinates("ATOM      1  N   ALA A   1       0.000   0.000   0.000\n")
 
 
+def test_ca_coordinates_parses_negative_coordinates():
+    # Column-sliced parsing must not clip a minus sign; whitespace splitting
+    # would hide an off-by-one here that negative values expose.
+    line = "ATOM      1  CA  ALA A   1     -12.345  -0.500  -7.000  1.00  0.00           C\n"
+    assert np.allclose(ca_coordinates(line)[0], [-12.345, -0.5, -7.0])
+
+
+def test_ca_coordinates_accepts_single_model_text():
+    single = (
+        "MODEL     1\n"
+        "ATOM      1  CA  ALA A   1       1.000   2.000   3.000  1.00  0.00           C\n"
+        "ENDMDL\n"
+    )
+    assert ca_coordinates(single).shape == (1, 3)
+
+
+def test_ca_coordinates_rejects_multi_model_trajectory_text():
+    # FrameDiff's save_traj writes a multi-model trajectory beside the single
+    # state; concatenating its frames would silently yield the wrong length.
+    trajectory = (
+        "MODEL     1\n"
+        "ATOM      1  CA  ALA A   1       1.000   2.000   3.000  1.00  0.00           C\n"
+        "ENDMDL\n"
+        "MODEL     2\n"
+        "ATOM      1  CA  ALA A   1       9.000   9.000   9.000  1.00  0.00           C\n"
+        "ENDMDL\n"
+    )
+    with pytest.raises(ValueError, match="multiple MODEL records"):
+        ca_coordinates(trajectory)
+
+
+def test_ca_coordinates_rejects_a_truncated_atom_record():
+    with pytest.raises(ValueError, match="too short"):
+        ca_coordinates("ATOM      2  CA  ALA A   1\n")
+
+
 def test_identical_structures_have_zero_rmsd():
     coords = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 3.0]])
     assert aligned_rmsd(coords, coords) == pytest.approx(0.0, abs=1e-9)

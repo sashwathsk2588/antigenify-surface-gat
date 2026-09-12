@@ -9,18 +9,42 @@ from __future__ import annotations
 import numpy as np
 
 
+# x/y/z occupy columns 31-54, so a record shorter than this cannot hold them.
+_COORDINATE_END = 54
+
+
 def _is_atom(line: str) -> bool:
     return line[:6].strip() == "ATOM"
 
 
 def ca_coordinates(pdb_text: str) -> np.ndarray:
-    """Return the (L, 3) array of CA coordinates in residue order."""
+    """Return the (L, 3) array of CA coordinates in residue order.
 
-    coords = [
-        (float(line[30:38]), float(line[38:46]), float(line[46:54]))
-        for line in pdb_text.splitlines()
-        if _is_atom(line) and line[12:16].strip() == "CA"
-    ]
+    Single-state text only. The vendored writer emits one MODEL record per frame
+    (`vendor/se3_diffusion/data/protein.py:179`), and FrameDiff's `save_traj`
+    writes a multi-model trajectory beside the single-state sample, so a
+    trajectory reaching here would otherwise parse as one silently concatenated
+    structure of the wrong length rather than failing.
+    """
+
+    lines = pdb_text.splitlines()
+    if sum(1 for line in lines if line[:6].strip() == "MODEL") > 1:
+        raise ValueError(
+            "PDB text holds multiple MODEL records; pass a single-state "
+            "structure, not a trajectory"
+        )
+    coords = []
+    for line in lines:
+        if not (_is_atom(line) and line[12:16].strip() == "CA"):
+            continue
+        # A job killed mid-write leaves a truncated record; say so rather than
+        # failing later inside float() with an empty string.
+        if len(line) < _COORDINATE_END:
+            raise ValueError(
+                f"ATOM record too short to hold coordinates ({len(line)} chars, "
+                f"need {_COORDINATE_END}): {line!r}"
+            )
+        coords.append((float(line[30:38]), float(line[38:46]), float(line[46:54])))
     if not coords:
         raise ValueError("no CA atoms found in PDB text")
     return np.asarray(coords, dtype=float)
