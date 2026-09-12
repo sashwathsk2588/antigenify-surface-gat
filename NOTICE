@@ -22,6 +22,12 @@ Derived files and modifications:
     mesh edge graph rather than PyMesh; angular coordinates use tangent-
     plane projection rather than multidimensional scaling.
 
+  src/antigenify_surface/masif/features.py
+    Distance-dependent curvature and the five-channel patch feature tensor
+    adapted from source/masif_modules/read_data_from_surface.py (Yin et al.,
+    PNAS 2009). Modified: vectorized over all patches; the patch-centre mean
+    normal is computed from the padded patch representation.
+
 This product also includes software derived from GrASP
 (https://github.com/tiwarylab/GrASP), commit
 0a0125147aa8b5e8501155b7be57dcd2e887ae6e, licensed under the MIT License.
