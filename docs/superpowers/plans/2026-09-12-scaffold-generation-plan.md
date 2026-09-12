@@ -3142,7 +3142,7 @@ Run: `python -m pytest tests/integration/test_scaffold_pipeline.py -q -rs`
 Expected: PASS with exactly one skip, reading `set RUN_SCAFFOLD=1 to run the real FrameDiff/ProteinMPNN/ESMFold path`.
 
 Run: `RUN_SCAFFOLD=1 python -m pytest tests/integration/test_scaffold_pipeline.py::test_scaffold_generation_with_the_real_vendored_stack -q`
-Expected on the laptop: FAIL, not skip — the message reads "the real stack is unusable: ..." because `omegaconf` and `fair-esm` are not installed there (the vendored snapshot and weights *are* present in this repo, so the missing-stack branch will not fire). A skip here is a bug in the gate. Do not arm the gate on the laptop once the `scaffold` extra is installed — it would start a real 8 GB-hostile CPU diffusion run.
+Expected on the laptop: FAIL, not skip — the message reads "the real stack is unusable: ...". Verified on this machine: the vendored snapshot and both weight files *are* present (so the missing-stack branch does not fire), and `omegaconf` 2.3.1, `hydra` 1.3.3, and `torch` 2.13.0 *are* installed — but `esm` is absent, and `vendor/se3_diffusion/experiments/inference_se3_diffusion.py` imports `esm` (line 31) plus `tree`, `biotite`, and `GPUtil` at module level, so importing `Sampler` raises ImportError and `framediff_generator` converts it to the RuntimeError. A skip here is a bug in the gate. Do not arm the gate on the laptop once the `scaffold` extra is installed — it would start a real 8 GB-hostile CPU diffusion run.
 
 - [ ] **Step 5: Write the docs page**
 
