@@ -153,6 +153,42 @@ def load_cache(directory: Path, key: str, atom_ids: list[str]):
     return values, valid, metadata
 
 
+def build_masif_inputs(vertices, faces, potential, hydrophobicity, hbond, max_rho: float, max_patch_size: int) -> dict:
+    """Assemble MaSIF branch inputs from an ALREADY-REGULARIZED surface mesh.
+
+    Does not regularize or re-sample: vertices/faces must be the regularized
+    mesh, and potential/hydrophobicity/hbond must already be aligned to those
+    vertices. Regularization is a single upstream step in compute_descriptors.
+    """
+    import torch
+    from ..masif.curvature import shape_index
+    from ..masif.features import patch_features
+    from ..masif.geodesic import geodesic_patches, vertex_normals
+
+    curvature, _areas = mesh_descriptors(vertices, faces)
+    # mesh_descriptors estimates mean curvature (cotangent Laplacian) and Gaussian
+    # curvature (angle deficit) via two independent discretizations that do not
+    # exactly agree pointwise on any real mesh -- verified directly: even a smooth
+    # sphere has vertices with gaussian > mean**2, which masif.curvature.shape_index
+    # rejects as an unrealizable (k1, k2) pair at its 1e-9 tolerance. This is
+    # discretization noise, not corrupted data (see tests/test_regularize.py's
+    # documented ~13-15% mean-curvature bias at icosphere valence-5 vertices), so
+    # floor the discriminant at zero (equivalently cap Gaussian curvature at
+    # mean**2) before treating the pair as principal curvatures.
+    curvature = curvature.copy()
+    curvature[:, 1] = np.minimum(curvature[:, 1], curvature[:, 0] ** 2)
+    normals = vertex_normals(vertices, faces)
+    patches = geodesic_patches(vertices, faces, normals, max_rho=max_rho, max_patch_size=max_patch_size)
+    features = patch_features(patches=patches, vertices=vertices, normals=normals, shape_index=shape_index(curvature), potential=potential, hydrophobicity=hydrophobicity, hbond=hbond)
+    return {
+        'features': torch.from_numpy(features).float(),
+        'rho': torch.from_numpy(patches.rho).float(),
+        'theta': torch.from_numpy(patches.theta).float(),
+        'mask': torch.from_numpy(patches.mask),
+        'vertex_valid': torch.from_numpy(patches.mask.any(axis=1)),
+    }
+
+
 def compute_descriptors(atoms: PreparedAtoms, work: Path, config: dict):
     """Assemble bound provider artifacts. No provider geometry is repaired/generated here.
 

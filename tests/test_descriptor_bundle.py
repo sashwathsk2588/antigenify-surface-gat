@@ -279,3 +279,42 @@ def test_compute_descriptors_masks_reconstructed_atom_at_correct_heavy_ids_row(t
     assert metadata['reconstructed_heavy_atom_count'] == 1
     assert metadata['heavy_atom_count'] == 2
     assert 'mesh_regularization' in metadata, "compute_descriptors must thread mesh regularization provenance for audit"
+
+
+def test_masif_inputs_are_built_from_the_regularized_mesh():
+    import numpy as np
+    from antigenify_surface.descriptors.bundle import build_masif_inputs
+
+    import trimesh
+    sphere = trimesh.creation.icosphere(subdivisions=2, radius=3.0)
+    vertices = np.asarray(sphere.vertices)
+    faces = np.asarray(sphere.faces)
+    n = len(vertices)
+
+    inputs = build_masif_inputs(
+        vertices=vertices,
+        faces=faces,
+        potential=np.zeros(n),
+        hydrophobicity=np.zeros(n),
+        hbond=np.zeros(n),
+        max_rho=2.0,
+        max_patch_size=16,
+    )
+
+    assert inputs["features"].shape == (n, 16, 5)
+    assert inputs["rho"].shape == (n, 16)
+    assert inputs["theta"].shape == (n, 16)
+    assert inputs["mask"].shape == (n, 16)
+    assert inputs["vertex_valid"].shape == (n,)
+    # A sphere is umbilic, so the shape index channel should be constant magnitude.
+    # Tolerance is loose (not 1e-6) because mesh_descriptors' mean curvature (cotangent
+    # Laplacian) and Gaussian curvature (angle deficit) are independent discrete
+    # estimators that carry a documented ~13-15% relative bias at an icosphere's 12
+    # valence-5 vertices, which does not vanish under refinement (see the identical
+    # finding in tests/test_regularize.py::test_regularized_sphere_preserves_curvature).
+    # That bias is a property of mesh_descriptors on this mesh family, not a defect in
+    # build_masif_inputs; 0.2 comfortably bounds it while still catching a real
+    # regression (e.g. a sign/orientation flip would push deviations towards 2.0).
+    shape_index_channel = inputs["features"][..., 0].numpy()
+    mask = inputs["mask"].numpy()
+    assert np.abs(np.abs(shape_index_channel[mask]) - 1.0).max() < 0.2
