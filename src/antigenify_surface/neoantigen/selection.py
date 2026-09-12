@@ -13,6 +13,19 @@ def proteome_contains(peptide: str, proteome: dict[str, str]) -> bool:
     return any(peptide in sequence for sequence in proteome.values())
 
 
+def _pair_key(peptide: dict[str, Any]) -> tuple[Any, ...]:
+    """Identity that pairs a mutant window to its own variant's wild-type window.
+
+    Keying on (start, length) alone collides when a patient has two variants that
+    produce windows at the same offset (routine for real cohorts), which would pair
+    a mutant against an unrelated variant's wild type. Include the variant identity.
+    """
+
+    v = peptide["variant"]
+    return (v["transcript"], v["protein_position"], v["ref_aa"], v["alt_aa"],
+            peptide["start"], peptide["length"])
+
+
 def select_epitopes(
     patient_id: str,
     mutant: list[dict[str, Any]],
@@ -24,7 +37,7 @@ def select_epitopes(
 ) -> list[dict[str, Any]]:
     """Return selected epitopes for one patient, ranked best-presentation first."""
 
-    wt_by_key = {(w["start"], w["length"]): w for w in wildtype}
+    wt_by_key = {_pair_key(w): w for w in wildtype}
     selected: list[dict[str, Any]] = []
     for mut in mutant:
         try:
@@ -33,7 +46,7 @@ def select_epitopes(
             continue
         if record["rank"] > rank_threshold:
             continue
-        wt = wt_by_key.get((mut["start"], mut["length"]))
+        wt = wt_by_key.get(_pair_key(mut))
         if wt is None:
             continue
         try:

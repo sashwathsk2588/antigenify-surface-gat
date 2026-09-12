@@ -80,3 +80,16 @@ def test_run_selection_with_real_mhcflurry():
     pools, ledger = run_selection(variants, proteome, {"TCGA-02-0001": ["A*02:01"]},
                                   predictor, {"maf": {"version": "real", "sha256": "0"*64}})
     assert ledger["variants_in"] == 1
+
+
+def test_run_selection_separates_missing_transcript_from_mismatch():
+    # transcript absent from the proteome -> counted as missing_transcript, not mismatch
+    variants = [{
+        "patient_id": "P1", "gene": "G", "transcript": "ABSENT",
+        "protein_position": 10, "ref_aa": "L", "alt_aa": "W", "hgvsp": "p.L10W", "vaf": 0.5,
+    }]
+    pools, ledger = run_selection(variants, {"ENST1": "ACDEFGHIKLMNPQRSTVWY"}, {"P1": ["A*02:01"]},
+                                  fake_predictor, {"maf": {"version": "t", "sha256": "0"*64}}, lengths=(9,))
+    assert ledger["variants_rejected_missing_transcript"] == 1
+    assert ledger["variants_rejected_reference_mismatch"] == 0
+    assert pools.get("P1", []) == []

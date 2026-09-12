@@ -26,8 +26,13 @@ def run_selection(
         "variants_in": len(variants),
         "patients_excluded": len(excluded),
         "exclusions": excluded,
+        # Reference-residue desync (annotation vs proteome) and missing-transcript
+        # (proteome/MAF release coverage gap) are distinct problems, counted apart.
         "variants_rejected_reference_mismatch": 0,
+        "variants_rejected_missing_transcript": 0,
         "peptides_built": 0,
+        "peptides_scored": 0,
+        "epitopes_selected": 0,
         "patients_selected": 0,
     }
 
@@ -39,10 +44,10 @@ def run_selection(
         for variant in payload["variants"]:
             try:
                 built = build_peptides(variant, proteome, lengths=lengths)
-            except ValueError:
-                ledger["variants_rejected_reference_mismatch"] += 1
-                continue
             except KeyError:
+                ledger["variants_rejected_missing_transcript"] += 1
+                continue
+            except ValueError:
                 ledger["variants_rejected_reference_mismatch"] += 1
                 continue
             patient_mutant.extend(built["mutant"])
@@ -56,12 +61,14 @@ def run_selection(
             {p["sequence"] for p in patient_mutant} | {p["sequence"] for p in patient_wildtype}
         )
         scored = predict_presentation(peptide_sequences, alleles, predictor)
+        ledger["peptides_scored"] += len(peptide_sequences)
         selected = select_epitopes(
             patient, patient_mutant, patient_wildtype, alleles, scored, proteome,
             rank_threshold=rank_threshold,
         )
         if selected:
             pools[patient] = selected
+            ledger["epitopes_selected"] += len(selected)
             ledger["patients_selected"] += 1
 
     ledger["provenance"] = provenance
