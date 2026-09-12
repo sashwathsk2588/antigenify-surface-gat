@@ -1,0 +1,151 @@
+import pytest
+
+from antigenify_surface.scaffold.config import ScaffoldConfig
+from antigenify_surface.scaffold.design import (
+    design_sequences,
+    fixed_positions,
+    residue_letters,
+    stamp_fixed_sequence,
+)
+from antigenify_surface.scaffold.fakes import (
+    fake_backbone_pdb,
+    fake_designer,
+)
+from antigenify_surface.scaffold.geometry import ca_coordinates
+from antigenify_surface.scaffold.layout import plan_layout, top_epitopes
+
+
+def epitope(sequence, rank):
+    return {"patient_id": "P1", "sequence": sequence, "length": len(sequence), "start": 0,
+            "gene": "G", "transcript": "T", "protein_position": 5, "hgvsp": "p.A5W",
+            "vaf": 0.5, "best_allele": "HLA-A*02:01", "score": 0.9, "rank": rank,
+            "wt_sequence": "A" * len(sequence), "wt_rank": rank + 2.0, "agretopicity": 2.0}
+
+
+@pytest.fixture
+def layout():
+    config = ScaffoldConfig(n_epitopes=2, flank="AAY", body_per_epitope=25)
+    pool = [epitope("WCDEFGHIK", 0.1), epitope("YLMNPQRST", 0.2), epitope("FVWYACDEG", 0.3)]
+    return plan_layout(top_epitopes(pool, 2), config)
+
+
+def test_residue_letters_reads_the_sequence_a_pdb_carries():
+    assert residue_letters(fake_backbone_pdb(4)) == "AAAA"
+
+
+def test_residue_letters_rejects_an_unknown_residue_name():
+    bad = fake_backbone_pdb(1).replace("ALA", "XXX")
+    with pytest.raises(ValueError, match="unknown residue name"):
+        residue_letters(bad)
+
+
+def test_stamping_writes_the_fixed_residues_and_leaves_the_rest_alone(layout):
+    stamped = stamp_fixed_sequence(fake_backbone_pdb(layout["length"]), layout)
+
+    sequence = residue_letters(stamped)
+    assert len(sequence) == layout["length"]
+    for index, residue in layout["fixed_sequence"].items():
+        assert sequence[index] == residue
+    for index in layout["designable_positions"]:
+        assert sequence[index] == "A"
+
+
+def test_stamping_puts_each_epitope_verbatim_at_its_position(layout):
+    sequence = residue_letters(stamp_fixed_sequence(fake_backbone_pdb(layout["length"]), layout))
+    for segment in layout["segments"]:
+        assert sequence[segment["epitope_start"]:segment["epitope_end"]] == segment["sequence"]
+
+
+def test_stamping_does_not_disturb_coordinates(layout):
+    pdb = fake_backbone_pdb(layout["length"])
+    before = ca_coordinates(pdb)
+    after = ca_coordinates(stamp_fixed_sequence(pdb, layout))
+    assert before.shape == after.shape
+    assert (before == after).all()
+
+
+def test_stamping_rejects_a_backbone_of_the_wrong_length(layout):
+    with pytest.raises(ValueError, match="layout expects"):
+        stamp_fixed_sequence(fake_backbone_pdb(layout["length"] - 1), layout)
+
+
+def test_stamping_rejects_non_contiguous_residue_numbering(layout):
+    pdb = fake_backbone_pdb(layout["length"])
+    lines = pdb.splitlines()
+    lines[0] = lines[0][:22] + "9999" + lines[0][26:]
+    with pytest.raises(ValueError, match="numbered 1"):
+        stamp_fixed_sequence("\n".join(lines) + "\n", layout)
+
+
+def test_fixed_positions_are_one_based_and_per_chain(layout):
+    mapped = fixed_positions(layout)
+    assert set(mapped) == {"A"}
+    assert mapped["A"] == sorted(index + 1 for index in layout["fixed_sequence"])
+    assert min(mapped["A"]) >= 1
+    assert max(mapped["A"]) <= layout["length"]
+
+
+def test_fixed_positions_honours_the_chain_letter(layout):
+    assert set(fixed_positions(layout, chain="B")) == {"B"}
+
+
+def test_design_sequences_passes_the_stamped_pdb_and_fixed_positions(layout):
+    seen = {}
+
+    def recording_designer(pdb_text, fixed, num_sequences, seed):
+        seen.update(pdb_text=pdb_text, fixed=fixed, num_sequences=num_sequences, seed=seed)
+        return [{"sequence": residue_letters(pdb_text), "score": 1.25}]
+
+    config = ScaffoldConfig(n_epitopes=2, seq_per_sample=1, design_seed=7)
+    backbone = {"backbone_id": "bb0", "pdb_text": fake_backbone_pdb(layout["length"])}
+
+    designs = design_sequences(backbone, layout, config, recording_designer)
+
+    assert seen["num_sequences"] == 1
+    assert seen["seed"] == 7
+    assert seen["fixed"] == fixed_positions(layout)
+    assert residue_letters(seen["pdb_text"])[layout["segments"][0]["epitope_start"]] == "W"
+    assert designs[0]["backbone_id"] == "bb0"
+    assert designs[0]["design_index"] == 0
+    assert designs[0]["mpnn_score"] == 1.25
+
+
+def test_design_sequences_returns_one_record_per_requested_sequence(layout):
+    config = ScaffoldConfig(n_epitopes=2, seq_per_sample=3)
+    backbone = {"backbone_id": "bb0", "pdb_text": fake_backbone_pdb(layout["length"])}
+
+    designs = design_sequences(backbone, layout, config, fake_designer)
+
+    assert [d["design_index"] for d in designs] == [0, 1, 2]
+    assert all(len(d["sequence"]) == layout["length"] for d in designs)
+
+
+def test_design_sequences_rejects_a_sequence_of_the_wrong_length(layout):
+    def short_designer(pdb_text, fixed, num_sequences, seed):
+        return [{"sequence": "ACDEF"}]
+
+    config = ScaffoldConfig(n_epitopes=2, seq_per_sample=1)
+    backbone = {"backbone_id": "bb0", "pdb_text": fake_backbone_pdb(layout["length"])}
+    with pytest.raises(ValueError, match="!= layout length"):
+        design_sequences(backbone, layout, config, short_designer)
+
+
+def test_design_sequences_tolerates_a_designer_without_scores(layout):
+    def scoreless_designer(pdb_text, fixed, num_sequences, seed):
+        return [{"sequence": residue_letters(pdb_text)}]
+
+    config = ScaffoldConfig(n_epitopes=2, seq_per_sample=1)
+    backbone = {"backbone_id": "bb0", "pdb_text": fake_backbone_pdb(layout["length"])}
+    assert design_sequences(backbone, layout, config, scoreless_designer)[0]["mpnn_score"] is None
+
+
+def test_the_fake_designer_honours_fixed_positions_like_proteinmpnn(layout):
+    config = ScaffoldConfig(n_epitopes=2, seq_per_sample=1)
+    backbone = {"backbone_id": "bb0", "pdb_text": fake_backbone_pdb(layout["length"])}
+
+    sequence = design_sequences(backbone, layout, config, fake_designer)[0]["sequence"]
+
+    for segment in layout["segments"]:
+        assert sequence[segment["epitope_start"]:segment["epitope_end"]] == segment["sequence"]
+    for index in layout["designable_positions"]:
+        assert sequence[index] == "G"
