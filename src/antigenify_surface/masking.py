@@ -1,4 +1,9 @@
-"""Deterministic corruption of observed surface descriptors."""
+"""Deterministic corruption of observed surface descriptors.
+
+Retained for the random-masking leakage-measurement ablation (spec section
+7.3, ablation 6); it is not the primary training objective — see
+``patch_masking.py`` for the contiguous geodesic masker used for that.
+"""
 
 from __future__ import annotations
 
