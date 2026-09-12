@@ -167,6 +167,17 @@ including sign and normalization conventions, since these differ between publish
 Curvature sign depends on the outward-normal convention already fixed in the prior specification and
 must be verified against it rather than assumed.
 
+**Discrete-curvature reconciliation, measured 2026-09-11 (Task 14).** Shape index is derived from
+the pipeline's mean (cotangent-Laplacian) and Gaussian (angle-deficit) curvature, which are two
+independent discretizations. On real meshes they do not exactly satisfy the smooth-surface identity
+`H^2 >= K`: a smooth sphere violates it at 93-98% of vertices (worst ~ -0.003 at icosphere
+subdivision 2, shrinking to ~ -0.001 at subdivision 3). This is discretization noise, not corrupted
+data. `build_masif_inputs` is the single reconciliation point: it floors the discriminant at zero
+(equivalently caps `K` at `H^2`) before forming principal curvatures, yielding the nearest realizable
+(umbilic) pair. Residual effect: at high-valence vertices the shape index can deviate up to ~0.2 from
+its analytic value on a sphere, consistent with the documented ~13-15% mean-curvature bias there.
+The paper should treat shape index as carrying this discretization noise, not as exact.
+
 Fit continuous-channel normalization on the training split only, consistent with the prior
 specification.
 
