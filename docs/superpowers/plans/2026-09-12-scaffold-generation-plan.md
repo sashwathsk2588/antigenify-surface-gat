@@ -3103,6 +3103,11 @@ def proteinmpnn_designer(
             fixed_path = work / "fixed_positions.jsonl"
             fixed_path.write_text(json.dumps({name: fixed}) + "\n")
 
+            # Deliberately no --omit_AAs: ProteinMPNN's sampling alphabet is
+            # "ACDEFGHIKLMNPQRSTVWYX" (21 symbols -- X is a real sampleable class),
+            # and its CLI default omits X. `design_sequences` rejects any residue
+            # outside the canonical 20, so if a future change passes --omit_AAs it
+            # MUST keep X in the omit set or valid output will be refused.
             command = [
                 sys.executable,
                 str(script),
