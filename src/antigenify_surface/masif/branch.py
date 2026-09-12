@@ -45,11 +45,21 @@ class MasifBranch(nn.Module):
         theta: Tensor,
         mask: Tensor,
         vertex_valid: Tensor,
+        max_rho: float | None = None,
     ) -> dict[str, Tensor]:
         if vertex_valid.dtype != torch.bool or vertex_valid.shape != features.shape[:1]:
             raise ValueError("vertex_valid must be a boolean tensor with shape [P]")
         if not bool(vertex_valid.any()):
             raise ValueError("no valid surface: cannot pool an empty vertex set")
+        # The radius patches were built with must match the layer's radial bin
+        # grid; otherwise most radial bins fall outside the data and silently
+        # collapse radial resolution with no error. build_masif_inputs passes the
+        # patch radius so this coupling is checked rather than left to the caller.
+        if max_rho is not None and abs(float(max_rho) - self.config["max_rho"]) > 1e-6:
+            raise ValueError(
+                f"patch max_rho {float(max_rho)} does not match branch max_rho "
+                f"{self.config['max_rho']}; radial bins would be misplaced"
+            )
 
         descriptors = self.conv(features, rho, theta, mask)
         visible = descriptors[vertex_valid]

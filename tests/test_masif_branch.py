@@ -15,6 +15,18 @@ def sample_inputs(patches=12, members=32, channels=5, seed=0):
     }
 
 
+def test_matching_max_rho_is_accepted():
+    branch = MasifBranch(DEFAULT_MASIF_CONFIG)  # max_rho 9.0
+    out = branch(**sample_inputs(), max_rho=9.0)
+    assert out["masif_fingerprint"].shape == (160,)
+
+
+def test_mismatched_max_rho_is_rejected():
+    branch = MasifBranch(DEFAULT_MASIF_CONFIG)  # max_rho 9.0
+    with pytest.raises(ValueError, match="max_rho"):
+        branch(**sample_inputs(), max_rho=2.0)
+
+
 def test_descriptor_and_fingerprint_shapes():
     branch = MasifBranch(DEFAULT_MASIF_CONFIG)
     out = branch(**sample_inputs())

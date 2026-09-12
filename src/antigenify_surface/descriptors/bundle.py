@@ -186,6 +186,7 @@ def build_masif_inputs(vertices, faces, potential, hydrophobicity, hbond, max_rh
         'theta': torch.from_numpy(patches.theta).float(),
         'mask': torch.from_numpy(patches.mask),
         'vertex_valid': torch.from_numpy(patches.mask.any(axis=1)),
+        'max_rho': float(patches.max_rho),
     }
 
 

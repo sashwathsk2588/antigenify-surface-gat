@@ -11,12 +11,25 @@ def vertex_owner(n_vertices, n_atoms, seed=0):
     return torch.randint(n_atoms, (n_vertices,), generator=generator)
 
 
+def random_rho(n_vertices, seed=1):
+    # Seeded so geodesic distances are deterministic across runs and test order;
+    # the unseeded global torch.rand made these tests flaky.
+    generator = torch.Generator().manual_seed(seed)
+    points = torch.rand(n_vertices, 3, generator=generator)
+    return torch.cdist(points, points)
+
+
+def random_features(n_vertices, members=16, channels=5, seed=2):
+    generator = torch.Generator().manual_seed(seed)
+    return torch.rand(n_vertices, members, channels, generator=generator)
+
+
 def test_masked_atoms_are_exactly_the_owners_of_masked_vertices():
     graph = toy_graph()
     n_atoms = graph.x.shape[0]
     n_vertices = 40
     owner = vertex_owner(n_vertices, n_atoms)
-    rho = torch.cdist(torch.rand(n_vertices, 3), torch.rand(n_vertices, 3))
+    rho = random_rho(n_vertices)
     generator = torch.Generator().manual_seed(0)
 
     result = mask_contiguous_patch(
@@ -37,7 +50,7 @@ def test_descriptor_and_duplicate_channels_are_hidden_at_masked_atoms():
     schema = feature_schema()
     n_atoms = graph.x.shape[0]
     owner = vertex_owner(40, n_atoms)
-    rho = torch.cdist(torch.rand(40, 3), torch.rand(40, 3))
+    rho = random_rho(40)
     generator = torch.Generator().manual_seed(0)
 
     result = mask_contiguous_patch(
@@ -56,9 +69,9 @@ def test_descriptor_and_duplicate_channels_are_hidden_at_masked_atoms():
 def test_masif_features_are_hidden_at_masked_vertices():
     graph = toy_graph()
     owner = vertex_owner(40, graph.x.shape[0])
-    rho = torch.cdist(torch.rand(40, 3), torch.rand(40, 3))
+    rho = random_rho(40)
     generator = torch.Generator().manual_seed(0)
-    features = torch.rand(40, 16, 5)
+    features = random_features(40)
 
     result = mask_contiguous_patch(
         graph, feature_schema(), vertex_owner=owner, vertex_rho=rho,
@@ -90,9 +103,9 @@ def test_no_masked_target_survives_in_any_visible_channel():
     schema = feature_schema()
     n_atoms = graph.x.shape[0]
     owner = vertex_owner(40, n_atoms)
-    rho = torch.cdist(torch.rand(40, 3), torch.rand(40, 3))
+    rho = random_rho(40)
     generator = torch.Generator().manual_seed(7)
-    features = torch.rand(40, 16, 5)
+    features = random_features(40)
 
     result = mask_contiguous_patch(
         graph, schema, vertex_owner=owner, vertex_rho=rho,
