@@ -15,6 +15,13 @@ Derived files and modifications:
     points are handled analytically rather than by floating-point
     division.
 
+  src/antigenify_surface/masif/geodesic.py
+    Geodesic patch extraction and polar coordinates adapted from
+    source/geometry/compute_polar_coordinates.py.
+    Modified: geodesic distances use scipy.sparse.csgraph.dijkstra on the
+    mesh edge graph rather than PyMesh; angular coordinates use tangent-
+    plane projection rather than multidimensional scaling.
+
 This product also includes software derived from GrASP
 (https://github.com/tiwarylab/GrASP), commit
 0a0125147aa8b5e8501155b7be57dcd2e887ae6e, licensed under the MIT License.
