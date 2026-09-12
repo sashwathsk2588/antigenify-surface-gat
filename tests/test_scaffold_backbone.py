@@ -1,0 +1,51 @@
+import pytest
+
+from antigenify_surface.scaffold.backbone import generate_backbones
+from antigenify_surface.scaffold.fakes import fake_backbone_generator, fake_backbone_pdb
+
+
+def test_generates_the_requested_number_of_backbones():
+    backbones = generate_backbones(120, 3, 123, fake_backbone_generator)
+
+    assert len(backbones) == 3
+    assert {b["backbone_id"] for b in backbones} == {
+        "fake_bb_123_0", "fake_bb_123_1", "fake_bb_123_2"
+    }
+    assert all(b["pdb_text"].startswith("ATOM") for b in backbones)
+
+
+def test_passes_length_samples_and_seed_to_the_generator():
+    seen = {}
+
+    def recording_generator(length, samples, seed):
+        seen.update(length=length, samples=samples, seed=seed)
+        return fake_backbone_generator(length, samples, seed)
+
+    generate_backbones(137, 2, 99, recording_generator)
+
+    assert seen == {"length": 137, "samples": 2, "seed": 99}
+
+
+def test_rejects_a_backbone_of_the_wrong_length():
+    def wrong_length_generator(length, samples, seed):
+        return [{"backbone_id": "bad", "pdb_text": fake_backbone_pdb(length - 1)}]
+
+    with pytest.raises(ValueError, match="residues, expected"):
+        generate_backbones(120, 1, 1, wrong_length_generator)
+
+
+def test_rejects_the_wrong_number_of_backbones():
+    def stingy_generator(length, samples, seed):
+        return fake_backbone_generator(length, samples - 1, seed)
+
+    with pytest.raises(ValueError, match="returned 1 backbones, expected 2"):
+        generate_backbones(120, 2, 1, stingy_generator)
+
+
+def test_fills_in_a_backbone_id_when_the_generator_omits_one():
+    def anonymous_generator(length, samples, seed):
+        return [{"pdb_text": fake_backbone_pdb(length)} for _ in range(samples)]
+
+    backbones = generate_backbones(120, 2, 5, anonymous_generator)
+
+    assert [b["backbone_id"] for b in backbones] == ["backbone_0", "backbone_1"]
