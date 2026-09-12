@@ -28,6 +28,11 @@ Derived files and modifications:
     PNAS 2009). Modified: vectorized over all patches; the patch-centre mean
     normal is computed from the padded patch representation.
 
+  src/antigenify_surface/masif/layers.py
+    Rotation-invariant geodesic convolution adapted from
+    source/masif_modules/MaSIF_site.py. Modified: reimplemented in PyTorch
+    rather than TensorFlow 1.x; the angular rotation sweep is vectorized.
+
 This product also includes software derived from GrASP
 (https://github.com/tiwarylab/GrASP), commit
 0a0125147aa8b5e8501155b7be57dcd2e887ae6e, licensed under the MIT License.
