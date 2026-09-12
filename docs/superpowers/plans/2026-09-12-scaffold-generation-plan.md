@@ -443,9 +443,13 @@ def test_reflection_is_not_used_to_fake_a_fit():
 
 def test_known_displacement_gives_the_expected_rmsd():
     target = np.array([[0.0, 0.0, 0.0], [3.0, 0.0, 0.0], [0.0, 3.0, 0.0], [3.0, 3.0, 0.0]])
+    # A saddle: dz flips sign along both diagonals, so it is orthogonal to every
+    # translation and every first-order rotation and no rigid motion can absorb
+    # any of it. RMSD is therefore exactly the 1.0 displacement magnitude.
+    # NOT (+1, -1, +1, -1): on these four points that pattern is exactly linear
+    # in x, i.e. a rotation about y, which Kabsch correctly removes down to 0.3028.
     mobile = target + np.array([[0.0, 0.0, 1.0], [0.0, 0.0, -1.0],
-                                [0.0, 0.0, 1.0], [0.0, 0.0, -1.0]])
-    # Alternating +-1 in z cannot be removed by any rigid motion, so RMSD is 1.0.
+                                [0.0, 0.0, -1.0], [0.0, 0.0, 1.0]])
     assert aligned_rmsd(mobile, target) == pytest.approx(1.0, abs=1e-9)
 
 
