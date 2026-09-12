@@ -35,7 +35,7 @@ def test_toy_graph_is_seeded_and_uses_declared_dtypes():
 def test_feature_schema_names_all_channels_and_units():
     schema = feature_schema()
 
-    assert schema["version"] == "grasp-surface-v1"
+    assert schema["version"] == "grasp-masif-surface-v2"
     assert len(schema["channels"]) == 75
     assert [entry["index"] for entry in schema["channels"]] == list(range(75))
     assert [entry["name"] for entry in schema["upstream"]] == [

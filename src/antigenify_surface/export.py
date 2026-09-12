@@ -23,6 +23,14 @@ _OUTPUT_KEYS = (
     "global_fingerprint",
 )
 
+# Present only when the encoder was built with a MaSIF branch. Exported when
+# present and non-None; otherwise export behaves exactly as before fusion.
+_OPTIONAL_FUSION_KEYS = (
+    "grasp_fingerprint",
+    "masif_fingerprint",
+    "vertex_descriptors",
+)
+
 
 def _validate_metadata(metadata: dict[str, Any]) -> None:
     for field in ("config_hash", "checkpoint_hash"):
@@ -49,7 +57,6 @@ def _validate_output(graph: Data, output: dict[str, Tensor]) -> None:
         "atom_embeddings": (graph.num_nodes, hidden_dim),
         "residue_embeddings": (graph.num_residues, hidden_dim),
         "residue_valid": (graph.num_residues,),
-        "global_fingerprint": (2 * hidden_dim,),
     }
     for name, expected in expected_shapes.items():
         if tuple(output[name].shape) != expected:
@@ -58,6 +65,15 @@ def _validate_output(graph: Data, output: dict[str, Tensor]) -> None:
             )
     if output["residue_valid"].dtype != torch.bool:
         raise ValueError("output residue_valid must have dtype torch.bool")
+
+    global_fingerprint_shape = tuple(output["global_fingerprint"].shape)
+    grasp_only_shape = (2 * hidden_dim,)
+    fused_shape = (2 * hidden_dim + 160,)
+    if global_fingerprint_shape not in (grasp_only_shape, fused_shape):
+        raise ValueError(
+            "output global_fingerprint must have shape "
+            f"{grasp_only_shape} or {fused_shape}, got {global_fingerprint_shape}"
+        )
 
 
 def export_fingerprint(
@@ -89,11 +105,18 @@ def export_fingerprint(
         "residue_index": graph.residue_index.detach().cpu().tolist(),
         "residue_valid": output["residue_valid"].detach().cpu().tolist(),
     }
+    fused = isinstance(output.get("masif_fingerprint"), Tensor)
+    if "masif_fingerprint" in output:
+        manifest["masif_fused"] = fused
     manifest_text = json.dumps(manifest, indent=2, sort_keys=True)
 
     arrays = {
         name: output[name].detach().cpu().numpy() for name in _OUTPUT_KEYS
     }
+    for name in _OPTIONAL_FUSION_KEYS:
+        value = output.get(name)
+        if isinstance(value, Tensor):
+            arrays[name] = value.detach().cpu().numpy()
     arrays.update(
         surf_mask=graph.surf_mask.detach().cpu().numpy(),
         target_valid=graph.target_valid.detach().cpu().numpy(),

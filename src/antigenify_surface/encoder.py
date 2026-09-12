@@ -9,6 +9,7 @@ from torch import Tensor, nn
 from torch_geometric.data import Data
 
 from .grasp_core import GAT_model
+from .masif.branch import MasifBranch
 from .schema import validate_graph
 
 
@@ -25,7 +26,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
 class SurfaceEncoder(nn.Module):
     """Encode validated atom graphs independently and pool their surfaces."""
 
-    def __init__(self, config: dict[str, Any]):
+    def __init__(self, config: dict[str, Any], masif_config: dict[str, Any] | None = None):
         super().__init__()
         unknown = set(config) - set(DEFAULT_CONFIG)
         if unknown:
@@ -33,15 +34,24 @@ class SurfaceEncoder(nn.Module):
             raise ValueError(f"unknown encoder config field(s): {names}")
         self.config = {**DEFAULT_CONFIG, **config}
         self.core = GAT_model(input_dim=75, output_dim=5, **self.config)
+        self.masif = MasifBranch(masif_config) if masif_config is not None else None
 
-    def forward(self, graphs: list[Data]) -> list[dict[str, Tensor]]:
+    def forward(
+        self, graphs: list[Data], masif: list[dict[str, Tensor]] | None = None
+    ) -> list[dict[str, Tensor]]:
+        if masif is not None:
+            if len(masif) != len(graphs):
+                raise ValueError("expected one MaSIF input per graph")
+            if self.masif is None:
+                raise ValueError("encoder was built without a MaSIF branch")
+
         outputs: list[dict[str, Tensor]] = []
-        for graph in graphs:
+        for position, graph in enumerate(graphs):
             validate_graph(graph)
             predictions, reconstruction, messages = self.core(graph)
 
             visible = messages[graph.surf_mask]
-            fingerprint = torch.cat((visible.mean(0), visible.max(0).values))
+            grasp_fingerprint = torch.cat((visible.mean(0), visible.max(0).values))
             residue_embeddings = messages.new_zeros(
                 (graph.num_residues, messages.shape[1])
             )
@@ -56,14 +66,38 @@ class SurfaceEncoder(nn.Module):
                     residue_embeddings[residue_number] = messages[take].mean(0)
                     residue_valid[residue_number] = True
 
-            outputs.append(
-                {
-                    "descriptor_predictions": predictions,
-                    "reconstruction": reconstruction,
-                    "atom_embeddings": messages,
-                    "residue_embeddings": residue_embeddings,
-                    "residue_valid": residue_valid,
-                    "global_fingerprint": fingerprint,
-                }
-            )
+            output = {
+                "descriptor_predictions": predictions,
+                "reconstruction": reconstruction,
+                "atom_embeddings": messages,
+                "residue_embeddings": residue_embeddings,
+                "residue_valid": residue_valid,
+                "global_fingerprint": grasp_fingerprint,
+            }
+
+            # The three fusion keys are only added when this encoder was built
+            # with a MaSIF branch (masif_config was given to __init__). This
+            # keeps encoders built without masif_config byte-for-byte
+            # identical to the pre-fusion contract (same keys, same
+            # global_fingerprint value) so every existing test that checks an
+            # exact output key set keeps passing unmodified.
+            if self.masif is not None:
+                if masif is not None:
+                    masif_output = self.masif(**masif[position])
+                    masif_fingerprint = masif_output["masif_fingerprint"]
+                    vertex_descriptors = masif_output["vertex_descriptors"]
+                    global_fingerprint = torch.cat(
+                        (grasp_fingerprint, masif_fingerprint)
+                    )
+                else:
+                    masif_fingerprint = None
+                    vertex_descriptors = None
+                    global_fingerprint = grasp_fingerprint
+
+                output["grasp_fingerprint"] = grasp_fingerprint
+                output["masif_fingerprint"] = masif_fingerprint
+                output["vertex_descriptors"] = vertex_descriptors
+                output["global_fingerprint"] = global_fingerprint
+
+            outputs.append(output)
         return outputs

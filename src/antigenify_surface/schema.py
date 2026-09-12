@@ -97,7 +97,7 @@ def _indexed(entries: tuple[dict[str, Any], ...], start: int) -> list[dict[str, 
 
 
 _SCHEMA = {
-    "version": "grasp-surface-v1",
+    "version": "grasp-masif-surface-v2",
     "source": {
         "name": "GrASP",
         "commit": "0a0125147aa8b5e8501155b7be57dcd2e887ae6e",
