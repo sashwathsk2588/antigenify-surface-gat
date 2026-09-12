@@ -186,6 +186,18 @@ Angular coordinates require a consistent reference direction per patch. Record h
 chosen and verify empirically that the max-over-rotations output is invariant to that choice within
 declared tolerance; do not assume invariance from the construction.
 
+**Empirical invariance, measured 2026-09-11 (Task 9).** The max-over-rotations scheme is *exactly*
+invariant (~1e-6) only to angular-reference shifts that are integer multiples of `2*pi/n_rotations`;
+to an arbitrary reference shift it is only *approximately* invariant, with error ~0.1 at
+`n_rotations = 16`, shrinking as `n_rotations` rises. This is a genuine property of the discrete
+scheme, not a bug. It matters because a rigid rotation of the input structure changes vertex normals,
+hence the per-patch tangent-frame reference, by an arbitrary angle — so unlike the GrASP branch,
+which is *exactly* rigid-motion-invariant (scalar features and distances only), the MaSIF branch is
+only *approximately* rigid-rotation-invariant, bounded by the rotation discretization. The paper and
+the §9 acceptance criteria must state this honestly rather than claim exact invariance; if tighter
+invariance is wanted, raise `n_rotations` (a cost/accuracy trade recorded in config), do not assert
+what the method does not provide.
+
 ### 5.3 Outputs
 
 Per graph, in addition to the existing GrASP outputs:
@@ -323,7 +335,9 @@ Extending, not replacing, the criteria of the prior specification.
   the blocker is reported and production training stops.
 - Geodesic polar coordinates match an analytic expectation on a generated sphere or plane fixture
   within declared tolerance.
-- MaSIF patch output is invariant to the angular reference direction within declared tolerance.
+- MaSIF patch output is exactly invariant (tol ~1e-5) to angular-reference rotations that are
+  multiples of `2*pi/n_rotations`, and its approximate invariance to an arbitrary reference shift is
+  measured and reported (not asserted exact) — see §5.2.
 - Fused fingerprint dimension, branch masks, and schema version round-trip through export and load.
 - Contiguous masking is verified to hide the masked region in both branches simultaneously; a test
   asserts that no masked atom's target is recoverable from an unmasked duplicate channel or from its
