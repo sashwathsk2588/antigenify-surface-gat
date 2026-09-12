@@ -26,6 +26,11 @@ def load_epitope_pool(path: Path) -> tuple[str, list[dict[str, Any]], str]:
         raise ValueError(
             f"pool schema_version {found!r} != expected {NEO_SCHEMA_VERSION!r}"
         )
+    # A cohort run loads one pool per patient, so name the offending file and key
+    # rather than surfacing a bare KeyError from hundreds of iterations in.
+    for key in ("patient_id", "epitopes"):
+        if key not in document:
+            raise ValueError(f"pool {Path(path)} is missing the {key!r} key")
     return document["patient_id"], document["epitopes"], hashlib.sha256(raw).hexdigest()
 
 
@@ -39,9 +44,12 @@ def top_epitopes(epitopes: list[dict[str, Any]], n: int) -> list[dict[str, Any]]
 
     ranked = sorted(epitopes, key=lambda item: (item["rank"], item["sequence"]))
     if len(ranked) < n:
+        # n_epitopes is a cohort-wide config value, not a per-patient knob, so the
+        # caller has to decide what to do about this patient explicitly.
         raise ValueError(
-            f"pool has {len(ranked)} epitopes but the config needs {n}; "
-            "lower n_epitopes for this patient rather than padding the payload"
+            f"pool has {len(ranked)} epitopes but the config needs {n}; this patient "
+            "cannot fill the configured payload, so skip or re-run them deliberately "
+            "rather than padding it"
         )
     return ranked[:n]
 
@@ -55,6 +63,17 @@ def _even_gaps(total: int, slots: int) -> list[int]:
 
 def plan_layout(epitopes: list[dict[str, Any]], config: ScaffoldConfig) -> dict[str, Any]:
     """Compute the scaffold length and the fixed-position map for one patient."""
+
+    # The layout is the pipeline's source of truth for which residues are immutable,
+    # and the config is what gets frozen into provenance. If the two disagree the
+    # export would describe a scaffold that was never built, so refuse rather than
+    # quietly laying out a different number of epitopes than was configured.
+    if len(epitopes) != config.n_epitopes:
+        raise ValueError(
+            f"got {len(epitopes)} epitopes but the config asks for {config.n_epitopes}; "
+            "select with top_epitopes(pool, config.n_epitopes) so the layout cannot "
+            "silently disagree with the recorded config"
+        )
 
     flank = config.flank
     cassettes: list[str] = []
@@ -121,6 +140,19 @@ def plan_layout(epitopes: list[dict[str, Any]], config: ScaffoldConfig) -> dict[
             f"residues, expected {length}"
         )
 
+    designable = tuple(index for index in range(length) if index not in fixed_sequence)
+    # Reachable with ordinary inputs: seven 9-mers with body_per_epitope=0 gives a
+    # 105-residue payload at or above min_length, leaving nothing to design. That
+    # scaffold would sail through design (ProteinMPNN returns the fixed residues)
+    # and through validation (the epitopes are trivially preserved), and would then
+    # be reported as a "designable scaffold" when nothing was designed. Refuse here,
+    # before any GPU time is spent.
+    if not designable:
+        raise ValueError(
+            f"layout of {length} residues leaves no designable positions; raise "
+            "body_per_epitope or lower n_epitopes so there is a scaffold body to design"
+        )
+
     return {
         "length": length,
         "n_epitopes": len(cassettes),
@@ -129,9 +161,7 @@ def plan_layout(epitopes: list[dict[str, Any]], config: ScaffoldConfig) -> dict[
         "fixed_sequence": fixed_sequence,
         "epitope_positions": tuple(epitope_positions),
         "flank_positions": tuple(flank_positions),
-        "designable_positions": tuple(
-            index for index in range(length) if index not in fixed_sequence
-        ),
+        "designable_positions": designable,
     }
 
 

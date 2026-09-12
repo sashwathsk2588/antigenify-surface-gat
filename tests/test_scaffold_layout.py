@@ -134,6 +134,73 @@ def test_non_residue_epitope_sequence_is_rejected():
         plan_layout([epitope("WCDEFGHIX", 0.1)], config)
 
 
+def test_layout_rejects_an_epitope_count_that_disagrees_with_the_config():
+    # Verified: before this guard, config.n_epitopes=2 with five epitopes silently
+    # produced a 200-residue layout carrying all five.
+    config = ScaffoldConfig(n_epitopes=2, flank="AAY", body_per_epitope=25)
+    with pytest.raises(ValueError, match="asks for 2"):
+        plan_layout(top_epitopes(five_epitopes(), 5), config)
+
+
+def test_an_empty_flank_still_partitions_the_scaffold():
+    config = ScaffoldConfig(n_epitopes=5, flank="", body_per_epitope=25)
+    layout = plan_layout(top_epitopes(five_epitopes(), 5), config)
+    # 5 bare 9-mers = 45 fixed, plus 5 * 25 body = 170.
+    assert layout["length"] == 170
+    assert layout["flank_positions"] == ()
+    assert len(layout["epitope_positions"]) == 45
+    assert len(layout["designable_positions"]) == 125
+    assert set(layout["epitope_positions"]).isdisjoint(layout["designable_positions"])
+
+
+def test_a_zero_body_budget_is_floored_to_the_minimum_length():
+    config = ScaffoldConfig(n_epitopes=5, flank="AAY", body_per_epitope=0)
+    layout = plan_layout(top_epitopes(five_epitopes(), 5), config)
+    # 75 fixed with no body budget is below the 100-residue floor, so the floor
+    # wins and the difference lands in the gaps as designable body.
+    assert layout["length"] == 100
+    assert len(layout["designable_positions"]) == 25
+
+
+def test_a_layout_with_nothing_to_design_is_rejected():
+    # Seven real 9-mers with no body budget: payload 105 is already past the
+    # 100-residue floor, so there would be no designable positions at all.
+    seven = [epitope("WCDEFGHIK", 0.1 * index) for index in range(1, 8)]
+    config = ScaffoldConfig(n_epitopes=7, flank="AAY", body_per_epitope=0)
+    with pytest.raises(ValueError, match="no designable positions"):
+        plan_layout(seven, config)
+
+
+def test_a_single_epitope_sits_between_two_balanced_gaps():
+    config = ScaffoldConfig(n_epitopes=1, flank="AAY", body_per_epitope=25)
+    layout = plan_layout(top_epitopes(five_epitopes(), 1), config)
+    assert layout["length"] == 100
+    segment = layout["segments"][0]
+    leading = segment["cassette_start"]
+    trailing = layout["length"] - segment["cassette_end"]
+    assert abs(leading - trailing) <= 1
+
+
+def test_duplicate_epitope_sequences_lay_out_deterministically():
+    # The same peptide can arise from two different variants, so equal rank AND
+    # equal sequence is a real case; the layout must not depend on input order.
+    pool = [epitope("WCDEFGHIK", 0.2), epitope("WCDEFGHIK", 0.2), epitope("YLMNPQRST", 0.1)]
+    config = ScaffoldConfig(n_epitopes=3, flank="AAY", body_per_epitope=25)
+    forward = plan_layout(top_epitopes(pool, 3), config)
+    backward = plan_layout(top_epitopes(list(reversed(pool)), 3), config)
+    assert [s["sequence"] for s in forward["segments"]] == ["YLMNPQRST", "WCDEFGHIK", "WCDEFGHIK"]
+    assert [s["sequence"] for s in forward["segments"]] == [
+        s["sequence"] for s in backward["segments"]
+    ]
+
+
+def test_load_epitope_pool_rejects_a_pool_missing_required_keys(tmp_path):
+    path = tmp_path / "P1.json"
+    path.write_text(json.dumps({"schema_version": NEO_SCHEMA_VERSION, "epitopes": []}))
+    with pytest.raises(ValueError, match="patient_id"):
+        load_epitope_pool(path)
+
+
 def test_load_epitope_pool_returns_patient_epitopes_and_hash(tmp_path):
     path = tmp_path / "P1.json"
     path.write_text(json.dumps({
