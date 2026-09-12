@@ -1,0 +1,129 @@
+{
+  "alignments": {
+    "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-report/alignments.json",
+    "sha256": "6295a01b765986b0eb3b15c0c52515989a7a1ae3b4473726be0ab2eb155c5e6a"
+  },
+  "benchmark_eligible": true,
+  "connected_group_count": 11,
+  "connected_groups": [
+    [
+      "1APS_A"
+    ],
+    [
+      "1CRN_A"
+    ],
+    [
+      "1CSP_A",
+      "1MJC_A"
+    ],
+    [
+      "1ENH_A"
+    ],
+    [
+      "1PGB_A"
+    ],
+    [
+      "1R69_A"
+    ],
+    [
+      "1SHG_A"
+    ],
+    [
+      "1TEN_A"
+    ],
+    [
+      "1UBQ_A"
+    ],
+    [
+      "1VII_A"
+    ],
+    [
+      "2CI2_I"
+    ]
+  ],
+  "eligible_count": 12,
+  "eligible_membership": [
+    "1APS_A",
+    "1CRN_A",
+    "1CSP_A",
+    "1ENH_A",
+    "1MJC_A",
+    "1PGB_A",
+    "1R69_A",
+    "1SHG_A",
+    "1TEN_A",
+    "1UBQ_A",
+    "1VII_A",
+    "2CI2_I"
+  ],
+  "exclusions": {
+    "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-report/exclusions.json",
+    "sha256": "8cc719ddafc6845d8defb7440bbe4f9e5218a57aeeb55ecb9ab2e04b5b1b1a3e"
+  },
+  "graph_records": [
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1APS_A.pt",
+      "sha256": "2cc67941ca4fd999f48ceb5b19b4731799af82c9b4de9869ad7e7aea2c83adbb"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1CRN_A.pt",
+      "sha256": "f307dad9073ba9af63d8805988113de5a7548644c039fbe14b92617eaf679cf1"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1CSP_A.pt",
+      "sha256": "f938b6385ad421c583b1d2da4056bf1fb91b963d50f0e3a95662e2fe93f53471"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1ENH_A.pt",
+      "sha256": "b6647745a769e6cc0b40b2a721bd3f90ea539c2d0bed81067299506d1e88fefa"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1MJC_A.pt",
+      "sha256": "1d6c5b4e96e8e0f1065c53ea83873bce6807b4bfcbb6b2490b87f57a7ed3ff0b"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1PGB_A.pt",
+      "sha256": "d7e37a002b695fa85cfe2f7b8500541473d6a38b93c0730e52b12cc7842d6ce7"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1R69_A.pt",
+      "sha256": "072ee32de3e732c3f633ce781a64c03195372611e6c1a0c78692b777868ff671"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1SHG_A.pt",
+      "sha256": "720e64f1d6c8e57255b4c80396270edb061e9ac69ba2f5324f82f3df8efc9978"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1TEN_A.pt",
+      "sha256": "b245e187f49218906d873ec20ab4b2082c5646519e7f193068b56853d3394d18"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1UBQ_A.pt",
+      "sha256": "ec1ef6a0aee4a773b71d267635772e72ff730a93f34327eb2a1508d8c283afc9"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/1VII_A.pt",
+      "sha256": "6503f27432b9564874743fc527a77779f162e5dd972fa8419c5f11dc3e251c61"
+    },
+    {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/graphs/2CI2_I.pt",
+      "sha256": "edebf309f9cf8886458b454a91e91243e88150cc3942107e5a04273c75277c86"
+    }
+  ],
+  "manifest": {
+    "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-report/eligible-manifest.json",
+    "sha256": "1bcdb4d69b44c4717e816d6e4eedc937934d3fc20492827fa04ac787891642b7"
+  },
+  "normalizer": {
+    "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-report/normalizer.json",
+    "sha256": "2a572d43869c1b7ba5485ca9809d9a61aa05a0132c293be61eecfd3f4d08fa16"
+  },
+  "release_id": "rerun-2026-09-11",
+  "required_groups": 10,
+  "seed": 17,
+  "splits": {
+    "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-report/splits.json",
+    "sha256": "1fa371ce8d35ae24bd937ad81c7ecb7134049d8a18954a76e68f54d6d1483cb5"
+  },
+  "status": "frozen"
+}
