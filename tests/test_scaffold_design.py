@@ -139,6 +139,21 @@ def test_design_sequences_tolerates_a_designer_without_scores(layout):
     assert design_sequences(backbone, layout, config, scoreless_designer)[0]["mpnn_score"] is None
 
 
+def test_design_sequences_rejects_a_non_canonical_sequence(layout):
+    # Verified: without this check a body of 'X' with the epitopes intact was
+    # accepted, and would have reached the export as an accepted design.
+    def garbage_designer(pdb_text, fixed, num_sequences, seed):
+        return [{"sequence": "".join(
+            layout["fixed_sequence"].get(index, "X")
+            for index in range(layout["length"])
+        )}]
+
+    config = ScaffoldConfig(n_epitopes=2, seq_per_sample=1)
+    backbone = {"backbone_id": "bb0", "pdb_text": fake_backbone_pdb(layout["length"])}
+    with pytest.raises(ValueError, match="non-residue characters"):
+        design_sequences(backbone, layout, config, garbage_designer)
+
+
 def test_the_fake_designer_honours_fixed_positions_like_proteinmpnn(layout):
     config = ScaffoldConfig(n_epitopes=2, seq_per_sample=1)
     backbone = {"backbone_id": "bb0", "pdb_text": fake_backbone_pdb(layout["length"])}

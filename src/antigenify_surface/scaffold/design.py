@@ -8,6 +8,13 @@ the hard check in `validate`.
 
 Index bases cross here: layouts are 0-based, ProteinMPNN's fixed-positions
 interface is 1-based and keyed per chain.
+
+Input assumption: single-chain, backbone-only PDB text as FrameDiff writes it,
+with residues numbered 1..L. `_ca_lines` accepts ATOM and HETATM, deliberately
+wider than `geometry._is_atom` (ATOM only), so that stamping rewrites every atom
+of a fixed residue. All-atom or ligand-bearing input is out of scope and fails
+loudly rather than being mis-stamped -- a calcium HETATM, whose atom name is also
+"CA", trips the residue-count check instead of being read as a residue.
 """
 
 from __future__ import annotations
@@ -15,7 +22,7 @@ from __future__ import annotations
 from typing import Any, Callable, Iterable
 
 from .config import ScaffoldConfig
-from .residues import ONE_LETTER, THREE_LETTER
+from .residues import ONE_LETTER, RESIDUE_ALPHABET, THREE_LETTER
 
 Designer = Callable[[str, dict[str, list[int]], int, int], Iterable[dict[str, Any]]]
 
@@ -97,6 +104,15 @@ def design_sequences(
             raise ValueError(
                 f"designed sequence length {len(sequence)} != layout length "
                 f"{layout['length']}"
+            )
+        # The designer is an out-of-process adapter, so its output is validated at
+        # the boundary. `validate` only inspects the epitope positions, so without
+        # this an 'X'-filled or lowercase body would reach the export as an
+        # accepted design with its epitopes intact.
+        unknown = sorted(set(sequence) - set(RESIDUE_ALPHABET))
+        if unknown:
+            raise ValueError(
+                f"designed sequence has non-residue characters: {', '.join(unknown)}"
             )
         score = row.get("score")
         designs.append(
