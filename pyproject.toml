@@ -32,6 +32,9 @@ where = ["src"]
 addopts = "-ra"
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+    "integration: gated test requiring external tools (e.g. MHCflurry)",
+]
 filterwarnings = [
     "ignore:`torch.jit.script` is deprecated.*:DeprecationWarning",
 ]

@@ -54,3 +54,14 @@ def test_missense_variant_missing_depth_gets_nan_vaf():
     )
     v = missense_snv_variants(frame)[0]
     assert v["vaf"] != v["vaf"]  # NaN
+
+
+def test_public_api_is_importable():
+    from antigenify_surface.neoantigen import (
+        run_selection, build_peptides, select_epitopes, export_patient_pool, freeze_inputs,
+    )
+    assert callable(run_selection)
+    assert callable(build_peptides)
+    assert callable(select_epitopes)
+    assert callable(export_patient_pool)
+    assert callable(freeze_inputs)
