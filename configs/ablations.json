@@ -1,0 +1,17 @@
+{
+  "seeds": [0, 1, 2],
+  "runs": [
+    {"name": "training_mean", "branches": [], "note": "predict the training-split mean"},
+    {"name": "node_mlp", "branches": ["grasp"], "message_passing": false},
+    {"name": "grasp_only", "branches": ["grasp"], "message_passing": true},
+    {"name": "masif_only", "branches": ["masif"], "message_passing": true},
+    {"name": "fused", "branches": ["grasp", "masif"], "message_passing": true},
+    {"name": "fused_random_masking", "branches": ["grasp", "masif"], "masking": "random_atom",
+     "note": "leakage measurement only, not a performance claim"},
+    {"name": "ablate_curvature", "branches": ["grasp", "masif"], "drop_family": "curvature"},
+    {"name": "ablate_potential", "branches": ["grasp", "masif"], "drop_family": "potential"},
+    {"name": "ablate_sasa", "branches": ["grasp", "masif"], "drop_family": "SASA"},
+    {"name": "ablate_hydropathy", "branches": ["grasp", "masif"], "drop_family": "hydropathy"},
+    {"name": "patch_radius_12", "branches": ["grasp", "masif"], "max_rho": 12.0}
+  ]
+}
