@@ -9,8 +9,6 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from .regularize import regularize_mesh
-
 
 def parse_msms_mesh(
     vert_path: Path, face_path: Path
@@ -216,20 +214,15 @@ def _validated_mesh(
 def mesh_descriptors(
     vertices: NDArray[np.floating],
     faces: NDArray[np.integer],
-    *,
-    provenance: dict[str, Any] | None = None,
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Return signed mean/Gaussian curvature and barycentric vertex areas.
 
-    The mesh is regularized (near-duplicate vertices merged, degenerate and
-    duplicated triangles removed, orientation normalized) before validation,
-    since MSMS routinely emits both defect classes. Pass a dict via
-    `provenance` to record what regularization changed for this structure.
+    Expects an already-regularized mesh. Callers must run regularize_mesh
+    first, so that curvature, potential, and atom-owner arrays are all indexed
+    against the same vertex set; regularizing here instead would silently
+    desynchronize those arrays from data sampled on the raw MSMS vertices.
     """
 
-    vertices, faces, regularization = regularize_mesh(vertices, faces)
-    if provenance is not None:
-        provenance.update(regularization)
     vertices, faces, face_cross = _validated_mesh(vertices, faces)
     n_vertices = len(vertices)
     double_area = np.linalg.norm(face_cross, axis=1)

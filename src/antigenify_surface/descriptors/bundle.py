@@ -7,10 +7,12 @@ import os
 from pathlib import Path
 import tempfile
 import numpy as np
+from scipy.spatial import cKDTree
 from antigenify_surface.preparation import PreparedAtoms
 from .sasa import compute_sasa
 from .mesh import parse_msms_mesh, map_msms_owners, mesh_descriptors, map_vertices
 from .potential import sample_dx
+from .regularize import regularize_mesh, MERGE_TOLERANCE_ANGSTROM
 
 SCHEMA_VERSION = 2
 FAMILIES = ['H', 'K', 'potential', 'SASA', 'hydropathy']
@@ -194,9 +196,17 @@ def compute_descriptors(atoms: PreparedAtoms, work: Path, config: dict):
     vertices, faces, closest = parse_msms_mesh(Path(files['vert']['path']), Path(files['face']['path']))
     spheres = json.loads(Path(files['spheres']['path']).read_text())
     owners = map_msms_owners(closest, spheres, atoms.provenance['atom_records'], heavy.ids)
-    mesh_regularization: dict = {}
-    curvature, areas = mesh_descriptors(vertices, faces, provenance=mesh_regularization)
-    potential = sample_dx(Path(files['dx']['path']), vertices)
+    reg_vertices, reg_faces, mesh_regularization = regularize_mesh(vertices, faces)
+    # Regularization merges near-duplicate and drops unreferenced vertices without
+    # moving them, so every regularized vertex coincides with an input vertex. Carry
+    # per-original-vertex owners across by nearest input vertex; coincident originals
+    # that merge share an MSMS closest-sphere, so this is exact for owner assignment.
+    displacement, nearest = cKDTree(vertices).query(reg_vertices)
+    if displacement.max() > MERGE_TOLERANCE_ANGSTROM:
+        raise ValueError('regularized vertex does not coincide with an input MSMS vertex')
+    owners = owners[nearest]
+    curvature, areas = mesh_descriptors(reg_vertices, reg_faces)
+    potential = sample_dx(Path(files['dx']['path']), reg_vertices)
     surface, observed = map_vertices(np.column_stack((curvature, potential)), areas, owners, len(heavy.ids))
     records = _records(heavy)
     values = np.column_stack((surface, [sasa[i] for i in heavy.ids], hydropathy([records[i]['source_residue_name'] for i in heavy.ids])))

@@ -8,6 +8,7 @@ from antigenify_surface.descriptors.mesh import (
     parse_msms_mesh,
 )
 from antigenify_surface.descriptors.potential import sample_dx
+from antigenify_surface.descriptors.regularize import regularize_mesh
 
 
 def test_surface_mapping_weights_area_and_marks_missing():
@@ -89,40 +90,43 @@ def test_mesh_descriptors_rejects_invalid_surface_topology(mutate, message):
         mesh_descriptors(vertices, mutate(faces))
 
 
-def test_mesh_descriptors_recovers_globally_inverted_orientation():
-    """mesh_descriptors regularizes before validating, and regularization
+def test_regularize_then_describe_recovers_globally_inverted_orientation():
+    """regularize_mesh (via trimesh's fix_normals) auto-corrects a purely global
 
-    (via trimesh's fix_normals) auto-corrects a purely global winding
-    inversion -- this used to be a fatal "outward orientation" ValueError.
-    A pure global flip is a lossless, unambiguous defect (no geometry
-    changes, only the per-face winding direction), so recovering from it
-    is correctness-preserving: verified below by comparing curvature to the
-    untouched, correctly-oriented mesh.
+    winding inversion, which mesh_descriptors alone rejects as a fatal
+    "outward orientation" error. A pure global flip is a lossless, unambiguous
+    defect (no geometry changes, only per-face winding direction), so recovery
+    is correctness-preserving: verified below against the untouched mesh run
+    through the same regularize-then-describe pipeline compute_descriptors uses.
     """
     vertices, faces = _sphere_mesh(1)
     inverted = np.column_stack((faces[:, 0], faces[:, 2], faces[:, 1]))
 
-    baseline_curvature, baseline_areas = mesh_descriptors(vertices, faces)
-    curvature, areas = mesh_descriptors(vertices, inverted)
+    bv, bf, _ = regularize_mesh(vertices, faces)
+    baseline_curvature, baseline_areas = mesh_descriptors(bv, bf)
+    rv, rf, _ = regularize_mesh(vertices, inverted)
+    curvature, areas = mesh_descriptors(rv, rf)
 
     assert np.all(curvature[:, 0] > 0), "recovered mesh must have outward (positive) mean curvature"
     np.testing.assert_allclose(curvature, baseline_curvature, atol=1e-9)
     np.testing.assert_allclose(areas, baseline_areas, atol=1e-9)
 
 
-def test_mesh_descriptors_recovers_duplicated_face():
+def test_regularize_then_describe_recovers_duplicated_face():
     """A duplicated face (all three vertices shared with another face) is one
 
-    of the two MSMS defect classes this pipeline exists to tolerate (see
-    regularize_mesh). It no longer raises a fatal "non-manifold" error;
-    regularize_mesh's duplicate-face removal recovers the original,
-    uncorrupted mesh exactly, verified below against the untouched baseline.
+    of the two MSMS defect classes this pipeline exists to tolerate.
+    mesh_descriptors alone rejects it as non-manifold; regularize_mesh's
+    duplicate-face removal recovers the original mesh exactly, verified below
+    against the untouched baseline run through the same pipeline.
     """
     vertices, faces = _sphere_mesh(1)
     duplicated = np.vstack((faces, faces[0]))
 
-    baseline_curvature, baseline_areas = mesh_descriptors(vertices, faces)
-    curvature, areas = mesh_descriptors(vertices, duplicated)
+    bv, bf, _ = regularize_mesh(vertices, faces)
+    baseline_curvature, baseline_areas = mesh_descriptors(bv, bf)
+    rv, rf, _ = regularize_mesh(vertices, duplicated)
+    curvature, areas = mesh_descriptors(rv, rf)
 
     np.testing.assert_allclose(curvature, baseline_curvature, atol=1e-12)
     np.testing.assert_allclose(areas, baseline_areas, atol=1e-12)

@@ -251,12 +251,15 @@ def test_compute_descriptors_masks_reconstructed_atom_at_correct_heavy_ids_row(t
     # Two mesh vertices: vertex 0 owned by heavy.ids[0] ('a'), vertex 1 owned by
     # heavy.ids[1] ('z'). Both atoms get positive weight, so both are "observed" --
     # isolating the reconstruction mask as the only source of invalidation below.
-    monkeypatch.setattr(bundle_module, 'parse_msms_mesh', lambda vert, face: (np.zeros((2, 3)), np.zeros((1, 3), dtype=np.int64), np.array([1, 1])))
+    # Two mesh vertices at distinct positions so the owner-carry nearest lookup is
+    # unambiguous; regularize_mesh passes them through unchanged.
+    monkeypatch.setattr(bundle_module, 'parse_msms_mesh', lambda vert, face: (np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0]]), np.zeros((1, 3), dtype=np.int64), np.array([1, 1])))
     monkeypatch.setattr(bundle_module, 'map_msms_owners', lambda closest, spheres, atom_records, heavy_ids: np.array([0, 1]))
+    monkeypatch.setattr(bundle_module, 'regularize_mesh', lambda vertices, faces: (vertices, faces, {'output_vertices': len(vertices)}))
     monkeypatch.setattr(
         bundle_module,
         'mesh_descriptors',
-        lambda vertices, faces, provenance=None: (np.array([[1.0, 2.0], [3.0, 4.0]]), np.array([1.0, 1.0])),
+        lambda vertices, faces: (np.array([[1.0, 2.0], [3.0, 4.0]]), np.array([1.0, 1.0])),
     )
     monkeypatch.setattr(bundle_module, 'sample_dx', lambda path, vertices: np.array([5.0, 6.0]))
     monkeypatch.setattr(bundle_module, 'compute_sasa', lambda atoms, settings: (
