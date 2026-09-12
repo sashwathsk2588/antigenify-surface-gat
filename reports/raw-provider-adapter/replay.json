@@ -1,0 +1,226 @@
+{
+  "atom_count": 642,
+  "chemistry_runtime_snapshot": {
+    "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/.superpowers/sdd/2026-09-05-grasp-surface-gat-plan/task-10a-real/prepare-xd_evcmi/chemistry-runtime.json",
+    "sha256": "3d48c4f69ca992f7f2f1d15c820a7e885f06ec42dc52d12eeb93fefd6432329c"
+  },
+  "graph_eligible": false,
+  "grid": {
+    "grid": {
+      "bcfl": [
+        "sdh"
+      ],
+      "cgcent": [
+        "mol",
+        "1"
+      ],
+      "cglen": [
+        "52.5657",
+        "43.8175",
+        "52.6235"
+      ],
+      "chgm": [
+        "spl2"
+      ],
+      "dime": [
+        "97",
+        "97",
+        "97"
+      ],
+      "fgcent": [
+        "mol",
+        "1"
+      ],
+      "fglen": [
+        "50.9210",
+        "43.8175",
+        "50.9550"
+      ],
+      "method": "mg-auto",
+      "sdens": [
+        "10.00"
+      ],
+      "srfm": [
+        "smol"
+      ],
+      "swin": [
+        "0.30"
+      ]
+    },
+    "sizing_provider": "3.6.1"
+  },
+  "heavy_atom_count": 327,
+  "hydrogen_parents": 315,
+  "manifest": {
+    "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/.superpowers/sdd/2026-09-05-grasp-surface-gat-plan/task-10a-real/prepare-xd_evcmi/surface-a8428pnc/manifest.json",
+    "sha256": "7b8593351dd106481ac2aadddbe6abc3c034c91f4076984fcd85dc1dd5e7fd22"
+  },
+  "prepared_digest": "dd084927328c2d057ea7e32041f5af36231362d6682e095397254e165ae1e710",
+  "production_msms_command": {
+    "argv": [
+      "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/msms_Arm64_2.6.1",
+      "-if",
+      "input.xyzr",
+      "-of",
+      "surface",
+      "-af",
+      "surface",
+      "-probe_radius",
+      "1.4",
+      "-density",
+      "3.0",
+      "-no_rest"
+    ],
+    "cwd": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/.superpowers/sdd/2026-09-05-grasp-surface-gat-plan/task-10a-real/prepare-xd_evcmi/surface-a8428pnc",
+    "elapsed_seconds": 0.05399004198261537,
+    "executable": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/msms_Arm64_2.6.1",
+      "sha256": "1eb597b190f15263eb68ab397fbc44f0c041acf4e18587a538739540232b13c4"
+    },
+    "outputs": [
+      {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/.superpowers/sdd/2026-09-05-grasp-surface-gat-plan/task-10a-real/prepare-xd_evcmi/surface-a8428pnc/surface.vert",
+        "sha256": "83808d0c4b7d0041b6164bd3a38fbe58f03e6ce50069a0297486c6c823510e12"
+      },
+      {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/.superpowers/sdd/2026-09-05-grasp-surface-gat-plan/task-10a-real/prepare-xd_evcmi/surface-a8428pnc/surface.face",
+        "sha256": "d3a66fffc2258e91ab77d0e9f21a3462001ee1d5a7eea3f40836a5501bd7fb29"
+      },
+      {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/.superpowers/sdd/2026-09-05-grasp-surface-gat-plan/task-10a-real/prepare-xd_evcmi/surface-a8428pnc/surface.area",
+        "sha256": "afa371eedea7a3ceed1eedc75a500445b15213aa820dc22b052282097d98a442"
+      }
+    ],
+    "returncode": 0,
+    "stderr": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/.superpowers/sdd/2026-09-05-grasp-surface-gat-plan/task-10a-real/prepare-xd_evcmi/surface-a8428pnc/command-003.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/.superpowers/sdd/2026-09-05-grasp-surface-gat-plan/task-10a-real/prepare-xd_evcmi/surface-a8428pnc/command-003.stdout",
+      "sha256": "62f82e6b517a55902b4e61050d20bdb70c81608ca60fe043b6d4c7de9d921c41"
+    },
+    "timed_out": false,
+    "timeout_seconds": 60
+  },
+  "provider_versions": {
+    "adapter": {
+      "implementation": {
+        "chemistry.py": "fa84b2218d93f15786c3e8da541b57f81b3145539de4a7a2c2d53e67d8166e30",
+        "raw.py": "2b026b46cb900a0f9caf902d761e908e01f8e23c5ab46a0bd88cfb7ed17c546c",
+        "runner.py": "5dbffa499e3b98b52160e9f72392106684b873912c46c3f3663bbc96293d1edf"
+      },
+      "schema": 1
+    },
+    "apbs": {
+      "executable": {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/apbs",
+        "sha256": "b746c2cdf4ef85796e5b726155444ed20e2a9b5f6ec6bea834d5f70f9b8a33dd"
+      },
+      "observed": "----------------------------------------------------------------------\n    APBS -- Adaptive Poisson-Boltzmann Solver\n    Version APBS 3.4.1\n    \n    Nathan A. Baker (nathan.baker@pnnl.gov)\n    Pacific Northwest National Laboratory\n    \n    Additional contributing authors listed in the code documentation.\n    \n    Copyright (c) 2010-2020 Battelle Memorial Institute. Developed at the Pacific\n    Northwest National Laboratory, operated by Battelle Memorial Institute, Pacific\n    Northwest Division for the U.S. Department of Energy.\n    \n    Portions Copyright (c) 2002-2010, Washington University in St. Louis.\n    Portions Copyright (c) 2002-2020, Nathan A. Baker.\n    Portions Copyright (c) 1999-2002, The Regents of the University of California.\n    Portions Copyright (c) 1995, Michael Holst.\n    All rights reserved.\n    \n    Redistribution and use in source and binary forms, with or without\n    modification, are permitted provided that the following conditions are met:\n    \n    * Redistributions of source code must retain the above copyright notice, this\n      list of conditions and the following disclaimer.\n    \n    * Redistributions in binary form must reproduce the above copyright notice,\n      this list of conditions and the following disclaimer in the documentation\n      and/or other materials provided with the distribution.\n    \n    * Neither the name of the developer nor the names of its contributors may be\n      used to endorse or promote products derived from this software without\n      specific prior written permission.\n    \n    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND\n    ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\n    WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\n    DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR\n    ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES\n    (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;\n    LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND\n    ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\n    SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n----------------------------------------------------------------------\n    APBS uses FETK (the Finite Element ToolKit) to solve the\n    Poisson-Boltzmann equation numerically.  FETK is a portable collection\n    of finite element modeling class libraries developed by the Michael Holst\n    research group and written in an object-oriented form of C.  FEtk is\n    designed to solve general coupled systems of nonlinear partial differential\n    equations using adaptive finite element methods, inexact Newton methods,\n    and algebraic multilevel methods.  More information about FEtk may be found\n    at <http://www.FEtk.ORG>.\n----------------------------------------------------------------------\n    APBS also uses Aqua to solve the Poisson-Boltzmann equation numerically.  \n    Aqua is a modified form of the Holst group PMG library <http://www.FEtk.ORG>\n    which has been modified by Patrice Koehl\n    <http://koehllab.genomecenter.ucdavis.edu/> for improved efficiency and\n    memory usage when solving the Poisson-Boltzmann equation.\n----------------------------------------------------------------------\n    Please cite your use of APBS as:\n\n    Baker NA, Sept D, Joseph S, Holst MJ, McCammon JA. Electrostatics of\n    nanosystems: application to microtubules and the ribosome. Proc.\n    Natl. Acad. Sci. USA 98, 10037-10041 2001.\n    \n\nThis executable compiled on Aug 30 2025 at 23:37:34\n\n\nAPBS 3.4.1"
+    },
+    "executables": {
+      "obabel": {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/obabel",
+        "sha256": "fd75d9981d566ff560d2b86d4ea04bd8b363bd5599c7d1823e67d32df9269c60"
+      },
+      "pdb2pqr": {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/pdb2pqr",
+        "sha256": "60a5b756187364cb19145df9d2cdbf87da5f6a221690be34666be7c95030f28b"
+      },
+      "python": {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-providers/bin/python3.11",
+        "sha256": "ca6804198d2534d9aad9062ef45dacf855b3ccbcdd50964a73d9af75542859f0"
+      }
+    },
+    "msms": {
+      "executable": {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/msms_Arm64_2.6.1",
+        "sha256": "1eb597b190f15263eb68ab397fbc44f0c041acf4e18587a538739540232b13c4"
+      },
+      "observed": "Usage : msms parameters \n  -probe_radius float : probe sphere radius, [1.5]\n  -density float      : surface points density, [1.0]\n  -hdensity float     : surface points high density, [3.0]\n  -surface <tses,ases>: triangulated or Analytical SES, [tses]\n  -no_area            : turns off the analytical surface area computation\n  -socketName servicename : socket connection from a client\n  -socketPort portNumber : socket connection from a client\n  -xdr                : use xdr encoding over socket\n  -sinetd             : inetd server connection\n  -noh                : ignore atoms with radius 1.2\n  -no_rest_on_pbr     : no restart if pb. during triangulation\n  -no_rest            : no restart if pb. are encountered\n  -if filename        : sphere input file\n  -of filename        : output for triangulated surface\n  -af filename        : area file\n  -no_header         : do not add comment line to the output\n  -free_vertices      : turns on computation for isolated RS vertices\n  -all_components     : compute all the surfaces components\n  -one_cavity #atoms at1 [at2][at3] : Compute the surface for an internal                        cavity for which at least one atom is specified"
+    },
+    "openbabel": "3.1.0",
+    "pdb2pqr": "3.6.1",
+    "propka": "3.5.1",
+    "python": "3.11.16"
+  },
+  "settings": {
+    "apbs": {
+      "equation": "lpbe",
+      "ions": [
+        {
+          "charge": -1.0,
+          "concentration_molar": 0.15,
+          "radius_angstrom": 1.815
+        },
+        {
+          "charge": 1.0,
+          "concentration_molar": 0.15,
+          "radius_angstrom": 1.875
+        }
+      ],
+      "solute_dielectric": 2.0,
+      "solvent_dielectric": 78.54,
+      "solvent_radius_angstrom": 1.4,
+      "temperature_kelvin": 298.15
+    },
+    "protonation": {
+      "drop_water": true,
+      "keep_chain": true,
+      "openbabel_role": "independent comparison",
+      "parameterization_decision": "CHARMM is the tested shared charge/radius parameterization because its normal-residue radii are positive. The rejected AMBER probe is retained because zero-radius polar hydrogens are legitimate AMBER semantics but violate PreparedAtoms and MSMS positive-sphere requirements.",
+      "pdb2pqr_force_field": "CHARMM",
+      "pdb2pqr_output_names": "CHARMM",
+      "ph": 7.4,
+      "titration_state_method": "propka"
+    },
+    "ses": {
+      "automatic_radius_restart": false,
+      "definition": "solvent-excluded surface",
+      "density_vertices_per_square_angstrom": 3.0,
+      "probe_radius_angstrom": 1.4,
+      "provider": "MSMS"
+    }
+  },
+  "source": {
+    "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-msms/msms_Arm64_2.6.1/1crn.pdb",
+    "sha256": "99d0f7ec3cc86d2f80b75328201a116f4f02fbbf5fe4676951810b525631afef"
+  },
+  "status": "descriptor_validated",
+  "strict_5l33": {
+    "area_failure": "MSMS mesh/analytical area discrepancy 0.3888817142920252 must be <0.05",
+    "evidence": {
+      "pilot-ses.area": {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/pilot-ses.area",
+        "sha256": "db933e512371c3ddc30eb5103e1ce112a8d11139a6abceed69e5985a88ad4845"
+      },
+      "pilot-ses.face": {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/pilot-ses.face",
+        "sha256": "31781fd0ea8b6ba08cdeb8a4a12cf5f1ec15c5acae027e3de30fd5cd7087dce7"
+      },
+      "pilot-ses.vert": {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/pilot-ses.vert",
+        "sha256": "ef26c4f6b6c924b593f4f29eca8eb7938ee1880d491febbb671af70aa97ddfa4"
+      },
+      "provider-feasibility.json": {
+        "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/provider-pilot/provider-feasibility.json",
+        "sha256": "ecc22f1b285b7a370fe98903d51f043cbccd13a5e784de8de96302efc0b6e8df"
+      }
+    },
+    "status": "excluded",
+    "topology_result": "mesh contains a degenerate triangle"
+  },
+  "validation": {
+    "analytical_area_angstrom2": 2379.3768,
+    "faces": 14166,
+    "mesh_area_angstrom2": 2345.359629609061,
+    "potential_range": [
+      -19.54828731093667,
+      31.714037861795788
+    ],
+    "relative_difference": 0.014296672301309779,
+    "sphere_count": 642,
+    "vertices": 7085
+  }
+}

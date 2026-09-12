@@ -1,0 +1,43 @@
+Antigenify-SE(3)
+
+This product includes software derived from MaSIF
+(https://github.com/LPDI-EPFL/masif), commit
+2a370518e0d0d0b0d6f153f2f10f6630ae91f149, licensed under the
+Apache License, Version 2.0.
+
+Derived files and modifications:
+
+  src/antigenify_surface/masif/curvature.py
+    Shape index formula adapted from
+    source/masif_modules/read_data_from_surface.py.
+    Modified: reimplemented in NumPy from signed mean and Gaussian
+    curvature rather than precomputed PyMesh vertex attributes; umbilic
+    points are handled analytically rather than by floating-point
+    division.
+
+  src/antigenify_surface/masif/geodesic.py
+    Geodesic patch extraction and polar coordinates adapted from
+    source/geometry/compute_polar_coordinates.py.
+    Modified: geodesic distances use scipy.sparse.csgraph.dijkstra on the
+    mesh edge graph rather than PyMesh; angular coordinates use tangent-
+    plane projection rather than multidimensional scaling.
+
+  src/antigenify_surface/masif/features.py
+    Distance-dependent curvature and the five-channel patch feature tensor
+    adapted from source/masif_modules/read_data_from_surface.py (Yin et al.,
+    PNAS 2009). Modified: vectorized over all patches; the patch-centre mean
+    normal is computed from the padded patch representation.
+
+  src/antigenify_surface/masif/layers.py
+    Rotation-invariant geodesic convolution adapted from
+    source/masif_modules/MaSIF_site.py. Modified: reimplemented in PyTorch
+    rather than TensorFlow 1.x; the angular rotation sweep is vectorized.
+
+This product also includes software derived from GrASP
+(https://github.com/tiwarylab/GrASP), commit
+0a0125147aa8b5e8501155b7be57dcd2e887ae6e, licensed under the MIT License.
+See reports/grasp-reuse.json for the source-retention audit.
+
+dMaSIF (https://github.com/FreyrS/dMaSIF) is cited as prior work only.
+No dMaSIF source is included or adapted; its CC BY-NC-ND 4.0 license
+prohibits redistributing adapted material.

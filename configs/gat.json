@@ -1,0 +1,36 @@
+{
+  "schema_version": "grasp-surface-v1",
+  "graph": {
+    "distance_cutoff_angstrom": 5.0,
+    "surface_neighborhood_hops": 1
+  },
+  "model": {
+    "input_dim": 75,
+    "output_dim": 5,
+    "hidden_width": 64,
+    "attention_heads": 4,
+    "dropout": 0.1,
+    "weight_groups": 1,
+    "gat_blocks": 12,
+    "aggregation": "mean"
+  },
+  "training": {
+    "initialization": "scratch",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "max_epochs": 100,
+    "early_stopping_patience": 15,
+    "masked_atom_rate": 0.15,
+    "normalization_fit": "train_split_only",
+    "cluster_split_fractions": {
+      "train": 0.8,
+      "validation": 0.1,
+      "test": 0.1
+    },
+    "evaluation_seeds": [17, 29, 43]
+  },
+  "numerics": {
+    "rtol": 0.0001,
+    "atol": 0.00001
+  }
+}

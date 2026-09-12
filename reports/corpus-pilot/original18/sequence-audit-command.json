@@ -1,0 +1,65 @@
+{
+  "argv": [
+    "/Users/sashwathselvakumar/Documents/Biohub/antigenify-mmseqs/mmseqs/bin/mmseqs",
+    "easy-search",
+    "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/corpus-pilot/sequences.fasta",
+    "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/corpus-pilot/sequences.fasta",
+    "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/corpus-pilot/all-pairs.tsv",
+    "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/corpus-pilot/mmseqs-tmp",
+    "--search-type",
+    "1",
+    "--prefilter-mode",
+    "2",
+    "--alignment-mode",
+    "3",
+    "-a",
+    "1",
+    "--min-seq-id",
+    "0",
+    "-c",
+    "0",
+    "--cov-mode",
+    "0",
+    "--seq-id-mode",
+    "0",
+    "-e",
+    "1000000000",
+    "--max-seqs",
+    "324",
+    "--max-accept",
+    "2147483647",
+    "--max-rejected",
+    "2147483647",
+    "--mask",
+    "0",
+    "--threads",
+    "1",
+    "--format-output",
+    "query,target,fident,qcov,tcov,nident,alnlen,qlen,tlen,evalue,qstart,qend,tstart,tend"
+  ],
+  "criteria": {
+    "alignment_mode": 3,
+    "cov_mode": 0,
+    "identity": 0.3,
+    "qcov": 0.8,
+    "tcov": 0.8,
+    "units": "fraction"
+  },
+  "executable": {
+    "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-mmseqs/mmseqs/bin/mmseqs",
+    "sha256": "0cc01844fdd33c7522883e4e9b504b9bbd95b478d3b51617631c6e4aeeccfb19"
+  },
+  "fasta": {
+    "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/corpus-pilot/sequences.fasta",
+    "sha256": "cad6644fec62c0a8f22b723f4c8982f547438501c581cb6abe3d922d4c848346"
+  },
+  "hit_count": 324,
+  "output": {
+    "path": "/Users/sashwathselvakumar/Documents/Biohub/antigenify-gat/reports/corpus-pilot/all-pairs.tsv",
+    "sha256": "bfa5283d69c56a294a79ee67fe3d47dffcea3a9b555951c054c24d39dfc1d43b"
+  },
+  "returncode": 0,
+  "timeout_seconds": 60,
+  "verified_self_alignments": 18,
+  "version": "c77b5afa910bec52c784566e378cb6ebd3d0d453"
+}

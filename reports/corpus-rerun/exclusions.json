@@ -1,0 +1,315 @@
+[
+  {
+    "accession": "1BNI",
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P00648",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "chain": "A",
+    "citation_dois": [
+      "10.1006/jmbi.1993.1630"
+    ],
+    "citation_pubmed_ids": [
+      "8254677"
+    ],
+    "cleanup": {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/1BNI_A/cleanup.json",
+      "sha256": "ce2e038a830f362733640d545ff8400187da9907329ce8ccd1fe59100cf4ecaa"
+    },
+    "elapsed_seconds": 81.085,
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1bni/pdb",
+    "error_type": "RuntimeError",
+    "label_asym_ids": [
+      "A"
+    ],
+    "provider_manifest": {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/1BNI_A/prepare-8rp_c8p4/surface-9hnc1eno/manifest.json",
+      "sha256": "d13740a22ac29a511486ae7429913eaa1b78d528e620bd3ad8c960aae223b291"
+    },
+    "provider_status": {
+      "cache_key": "8b98e2d3de00294e12b86d90221d04892da26e2025b378c0b68cd91db1c81c60",
+      "descriptor_rows": 864,
+      "families": [
+        "H",
+        "K",
+        "potential",
+        "SASA",
+        "hydropathy"
+      ],
+      "graph_eligible": false,
+      "manifest": {
+        "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/1BNI_A/prepare-8rp_c8p4/surface-9hnc1eno/manifest.json",
+        "sha256": "d13740a22ac29a511486ae7429913eaa1b78d528e620bd3ad8c960aae223b291"
+      },
+      "settings_sha256": "b480a9d4d420f5e52774374c802242c5d4458ad92f3243fc1250773bc2697cb2",
+      "source_pdb": {
+        "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/1BNI_A/selected.pdb",
+        "sha256": "651582a2d2d580303e4af61738f6819387a4ceb9c2f0a72e703e3175dc9519bd"
+      },
+      "stage": "complete",
+      "status": "descriptor_validated"
+    },
+    "reason": "legacy chemistry provider timed out after 60s",
+    "revision_dates": [
+      "1995-09-15",
+      "2008-03-24",
+      "2011-07-13",
+      "2024-02-07"
+    ],
+    "selected_source": {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/1BNI_A/selected.pdb",
+      "sha256": "651582a2d2d580303e4af61738f6819387a4ceb9c2f0a72e703e3175dc9519bd"
+    },
+    "sequence": "AQVINTFDGVADYLQTYHKLPDNYITKSEAQALGWVASKGNLADVAPGKSIGGDIFSNREGKLPGKSGRTWREADINYTSGFRNSDRILYSSDWLIYKTTDHYQTFTKIR",
+    "sequence_sha256": "de6ee3cdb0fd76b4756d3c3bacbc6b22567b1cee43248044f4385c3b9af675c2",
+    "source_hash": "e7a0612d97d3b9f52f2ab6efcaa94b8baa410c37e30107992e4e2564b5385796",
+    "stage": "legacy_features",
+    "status": "excluded",
+    "structure_id": "1BNI_A"
+  },
+  {
+    "accession": "1LYZ",
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P00698",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "chain": "A",
+    "citation_dois": [
+      "10.1016/0022-2836(74)90598-1"
+    ],
+    "citation_pubmed_ids": [
+      "4856347"
+    ],
+    "cleanup": {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/1LYZ_A/cleanup.json",
+      "sha256": "7a15deeb831ccbcea62a7ed9533350d26cd133ea1eb949fec95bd70e468ff9a7"
+    },
+    "elapsed_seconds": 76.53,
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb1lyz/pdb",
+    "error_type": "RuntimeError",
+    "label_asym_ids": [
+      "A"
+    ],
+    "provider_manifest": {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/1LYZ_A/prepare-sc6j6gkp/surface-l_ydejii/manifest.json",
+      "sha256": "c7c5d398cfaa813b90e4155616e3f145331874ba41913121499c3f61699f3a29"
+    },
+    "provider_status": {
+      "cache_key": "ee87af754ce4d9beb332f6cad2d42b8769cb864eb79ba83e032577a86a9c2b75",
+      "descriptor_rows": 1001,
+      "families": [
+        "H",
+        "K",
+        "potential",
+        "SASA",
+        "hydropathy"
+      ],
+      "graph_eligible": false,
+      "manifest": {
+        "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/1LYZ_A/prepare-sc6j6gkp/surface-l_ydejii/manifest.json",
+        "sha256": "c7c5d398cfaa813b90e4155616e3f145331874ba41913121499c3f61699f3a29"
+      },
+      "settings_sha256": "b480a9d4d420f5e52774374c802242c5d4458ad92f3243fc1250773bc2697cb2",
+      "source_pdb": {
+        "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/1LYZ_A/selected.pdb",
+        "sha256": "2ee06b54fcbc7637b844828fa69dcdfbc31d2e54513cbdd8d5c5ff0bcbb4b6f8"
+      },
+      "stage": "complete",
+      "status": "descriptor_validated"
+    },
+    "reason": "legacy chemistry provider timed out after 60s",
+    "revision_dates": [
+      "1977-04-12",
+      "2008-03-24",
+      "2011-07-13",
+      "2017-11-29",
+      "2024-10-16"
+    ],
+    "selected_source": {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/1LYZ_A/selected.pdb",
+      "sha256": "2ee06b54fcbc7637b844828fa69dcdfbc31d2e54513cbdd8d5c5ff0bcbb4b6f8"
+    },
+    "sequence": "KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL",
+    "sequence_sha256": "eaf1f8d7f5bf78bbefe1100d912a09893361c57dda057f634adb5c5af6dfe79c",
+    "source_hash": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+    "stage": "legacy_features",
+    "status": "excluded",
+    "structure_id": "1LYZ_A"
+  },
+  {
+    "accession": "5L33",
+    "auth_asym_id": "A",
+    "canonical_protein_id": "PDB:5L33:entity:1",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "chain": "A",
+    "citation_dois": [
+      "10.1126/science.aah7389"
+    ],
+    "citation_pubmed_ids": [
+      "28082595"
+    ],
+    "cleanup": {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/5L33_A/cleanup.json",
+      "sha256": "f096dbed4819ee8d49a6bef6d74ce291aa92bb66185ac56cd3891064ec09469d"
+    },
+    "elapsed_seconds": 1.824,
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb5l33/pdb",
+    "error_type": "ValueError",
+    "label_asym_ids": [
+      "A"
+    ],
+    "provider_status": {
+      "failure_category": "ValueError",
+      "graph_eligible": false,
+      "message": "regularized mesh is not closed",
+      "settings_sha256": "b480a9d4d420f5e52774374c802242c5d4458ad92f3243fc1250773bc2697cb2",
+      "source_pdb": {
+        "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/5L33_A/selected.pdb",
+        "sha256": "a3b6afae11f0321496c58b5c681994cd88599751d96b056f62dcfd047ac3a374"
+      },
+      "stage": "surface",
+      "status": "failed"
+    },
+    "reason": "regularized mesh is not closed",
+    "revision_dates": [
+      "2017-01-25",
+      "2017-02-01",
+      "2024-03-06"
+    ],
+    "selected_source": {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/5L33_A/selected.pdb",
+      "sha256": "a3b6afae11f0321496c58b5c681994cd88599751d96b056f62dcfd047ac3a374"
+    },
+    "sequence": "GSHMPEEEKAARLFIEALEKGDPELMRKVISPDTRMEDNGREFTGDEVVEYVKEIQKRGEQWHLRRYTKEGNSWRFEVQVDNNGQTEQWEVQIEVRNGRIKRVTITHV",
+    "sequence_sha256": "ba9f7608b4d144309fd3f60e032522f81e5234dcc07e312b39677bb69b67a5fc",
+    "source_hash": "1ab62ed6140794832be7e177a38a9555b02c28478cccbe7beadaef8ad4bf0cc1",
+    "stage": "strict_provider",
+    "status": "excluded",
+    "structure_id": "5L33_A"
+  },
+  {
+    "accession": "5PTI",
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P00974",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "chain": "A",
+    "citation_dois": [
+      "10.1016/S0022-2836(84)80006-6"
+    ],
+    "citation_pubmed_ids": [
+      "6210373"
+    ],
+    "elapsed_seconds": 0.018,
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb5pti/pdb",
+    "error_type": "ValueError",
+    "label_asym_ids": [
+      "A"
+    ],
+    "reason": "unsupported HETATM in selected model: PO4 (line 1329)",
+    "revision_dates": [
+      "1984-10-29",
+      "2008-03-27",
+      "2011-07-13",
+      "2011-07-27",
+      "2018-10-24",
+      "2024-10-30"
+    ],
+    "sequence": "RPDFCLEPPYTGPCKARIIRYFYNAKAGLCQTFVYGGCRAKRNNFKSAEDCMRTCGGA",
+    "sequence_sha256": "70b8ee8cfe717fd0ba7d4d5a9b53a0c7587ddc9b2623765f9866fe1773f4febb",
+    "source_hash": "5f7c9d165cc405e709c5e5437864356dac55534ecb4cea07f3692f9f23845c20",
+    "stage": "cleanup",
+    "status": "excluded",
+    "structure_id": "5PTI_A"
+  },
+  {
+    "accession": "6MRR",
+    "auth_asym_id": "A",
+    "canonical_protein_id": "PDB:6MRR:entity:1",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "chain": "A",
+    "citation_dois": [
+      "10.1038/s41586-019-1274-4"
+    ],
+    "citation_pubmed_ids": [
+      "31168091"
+    ],
+    "cleanup": {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/6MRR_A/cleanup.json",
+      "sha256": "ae02aa80c17be154bdc9db0249f05f823d2027d9d973b96259050ac22ee04555"
+    },
+    "elapsed_seconds": 0.727,
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb6mrr/pdb",
+    "error_type": "RuntimeError",
+    "label_asym_ids": [
+      "A"
+    ],
+    "provider_status": {
+      "failure_category": "RuntimeError",
+      "graph_eligible": false,
+      "message": "provider dropped input heavy atom: 'OXT'",
+      "settings_sha256": "b480a9d4d420f5e52774374c802242c5d4458ad92f3243fc1250773bc2697cb2",
+      "source_pdb": {
+        "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/6MRR_A/selected.pdb",
+        "sha256": "43fca08b9b62186e6d095f45571497de94ef131c262cfbba89fd5dc93195e95a"
+      },
+      "stage": "chemistry",
+      "status": "failed"
+    },
+    "reason": "provider dropped input heavy atom: 'OXT'",
+    "revision_dates": [
+      "2019-06-12",
+      "2019-06-19",
+      "2019-06-26",
+      "2019-11-20",
+      "2024-03-13",
+      "2024-04-03"
+    ],
+    "selected_source": {
+      "path": "/private/tmp/claude-501/-Users-sashwathselvakumar-Documents-Antigenify-SE-3-/e390a7e3-232f-40a5-aaae-d5f8924016a6/scratchpad/rerun-data/work/6MRR_A/selected.pdb",
+      "sha256": "43fca08b9b62186e6d095f45571497de94ef131c262cfbba89fd5dc93195e95a"
+    },
+    "sequence": "GWSTELEKHREELKEFLKKEGITNVEIRIDNGRLEVRVEGGTERLKRFLEELRQKLEKKGYTVDIKIE",
+    "sequence_sha256": "2de221cc30b0ee8697d8553e8e5243f01365e4c36b5e75d2a01bebacce34dd43",
+    "source_hash": "12fc49023a8acea029a6e83b8a162780536adafed274fd35efd5304ab45064e1",
+    "stage": "strict_provider",
+    "status": "excluded",
+    "structure_id": "6MRR_A"
+  },
+  {
+    "accession": "7RSA",
+    "auth_asym_id": "A",
+    "canonical_protein_id": "UniProt:P00656",
+    "canonical_reference_source": "acquired mmCIF _struct_ref",
+    "chain": "A",
+    "citation_dois": [
+      "10.1021/bi00408a010"
+    ],
+    "citation_pubmed_ids": [
+      "3401445"
+    ],
+    "elapsed_seconds": 0.03,
+    "entity_id": "1",
+    "entry_doi": "10.2210/pdb7rsa/pdb",
+    "error_type": "ValueError",
+    "label_asym_ids": [
+      "A"
+    ],
+    "reason": "unsupported HETATM in selected model: TBU (line 2392)",
+    "revision_dates": [
+      "1988-10-09",
+      "2008-03-03",
+      "2011-07-13",
+      "2023-03-15",
+      "2024-05-22"
+    ],
+    "sequence": "KETAAAKFERQHMDSSTSAASSSNYCNQMMKSRNLTKDRCKPVNTFVHESLADVQAVCSQKNVACKNGQTNCYQSYSTMSITDCRETGSSKYPNCAYKTTQANKHIIVACEGNPYVPVHFDASV",
+    "sequence_sha256": "3fdb0ecddf682ea329409cbd65f1023ab86b89d3649887fc5fd63ee07a63f307",
+    "source_hash": "d8d8a22d3260fb1c72a805d9f8a6affcc496ec65c8aadcb4d7ea8dccf6c63b5f",
+    "stage": "cleanup",
+    "status": "excluded",
+    "structure_id": "7RSA_A"
+  }
+]
