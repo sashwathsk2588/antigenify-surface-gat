@@ -3824,7 +3824,7 @@ Expected: PASS — every pre-existing test plus the scaffold suite; the only ski
 
 - [ ] **Step 7: Confirm nothing outside the new subpackage changed**
 
-Run: `git diff --stat main -- src/ | grep -v "src/antigenify_surface/scaffold/" || echo "no changes outside scaffold/"`
+Run: `git diff --name-only main -- src/ | grep -v "^src/antigenify_surface/scaffold/" || echo "no changes outside scaffold/"`
 Expected: `no changes outside scaffold/`
 
 Run: `git status --porcelain vendor/`
