@@ -88,3 +88,30 @@ def test_the_record_is_json_serialisable(frozen_paths):
         tool_versions={"esmfold": "esmfold_v1"},
     )
     assert json.loads(json.dumps(record, sort_keys=True))["config"]["flank"] == "AAY"
+
+
+def test_missing_esmfold_tool_version_fails_loudly(frozen_paths):
+    # tool_versions is the only provenance for the ESMFold model, so its absence
+    # must fail loudly rather than produce a record that cannot reproduce the run.
+    with pytest.raises(ValueError, match="esmfold"):
+        freeze_scaffold_inputs(
+            frozen_paths,
+            {"framediff_weights": "paper", "proteinmpnn_weights": "v_48_020"},
+            ScaffoldConfig(),
+            patient_id="P1",
+            pool_sha256="b" * 64,
+            tool_versions={"proteinmpnn": "vendored-snapshot"},
+        )
+
+
+def test_a_non_hex_pool_hash_is_rejected(frozen_paths):
+    # 64 characters but not hex: the error message claims a hex digest, so enforce it.
+    with pytest.raises(ValueError, match="sha256"):
+        freeze_scaffold_inputs(
+            frozen_paths,
+            {"framediff_weights": "paper", "proteinmpnn_weights": "v_48_020"},
+            ScaffoldConfig(),
+            patient_id="P1",
+            pool_sha256="z" * 64,
+            tool_versions={"esmfold": "esmfold_v1"},
+        )
