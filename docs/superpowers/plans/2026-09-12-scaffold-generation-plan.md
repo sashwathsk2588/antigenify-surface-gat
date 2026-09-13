@@ -2110,7 +2110,7 @@ __all__ = ["epitope_preservation", "evaluate_design", "flanks_preserved"]
 - [ ] **Step 4: Run the test to verify it passes**
 
 Run: `python -m pytest tests/test_scaffold_validate.py -q`
-Expected: PASS (11 tests)
+Expected: PASS (10 tests)
 
 - [ ] **Step 5: Commit**
 
