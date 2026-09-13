@@ -50,6 +50,10 @@ def export_patient_designs(
     }
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
+    # allow_nan=True matches M2's export, but a NaN/Infinity here would emit the
+    # JS-only literals a strict JSON reader rejects. scrmsd cannot be non-finite
+    # (Task 6's refold raises on non-finite coordinates before scoring) and plddt
+    # is guarded at its source in mean_plddt, so no non-finite value reaches here.
     destination.write_text(
         json.dumps(document, indent=2, sort_keys=True, allow_nan=True) + "\n"
     )

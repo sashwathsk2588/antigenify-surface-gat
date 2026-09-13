@@ -74,6 +74,14 @@ def test_export_requires_matching_patient(tmp_path, layout):
                                [design(layout, patient_id="OTHER")], layout, {"ok": True})
 
 
+def test_export_catches_a_foreign_patient_beyond_the_first_design(tmp_path, layout):
+    # No cross-patient pooling: the guard must scan every design, not just the
+    # first, or a foreign design could ride along in a mixed batch.
+    designs = [design(layout), design(layout, patient_id="OTHER")]
+    with pytest.raises(ValueError, match="OTHER"):
+        export_patient_designs(tmp_path / "P1.json", "P1", designs, layout, {"ok": True})
+
+
 def test_export_rejects_empty_provenance(tmp_path, layout):
     with pytest.raises(ValueError, match="provenance"):
         export_patient_designs(tmp_path / "P1.json", "P1", [design(layout)], layout, None)
