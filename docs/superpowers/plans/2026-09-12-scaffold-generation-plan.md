@@ -2453,6 +2453,14 @@ def test_export_requires_matching_patient(tmp_path, layout):
                                [design(layout, patient_id="OTHER")], layout, {"ok": True})
 
 
+def test_export_catches_a_foreign_patient_beyond_the_first_design(tmp_path, layout):
+    # No cross-patient pooling: the guard must scan every design, not just the
+    # first, or a foreign design could ride along in a mixed batch.
+    designs = [design(layout), design(layout, patient_id="OTHER")]
+    with pytest.raises(ValueError, match="OTHER"):
+        export_patient_designs(tmp_path / "P1.json", "P1", designs, layout, {"ok": True})
+
+
 def test_export_rejects_empty_provenance(tmp_path, layout):
     with pytest.raises(ValueError, match="provenance"):
         export_patient_designs(tmp_path / "P1.json", "P1", [design(layout)], layout, None)
@@ -2541,6 +2549,10 @@ def export_patient_designs(
     }
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
+    # allow_nan=True matches M2's export, but a NaN/Infinity here would emit the
+    # JS-only literals a strict JSON reader rejects. scrmsd cannot be non-finite
+    # (Task 6's refold raises on non-finite coordinates before scoring) and plddt
+    # is guarded at its source in mean_plddt, so no non-finite value reaches here.
     destination.write_text(
         json.dumps(document, indent=2, sort_keys=True, allow_nan=True) + "\n"
     )
@@ -2552,7 +2564,7 @@ __all__ = ["SCHEMA_VERSION", "export_patient_designs"]
 - [ ] **Step 4: Run the test to verify it passes**
 
 Run: `python -m pytest tests/test_scaffold_export.py -q`
-Expected: PASS (8 tests)
+Expected: PASS (9 tests)
 
 - [ ] **Step 5: Commit**
 
@@ -2923,6 +2935,17 @@ These builders are the only code that touches a GPU or the vendored snapshot. No
 > `if "sequence" not in row: raise ValueError(f"designed row {index} has no 'sequence'")`
 > before `sequence = row["sequence"]`, and add a one-line test. This is the only
 > place the convention is still applied inconsistently.
+
+> **Review carry-over (address while you are already editing `refold.py` to add
+> `esmfold_folder`):** `mean_plddt` parses `float(line[60:66])` with no finiteness
+> check, unlike the coordinate path which now rejects non-finite values. A
+> non-finite B-factor would flow through as a non-finite `plddt` into the export,
+> which serialises it as a JS-only `NaN`/`Infinity` token that strict JSON readers
+> reject. It is the only remaining path by which a non-finite value can reach the
+> export (scrmsd is already guarded). Add `if not math.isfinite(value): raise
+> ValueError(...)` inside `mean_plddt`'s loop (import `math`), and a one-line test
+> with a `NaN` B-factor. Real ESMFold pLDDT is bounded 0-100 so this is defence in
+> depth, but it closes the door the export comment already promises is closed.
 
 Grounding from the vendored snapshot (read these if anything looks off):
 - `vendor/se3_diffusion/experiments/inference_se3_diffusion.py:418` — `Sampler.sample(length)` returns a dict with `prot_traj` and `rigid_0_traj`; `save_traj` (line 236) writes the final state and returns `{"sample_path": ...}`. We call these two directly and deliberately skip the vendored `run_self_consistency`, because M3a scores self-consistency itself with the epitope cassettes fixed.
