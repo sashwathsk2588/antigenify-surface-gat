@@ -42,6 +42,14 @@ def test_rejects_the_wrong_number_of_backbones():
         generate_backbones(120, 2, 1, stingy_generator)
 
 
+def test_rejects_a_backbone_row_without_pdb_text():
+    def keyless_generator(length, samples, seed):
+        return [{"backbone_id": "bb0"}]
+
+    with pytest.raises(ValueError, match="missing the 'pdb_text' key"):
+        generate_backbones(120, 1, 1, keyless_generator)
+
+
 def test_fills_in_a_backbone_id_when_the_generator_omits_one():
     def anonymous_generator(length, samples, seed):
         return [{"pdb_text": fake_backbone_pdb(length)} for _ in range(samples)]

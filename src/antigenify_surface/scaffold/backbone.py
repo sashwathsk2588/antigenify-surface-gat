@@ -30,18 +30,20 @@ def generate_backbones(
         raise ValueError(f"generator returned {len(rows)} backbones, expected {samples}")
     backbones: list[dict[str, Any]] = []
     for index, row in enumerate(rows):
+        # The generator is an out-of-process GPU adapter, so name the offending
+        # backbone rather than surfacing a bare KeyError from inside a batch.
+        if "pdb_text" not in row:
+            raise ValueError(f"backbone {index} is missing the 'pdb_text' key")
         pdb_text = row["pdb_text"]
+        # Prefer the generator's own id in errors: that is what a log grep uses,
+        # whereas the ordinal is only a position within this batch.
+        identifier = row.get("backbone_id") or f"backbone_{index}"
         residues = int(ca_coordinates(pdb_text).shape[0])
         if residues != length:
             raise ValueError(
-                f"backbone {index} has {residues} residues, expected {length}"
+                f"backbone {identifier} has {residues} residues, expected {length}"
             )
-        backbones.append(
-            {
-                "backbone_id": row.get("backbone_id") or f"backbone_{index}",
-                "pdb_text": pdb_text,
-            }
-        )
+        backbones.append({"backbone_id": identifier, "pdb_text": pdb_text})
     return backbones
 
 
