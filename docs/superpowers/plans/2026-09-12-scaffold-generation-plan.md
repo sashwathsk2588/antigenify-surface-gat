@@ -1577,6 +1577,14 @@ def test_rejects_the_wrong_number_of_backbones():
         generate_backbones(120, 2, 1, stingy_generator)
 
 
+def test_rejects_a_backbone_row_without_pdb_text():
+    def keyless_generator(length, samples, seed):
+        return [{"backbone_id": "bb0"}]
+
+    with pytest.raises(ValueError, match="missing the 'pdb_text' key"):
+        generate_backbones(120, 1, 1, keyless_generator)
+
+
 def test_fills_in_a_backbone_id_when_the_generator_omits_one():
     def anonymous_generator(length, samples, seed):
         return [{"pdb_text": fake_backbone_pdb(length)} for _ in range(samples)]
@@ -1628,18 +1636,20 @@ def generate_backbones(
         raise ValueError(f"generator returned {len(rows)} backbones, expected {samples}")
     backbones: list[dict[str, Any]] = []
     for index, row in enumerate(rows):
+        # The generator is an out-of-process GPU adapter, so name the offending
+        # backbone rather than surfacing a bare KeyError from inside a batch.
+        if "pdb_text" not in row:
+            raise ValueError(f"backbone {index} is missing the 'pdb_text' key")
         pdb_text = row["pdb_text"]
+        # Prefer the generator's own id in errors: that is what a log grep uses,
+        # whereas the ordinal is only a position within this batch.
+        identifier = row.get("backbone_id") or f"backbone_{index}"
         residues = int(ca_coordinates(pdb_text).shape[0])
         if residues != length:
             raise ValueError(
-                f"backbone {index} has {residues} residues, expected {length}"
+                f"backbone {identifier} has {residues} residues, expected {length}"
             )
-        backbones.append(
-            {
-                "backbone_id": row.get("backbone_id") or f"backbone_{index}",
-                "pdb_text": pdb_text,
-            }
-        )
+        backbones.append({"backbone_id": identifier, "pdb_text": pdb_text})
     return backbones
 
 
@@ -1649,7 +1659,7 @@ __all__ = ["BackboneGenerator", "generate_backbones"]
 - [ ] **Step 4: Run the test to verify it passes**
 
 Run: `python -m pytest tests/test_scaffold_backbone.py -q`
-Expected: PASS (5 tests)
+Expected: PASS (6 tests)
 
 - [ ] **Step 5: Commit**
 
