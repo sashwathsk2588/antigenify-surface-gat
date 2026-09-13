@@ -1,0 +1,56 @@
+import pytest
+
+from antigenify_surface.scaffold.fakes import fake_backbone_pdb, fake_folder, noisy_folder
+from antigenify_surface.scaffold.geometry import ca_coordinates
+from antigenify_surface.scaffold.refold import mean_plddt, refold
+
+
+def test_refolding_onto_the_same_geometry_scores_near_zero():
+    backbone_ca = ca_coordinates(fake_backbone_pdb(60))
+
+    scored = refold("G" * 60, backbone_ca, fake_folder)
+
+    assert scored["scrmsd"] == pytest.approx(0.0, abs=1e-6)
+    assert scored["plddt"] == 85.0
+    assert scored["refolded_pdb"].startswith("ATOM")
+
+
+def test_a_displaced_refold_scores_above_zero():
+    backbone_ca = ca_coordinates(fake_backbone_pdb(60))
+
+    scored = refold("G" * 60, backbone_ca, noisy_folder(3.0))
+
+    assert scored["scrmsd"] > 2.0
+
+
+def test_a_refold_of_the_wrong_length_is_rejected():
+    backbone_ca = ca_coordinates(fake_backbone_pdb(60))
+
+    def short_folder(sequence):
+        return {"pdb_text": fake_backbone_pdb(59)}
+
+    with pytest.raises(ValueError, match="refolded 59 residues"):
+        refold("G" * 60, backbone_ca, short_folder)
+
+
+def test_a_folder_without_plddt_is_tolerated():
+    backbone_ca = ca_coordinates(fake_backbone_pdb(10))
+
+    def plain_folder(sequence):
+        return {"pdb_text": fake_backbone_pdb(10)}
+
+    assert refold("G" * 10, backbone_ca, plain_folder)["plddt"] is None
+
+
+def test_mean_plddt_averages_the_ca_b_factor_column():
+    pdb = (
+        "ATOM      1  N   ALA A   1       0.000   0.000   0.000  1.00 10.00           N\n"
+        "ATOM      2  CA  ALA A   1       0.000   0.000   0.000  1.00 80.00           C\n"
+        "ATOM      3  CA  GLY A   2       0.000   0.000   0.000  1.00 90.00           C\n"
+    )
+    assert mean_plddt(pdb) == pytest.approx(85.0)
+
+
+def test_mean_plddt_rejects_a_pdb_with_no_ca_atoms():
+    with pytest.raises(ValueError, match="no CA atoms"):
+        mean_plddt("END\n")
