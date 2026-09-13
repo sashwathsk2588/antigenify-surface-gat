@@ -85,3 +85,28 @@ def test_refold_rejects_non_finite_coordinates():
 
     with pytest.raises(ValueError, match="non-finite"):
         refold("GGG", backbone_ca, nan_folder)
+
+
+def test_esmfold_folder_explains_how_to_install_the_extra(monkeypatch):
+    import builtins
+
+    from antigenify_surface.scaffold.refold import esmfold_folder
+
+    real_import = builtins.__import__
+
+    def blocked_import(name, *args, **kwargs):
+        if name == "esm":
+            raise ImportError("no module named esm")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", blocked_import)
+    with pytest.raises(RuntimeError, match="scaffold"):
+        esmfold_folder()
+
+
+def test_mean_plddt_rejects_a_non_finite_b_factor():
+    # ESMFold pLDDT is bounded 0-100, but a garbage B-factor must not flow through
+    # as a non-finite plddt that the export would serialise as an invalid-JSON token.
+    line = "ATOM      2  CA  ALA A   1       0.000   0.000   0.000  1.00   nan           C\n"
+    with pytest.raises(ValueError, match="finite"):
+        mean_plddt(line)

@@ -10,9 +10,12 @@ gated integration test.
 
 from __future__ import annotations
 
+import tempfile
+from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from .geometry import ca_coordinates
+from .vendored import DEFAULT_WEIGHTS, PROTEINMPNN_ROOT, ensure_importable, require
 
 BackboneGenerator = Callable[[int, int, int], Iterable[dict[str, Any]]]
 
@@ -47,4 +50,81 @@ def generate_backbones(
     return backbones
 
 
-__all__ = ["BackboneGenerator", "generate_backbones"]
+def framediff_generator(
+    weights_path: Path | None = None,
+    gpu_id: int | None = None,
+    num_t: int = 500,
+    noise_scale: float = 0.1,
+) -> BackboneGenerator:
+    """Build a backbone generator backed by the vendored FrameDiff sampler (gated).
+
+    Calls the vendored `Sampler.sample` / `save_traj` directly and skips the
+    snapshot's own ProteinMPNN+ESMFold self-consistency loop: M3a runs that itself,
+    with the epitope cassettes fixed.
+    """
+
+    # Cheap path checks first, before sys.path is touched, so an absent tool is a
+    # plain error rather than a half-initialised import state.
+    weights = require(Path(weights_path) if weights_path else DEFAULT_WEIGHTS)
+    root = ensure_importable()
+
+    try:
+        import numpy as np
+        import torch
+        from omegaconf import OmegaConf
+
+        from experiments.inference_se3_diffusion import Sampler
+    except ImportError as error:
+        raise RuntimeError(
+            "the vendored FrameDiff stack is required for backbone generation; "
+            "install the 'scaffold' extra in the HPC environment"
+        ) from error
+
+    # inference.yaml declares `defaults: [base]`, which only hydra resolves, so
+    # merge the two files by hand and drop the key.
+    conf = OmegaConf.merge(
+        OmegaConf.load(root / "config" / "base.yaml"),
+        OmegaConf.load(root / "config" / "inference.yaml"),
+    )
+    OmegaConf.set_struct(conf, False)
+    conf.pop("defaults", None)
+    conf.inference.weights_path = str(weights)
+    conf.inference.pmpnn_dir = str(PROTEINMPNN_ROOT)
+    conf.inference.gpu_id = gpu_id
+    conf.inference.diffusion.num_t = num_t
+    conf.inference.diffusion.noise_scale = noise_scale
+
+    def generate(length: int, samples: int, seed: int) -> list[dict[str, Any]]:
+        with tempfile.TemporaryDirectory() as scratch:
+            run_conf = OmegaConf.create(OmegaConf.to_container(conf, resolve=False))
+            run_conf.inference.seed = seed
+            run_conf.inference.name = f"m3a_len{length}_seed{seed}"
+            run_conf.inference.output_dir = scratch
+            # The vendored sampler seeds its own rng from the config; the diffusion
+            # draws come from torch's global generator, so seed that too.
+            torch.manual_seed(seed)
+            sampler = Sampler(run_conf)
+
+            rows: list[dict[str, Any]] = []
+            for index in range(samples):
+                sample_dir = Path(scratch) / f"sample_{index}"
+                sample_dir.mkdir(parents=True, exist_ok=True)
+                output = sampler.sample(length)
+                paths = sampler.save_traj(
+                    output["prot_traj"],
+                    output["rigid_0_traj"],
+                    np.ones(length),
+                    output_dir=str(sample_dir),
+                )
+                rows.append(
+                    {
+                        "backbone_id": f"bb_len{length}_seed{seed}_{index}",
+                        "pdb_text": Path(paths["sample_path"]).read_text(),
+                    }
+                )
+            return rows
+
+    return generate
+
+
+__all__ = ["BackboneGenerator", "framediff_generator", "generate_backbones"]

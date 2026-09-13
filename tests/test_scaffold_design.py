@@ -164,3 +164,73 @@ def test_the_fake_designer_honours_fixed_positions_like_proteinmpnn(layout):
         assert sequence[segment["epitope_start"]:segment["epitope_end"]] == segment["sequence"]
     for index in layout["designable_positions"]:
         assert sequence[index] == "G"
+
+
+def test_stamping_rejects_a_ligand_bearing_pdb():
+    """Task 11 is where real all-atom PDBs could first reach the stamper.
+
+    A calcium ion's HETATM record carries atom name "CA" too, so it would be
+    read as a residue. `design.py` documents all-atom input as out of scope;
+    this pins that it fails loudly instead of mis-stamping.
+    """
+    config = ScaffoldConfig(n_epitopes=2, flank="AAY", body_per_epitope=25)
+    pool = [epitope("WCDEFGHIK", 0.1), epitope("YLMNPQRST", 0.2)]
+    layout = plan_layout(top_epitopes(pool, 2), config)
+    pdb = fake_backbone_pdb(layout["length"])
+    ion = (
+        "HETATM  999 CA    CA A 999      10.000  10.000  10.000  1.00  0.00          CA"
+    )
+    with pytest.raises(ValueError):
+        stamp_fixed_sequence(pdb + ion + "\n", layout)
+
+
+MPNN_FASTA = """>backbone, score=1.0184, global_score=1.0184, fixed_chains=[], designed_chains=['A'], model_name=v_48_020, git_hash=abc, seed=38
+AAAWCDEFGHIKAAA
+>T=0.1, sample=1, score=0.8123, global_score=0.9001, seq_recovery=0.3333
+GGGWCDEFGHIKGGG
+>T=0.1, sample=2, score=0.7456, global_score=0.8500, seq_recovery=0.4000
+GGAWCDEFGHIKAGG
+"""
+
+
+def test_parse_mpnn_fasta_drops_the_native_record_and_keeps_the_designs():
+    from antigenify_surface.scaffold.design import parse_mpnn_fasta
+
+    designs = parse_mpnn_fasta(MPNN_FASTA)
+
+    assert [d["sequence"] for d in designs] == ["GGGWCDEFGHIKGGG", "GGAWCDEFGHIKAGG"]
+    assert designs[0]["score"] == pytest.approx(0.8123)
+    assert designs[1]["score"] == pytest.approx(0.7456)
+
+
+def test_parse_mpnn_fasta_strips_chain_break_markers():
+    from antigenify_surface.scaffold.design import parse_mpnn_fasta
+
+    text = MPNN_FASTA.replace("GGGWCDEFGHIKGGG", "GGGWCDEF/GHIKGGG")
+    assert parse_mpnn_fasta(text)[0]["sequence"] == "GGGWCDEFGHIKGGG"
+
+
+def test_parse_mpnn_fasta_rejects_a_fasta_with_no_designs():
+    from antigenify_surface.scaffold.design import parse_mpnn_fasta
+
+    with pytest.raises(ValueError, match="no designed sequences"):
+        parse_mpnn_fasta(">backbone, score=1.0\nAAAWCDEFGHIKAAA\n")
+
+
+def test_proteinmpnn_designer_names_the_missing_script(tmp_path):
+    from antigenify_surface.scaffold.design import proteinmpnn_designer
+
+    with pytest.raises(RuntimeError, match="protein_mpnn_run.py"):
+        proteinmpnn_designer(mpnn_dir=tmp_path)
+
+
+def test_design_sequences_rejects_a_row_without_a_sequence(layout):
+    # A real designer row that omits 'sequence' must fail with a named error at the
+    # boundary, like the other adapter boundaries, not a bare KeyError.
+    def keyless_designer(pdb_text, fixed, num_sequences, seed):
+        return [{"score": 1.0}]
+
+    config = ScaffoldConfig(n_epitopes=2, seq_per_sample=1)
+    backbone = {"backbone_id": "bb0", "pdb_text": fake_backbone_pdb(layout["length"])}
+    with pytest.raises(ValueError, match="no 'sequence'"):
+        design_sequences(backbone, layout, config, keyless_designer)

@@ -57,3 +57,19 @@ def test_fills_in_a_backbone_id_when_the_generator_omits_one():
     backbones = generate_backbones(120, 2, 5, anonymous_generator)
 
     assert [b["backbone_id"] for b in backbones] == ["backbone_0", "backbone_1"]
+
+
+def test_framediff_generator_names_the_missing_weights_file(tmp_path):
+    from antigenify_surface.scaffold.backbone import framediff_generator
+
+    missing = tmp_path / "absent_weights.pth"
+    with pytest.raises(RuntimeError, match="absent_weights.pth"):
+        framediff_generator(weights_path=missing)
+
+
+def test_framediff_generator_names_the_missing_weights_file(tmp_path):
+    from antigenify_surface.scaffold.backbone import framediff_generator
+
+    missing = tmp_path / "absent_weights.pth"
+    with pytest.raises(RuntimeError, match="absent_weights.pth"):
+        framediff_generator(weights_path=missing)

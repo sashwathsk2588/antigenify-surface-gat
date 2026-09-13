@@ -11,6 +11,7 @@ gated integration test.
 
 from __future__ import annotations
 
+import math
 from typing import Any, Callable
 
 import numpy as np
@@ -38,7 +39,10 @@ def mean_plddt(pdb_text: str) -> float:
                 f"ATOM record too short to hold a B-factor ({len(line)} chars, "
                 f"need {_BFACTOR_END}): {line!r}"
             )
-        values.append(float(line[60:66]))
+        value = float(line[60:66])
+        if not math.isfinite(value):
+            raise ValueError(f"non-finite pLDDT B-factor {value!r} in: {line!r}")
+        values.append(value)
     if not values:
         raise ValueError("no CA atoms found in PDB text")
     return sum(values) / len(values)
@@ -71,4 +75,37 @@ def refold(sequence: str, backbone_ca: np.ndarray, folder: Folder) -> dict[str, 
     }
 
 
-__all__ = ["Folder", "mean_plddt", "refold"]
+def esmfold_folder(gpu_id: int | None = None, cache_dir: Any = None) -> Folder:
+    """Build an ESMFold folder for self-consistency refolding (gated).
+
+    Loads its own ESMFold weights rather than borrowing the FrameDiff sampler's, so
+    the three adapters stay independent. Both models then sit on the GPU at once; on
+    a tight card, pass `gpu_id` and run the stages on separate devices.
+    """
+
+    try:
+        import esm
+        import torch
+    except ImportError as error:
+        raise RuntimeError(
+            "fair-esm and torch are required for ESMFold refolding; install the "
+            "'scaffold' extra in the HPC environment"
+        ) from error
+
+    if cache_dir is not None:
+        torch.hub.set_dir(str(cache_dir))
+    if torch.cuda.is_available():
+        device = f"cuda:{gpu_id}" if gpu_id is not None else "cuda:0"
+    else:
+        device = "cpu"
+    model = esm.pretrained.esmfold_v1().eval().to(device)
+
+    def fold(sequence: str) -> dict[str, Any]:
+        with torch.no_grad():
+            pdb_text = model.infer_pdb(sequence)
+        return {"pdb_text": pdb_text, "plddt": mean_plddt(pdb_text)}
+
+    return fold
+
+
+__all__ = ["Folder", "esmfold_folder", "mean_plddt", "refold"]

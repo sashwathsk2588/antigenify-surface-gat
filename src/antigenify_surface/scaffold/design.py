@@ -19,10 +19,16 @@ loudly rather than being mis-stamped -- a calcium HETATM, whose atom name is als
 
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from .config import ScaffoldConfig
 from .residues import ONE_LETTER, RESIDUE_ALPHABET, THREE_LETTER
+from .vendored import PROTEINMPNN_ROOT, require
 
 Designer = Callable[[str, dict[str, list[int]], int, int], Iterable[dict[str, Any]]]
 
@@ -99,6 +105,8 @@ def design_sequences(
                     config.design_seed)
     designs: list[dict[str, Any]] = []
     for index, row in enumerate(rows):
+        if "sequence" not in row:
+            raise ValueError(f"designed row {index} has no 'sequence'")
         sequence = row["sequence"]
         if len(sequence) != layout["length"]:
             raise ValueError(
@@ -126,10 +134,96 @@ def design_sequences(
     return designs
 
 
+def parse_mpnn_fasta(text: str) -> list[dict[str, Any]]:
+    """Parse ProteinMPNN's FASTA output, dropping the native record it writes first."""
+
+    records: list[dict[str, Any]] = []
+    for line in text.splitlines():
+        if line.startswith(">"):
+            records.append({"header": line[1:], "sequence": ""})
+        elif line.strip() and records:
+            # '/' marks a chain break in multi-chain output; single-chain scaffolds
+            # have none, but strip it so a stray marker cannot skew the length check.
+            records[-1]["sequence"] += line.strip().replace("/", "")
+    designs = []
+    for record in records[1:]:  # record 0 is the input backbone's native sequence
+        score = None
+        for field in record["header"].split(","):
+            key, _, value = field.partition("=")
+            if key.strip() == "score":
+                score = float(value)
+        designs.append({"sequence": record["sequence"], "score": score})
+    if not designs:
+        raise ValueError("ProteinMPNN output contained no designed sequences")
+    return designs
+
+
+def proteinmpnn_designer(
+    mpnn_dir: Path | None = None,
+    sampling_temp: float = 0.1,
+    device: int | None = None,
+) -> Designer:
+    """Build a designer that shells out to the vendored ProteinMPNN (gated).
+
+    A subprocess, not an import: the snapshot is used exactly as vendored.
+    """
+
+    root = require(Path(mpnn_dir) if mpnn_dir else PROTEINMPNN_ROOT)
+    script = require(root / "protein_mpnn_run.py")
+
+    def design(
+        pdb_text: str,
+        fixed: dict[str, list[int]],
+        num_sequences: int,
+        seed: int,
+    ) -> list[dict[str, Any]]:
+        with tempfile.TemporaryDirectory() as scratch:
+            work = Path(scratch)
+            name = "backbone"
+            (work / f"{name}.pdb").write_text(pdb_text)
+            # ProteinMPNN keys its fixed-position dict by the PDB basename.
+            fixed_path = work / "fixed_positions.jsonl"
+            fixed_path.write_text(json.dumps({name: fixed}) + "\n")
+
+            # Deliberately no --omit_AAs: ProteinMPNN's sampling alphabet is
+            # "ACDEFGHIKLMNPQRSTVWYX" (21 symbols -- X is a real sampleable class),
+            # and its CLI default omits X. `design_sequences` rejects any residue
+            # outside the canonical 20, so if a future change passes --omit_AAs it
+            # MUST keep X in the omit set or valid output will be refused.
+            command = [
+                sys.executable,
+                str(script),
+                "--pdb_path", str(work / f"{name}.pdb"),
+                "--pdb_path_chains", " ".join(sorted(fixed)),
+                "--fixed_positions_jsonl", str(fixed_path),
+                "--out_folder", str(work),
+                "--num_seq_per_target", str(num_sequences),
+                "--sampling_temp", str(sampling_temp),
+                "--seed", str(seed),
+                "--batch_size", "1",
+            ]
+            if device is not None:
+                command += ["--device", str(device)]
+            result = subprocess.run(command, capture_output=True, text=True)
+            if result.returncode != 0:
+                raise RuntimeError(
+                    f"ProteinMPNN failed with exit code {result.returncode}: "
+                    f"{result.stderr.strip()[-2000:]}"
+                )
+            fasta = work / "seqs" / f"{name}.fa"
+            if not fasta.exists():
+                raise RuntimeError(f"ProteinMPNN wrote no sequences to {fasta}")
+            return parse_mpnn_fasta(fasta.read_text())
+
+    return design
+
+
 __all__ = [
     "Designer",
     "design_sequences",
     "fixed_positions",
+    "parse_mpnn_fasta",
+    "proteinmpnn_designer",
     "residue_letters",
     "stamp_fixed_sequence",
 ]
