@@ -1838,7 +1838,15 @@ def mean_plddt(pdb_text: str) -> float:
 def refold(sequence: str, backbone_ca: np.ndarray, folder: Folder) -> dict[str, Any]:
     """Refold a designed sequence and score self-consistency against its backbone."""
 
-    row = folder(sequence)
+    try:
+        row = folder(sequence)
+    except ValueError:
+        raise  # already the boundary's contract type
+    except Exception as error:
+        # A real folder (ESMFold) can raise a CUDA OOM or other RuntimeError at
+        # inference time. Re-raise as ValueError so the pipeline's per-design
+        # handler records one refold failure instead of aborting the whole batch.
+        raise ValueError(f"folder raised {type(error).__name__}: {error}") from error
     # The folder is an out-of-process GPU adapter, so validate its output at the
     # boundary rather than surfacing a bare KeyError downstream.
     if "pdb_text" not in row:
@@ -3112,6 +3120,23 @@ def test_framediff_generator_names_the_missing_weights_file(tmp_path):
     missing = tmp_path / "absent_weights.pth"
     with pytest.raises(RuntimeError, match="absent_weights.pth"):
         framediff_generator(weights_path=missing)
+
+
+def test_framediff_generator_cleans_sys_path_when_the_import_fails():
+    import sys
+
+    from antigenify_surface.scaffold.backbone import framediff_generator
+
+    before = list(sys.path)
+    try:
+        framediff_generator()
+    except RuntimeError:
+        # A failed build (vendored stack absent) must leave sys.path as it was.
+        assert sys.path == before
+        return
+    # On a full GPU environment the build succeeds and legitimately keeps the
+    # vendored root on the path for call-time imports; nothing to assert here.
+    pytest.skip("vendored FrameDiff stack importable; failure-cleanup path not exercised")
 ```
 
 Append to `tests/test_scaffold_design.py`:
@@ -3213,6 +3238,19 @@ def test_mean_plddt_rejects_a_non_finite_b_factor():
     line = "ATOM      2  CA  ALA A   1       0.000   0.000   0.000  1.00   nan           C\n"
     with pytest.raises(ValueError, match="finite"):
         mean_plddt(line)
+
+
+def test_refold_converts_a_non_value_error_from_the_folder():
+    # A real folder can raise a CUDA OOM (RuntimeError); refold must re-raise it as
+    # ValueError so the pipeline's per-design handler catches it rather than letting
+    # it abort the whole patient's batch.
+    backbone_ca = ca_coordinates(fake_backbone_pdb(10))
+
+    def oom_folder(sequence):
+        raise RuntimeError("CUDA out of memory")
+
+    with pytest.raises(ValueError, match="RuntimeError"):
+        refold("G" * 10, backbone_ca, oom_folder)
 ```
 
 - [ ] **Step 2: Run the tests to verify they fail**
@@ -3284,6 +3322,7 @@ __all__ = [
 Add these imports to the top of `src/antigenify_surface/scaffold/backbone.py`:
 
 ```python
+import sys
 import tempfile
 from pathlib import Path
 
@@ -3304,6 +3343,15 @@ def framediff_generator(
     Calls the vendored `Sampler.sample` / `save_traj` directly and skips the
     snapshot's own ProteinMPNN+ESMFold self-consistency loop: M3a runs that itself,
     with the epitope cassettes fixed.
+
+    Known limitation (GPU-only, not reproducible on the laptop): the vendored
+    `Sampler.__init__` unconditionally loads its own ESMFold model
+    (`inference_se3_diffusion.py:125`) even though M3a never calls the
+    self-consistency loop that uses it. On a single-GPU node that dead model sits
+    in memory alongside the one `esmfold_folder` loads for real refolding, and its
+    first-run hub download needs network. Run backbone generation and refolding as
+    separate steps/processes on a tight card, or stub `esm.pretrained.esmfold_v1`
+    around the `Sampler(...)` construction (validate that on the GPU node).
     """
 
     # Cheap path checks first, before sys.path is touched, so an absent tool is a
@@ -3318,9 +3366,16 @@ def framediff_generator(
 
         from experiments.inference_se3_diffusion import Sampler
     except ImportError as error:
+        # ensure_importable prepended the vendored root; a failed import must not
+        # leave it on sys.path shadowing top-level package names (data, model,
+        # config, analysis, experiments) for the rest of the process.
+        if sys.path and sys.path[0] == str(root):
+            sys.path.pop(0)
         raise RuntimeError(
-            "the vendored FrameDiff stack is required for backbone generation; "
-            "install the 'scaffold' extra in the HPC environment"
+            "the vendored FrameDiff stack is required for backbone generation; it "
+            "needs the vendored se3_diffusion environment "
+            "(vendor/se3_diffusion/se3.yml — GPUtil, openfold, biotite, tree, "
+            "pandas), not just the 'scaffold' pip extra"
         ) from error
 
     # inference.yaml declares `defaults: [base]`, which only hydra resolves, so
@@ -3416,11 +3471,17 @@ def parse_mpnn_fasta(text: str) -> list[dict[str, Any]]:
 def proteinmpnn_designer(
     mpnn_dir: Path | None = None,
     sampling_temp: float = 0.1,
-    device: int | None = None,
+    device: int | None = 0,
 ) -> Designer:
     """Build a designer that shells out to the vendored ProteinMPNN (gated).
 
     A subprocess, not an import: the snapshot is used exactly as vendored.
+
+    `device` defaults to 0, not None: omitting `--device` falls back to
+    ProteinMPNN's own CLI default of cuda:1 (`protein_mpnn_run.py:386`), which
+    fails on the common single-GPU allocation where only cuda:0 is visible. Pass a
+    different index for a multi-GPU node. (No subprocess timeout is set; a wedged
+    ProteinMPNN relies on the HPC job walltime to be reaped.)
     """
 
     root = require(Path(mpnn_dir) if mpnn_dir else PROTEINMPNN_ROOT)
@@ -3498,6 +3559,10 @@ def esmfold_folder(gpu_id: int | None = None, cache_dir: Any = None) -> Folder:
     Loads its own ESMFold weights rather than borrowing the FrameDiff sampler's, so
     the three adapters stay independent. Both models then sit on the GPU at once; on
     a tight card, pass `gpu_id` and run the stages on separate devices.
+
+    `cache_dir` sets the process-global torch hub dir; the vendored Sampler also
+    sets it (to its own config default), so if both adapters run in one process
+    point them at the same path to avoid one silently redirecting the other's cache.
     """
 
     try:
@@ -3534,7 +3599,7 @@ __all__ = ["Folder", "esmfold_folder", "mean_plddt", "refold"]
 - [ ] **Step 7: Run the tests to verify they pass**
 
 Run: `python -m pytest tests/test_scaffold_backbone.py tests/test_scaffold_design.py tests/test_scaffold_refold.py -q`
-Expected: PASS (7 + 21 + 11 tests)
+Expected: PASS (8 + 21 + 12 tests)
 
 - [ ] **Step 8: Confirm the package still imports with no GPU stack**
 
