@@ -2243,6 +2243,33 @@ def test_the_record_is_json_serialisable(frozen_paths):
         tool_versions={"esmfold": "esmfold_v1"},
     )
     assert json.loads(json.dumps(record, sort_keys=True))["config"]["flank"] == "AAY"
+
+
+def test_missing_esmfold_tool_version_fails_loudly(frozen_paths):
+    # tool_versions is the only provenance for the ESMFold model, so its absence
+    # must fail loudly rather than produce a record that cannot reproduce the run.
+    with pytest.raises(ValueError, match="esmfold"):
+        freeze_scaffold_inputs(
+            frozen_paths,
+            {"framediff_weights": "paper", "proteinmpnn_weights": "v_48_020"},
+            ScaffoldConfig(),
+            patient_id="P1",
+            pool_sha256="b" * 64,
+            tool_versions={"proteinmpnn": "vendored-snapshot"},
+        )
+
+
+def test_a_non_hex_pool_hash_is_rejected(frozen_paths):
+    # 64 characters but not hex: the error message claims a hex digest, so enforce it.
+    with pytest.raises(ValueError, match="sha256"):
+        freeze_scaffold_inputs(
+            frozen_paths,
+            {"framediff_weights": "paper", "proteinmpnn_weights": "v_48_020"},
+            ScaffoldConfig(),
+            patient_id="P1",
+            pool_sha256="z" * 64,
+            tool_versions={"esmfold": "esmfold_v1"},
+        )
 ```
 
 - [ ] **Step 2: Run the test to verify it fails**
@@ -2272,6 +2299,13 @@ from ..neoantigen.manifest import freeze_inputs
 from .config import ScaffoldConfig
 
 REQUIRED_INPUTS = ("framediff_weights", "proteinmpnn_weights")
+# ESMFold is version-recorded rather than hashed (its weights live in a torch hub
+# cache with no stable local path — see the plan's Deviations note), so
+# tool_versions is the ONLY provenance for the ESMFold model. Make it mandatory,
+# so a record can never silently omit which checkpoint refolded the designs.
+REQUIRED_TOOL_VERSIONS = ("esmfold",)
+
+_HEX_DIGITS = set("0123456789abcdefABCDEF")
 
 
 def freeze_scaffold_inputs(
@@ -2287,9 +2321,18 @@ def freeze_scaffold_inputs(
     missing = [name for name in REQUIRED_INPUTS if name not in paths]
     if missing:
         raise ValueError(f"missing required frozen inputs: {', '.join(missing)}")
-    if not isinstance(pool_sha256, str) or len(pool_sha256) != 64:
+    if not (
+        isinstance(pool_sha256, str)
+        and len(pool_sha256) == 64
+        and all(char in _HEX_DIGITS for char in pool_sha256)
+    ):
         raise ValueError("pool_sha256 must be a 64-character SHA-256 hex digest")
     frozen = freeze_inputs(paths, versions)
+    # After the file hashes are in hand, the record's own completeness contract:
+    # the tools that are version-recorded rather than hashed must be present.
+    missing_tools = [name for name in REQUIRED_TOOL_VERSIONS if not tool_versions.get(name)]
+    if missing_tools:
+        raise ValueError(f"tool_versions must record: {', '.join(missing_tools)}")
     return {
         "created_utc": frozen["created_utc"],
         "inputs": frozen["inputs"],
@@ -2304,13 +2347,13 @@ def freeze_scaffold_inputs(
     }
 
 
-__all__ = ["REQUIRED_INPUTS", "freeze_scaffold_inputs"]
+__all__ = ["REQUIRED_INPUTS", "REQUIRED_TOOL_VERSIONS", "freeze_scaffold_inputs"]
 ```
 
 - [ ] **Step 4: Run the test to verify it passes**
 
 Run: `python -m pytest tests/test_scaffold_provenance.py -q`
-Expected: PASS (5 tests)
+Expected: PASS (7 tests)
 
 - [ ] **Step 5: Commit**
 
