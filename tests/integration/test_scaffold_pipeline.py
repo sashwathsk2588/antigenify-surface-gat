@@ -1,0 +1,202 @@
+import json
+
+import pytest
+
+from antigenify_surface.scaffold.config import ScaffoldConfig
+from antigenify_surface.scaffold.export import export_patient_designs
+from antigenify_surface.scaffold.fakes import (
+    breaking_designer,
+    fake_backbone_generator,
+    fake_designer,
+    fake_folder,
+    noisy_folder,
+)
+from antigenify_surface.scaffold.layout import plan_layout, top_epitopes
+from antigenify_surface.scaffold.pipeline import accepted_designs, run_scaffold_generation
+
+
+def epitope(sequence, rank):
+    return {"patient_id": "P1", "sequence": sequence, "length": len(sequence), "start": 0,
+            "gene": "G", "transcript": "T", "protein_position": 5, "hgvsp": "p.A5W",
+            "vaf": 0.5, "best_allele": "HLA-A*02:01", "score": 0.9, "rank": rank,
+            "wt_sequence": "A" * len(sequence), "wt_rank": rank + 2.0, "agretopicity": 2.0}
+
+
+def pool():
+    return [epitope("WCDEFGHIK", 0.1), epitope("YLMNPQRST", 0.2), epitope("FVWYACDEG", 0.9)]
+
+
+def small_config(**overrides):
+    defaults = dict(n_epitopes=2, flank="AAY", body_per_epitope=25,
+                    samples_per_length=2, seq_per_sample=3, scrmsd_threshold=2.0)
+    return ScaffoldConfig(**{**defaults, **overrides})
+
+
+PROVENANCE = {"inputs": {"framediff_weights": {"sha256": "a" * 64}}}
+
+
+def test_pipeline_runs_the_whole_funnel_with_fake_adapters():
+    config = small_config()
+
+    layout, designs, ledger = run_scaffold_generation(
+        "P1", pool(), config, fake_backbone_generator, fake_designer, fake_folder, PROVENANCE,
+    )
+
+    assert layout["length"] == 100
+    assert ledger["patient_id"] == "P1"
+    assert ledger["epitopes_available"] == 3
+    assert ledger["epitopes_used"] == 2
+    assert ledger["scaffold_length"] == 100
+    assert ledger["backbones_generated"] == 2
+    assert ledger["sequences_designed"] == 6
+    assert ledger["sequences_refolded"] == 6
+    assert ledger["refold_failures"] == 0
+    assert ledger["epitope_preservation_failures"] == 0
+    assert ledger["self_consistency_passes"] == 6
+    assert ledger["designs_accepted"] == 6
+    assert ledger["provenance"] == PROVENANCE
+    assert len(designs) == 6
+    assert len(accepted_designs(designs)) == 6
+    # The funnel reconciles: every designed sequence either refolded or failed.
+    assert (
+        ledger["sequences_designed"]
+        == ledger["sequences_refolded"] + ledger["refold_failures"]
+    )
+
+
+def test_every_accepted_design_carries_its_epitopes_verbatim():
+    config = small_config()
+
+    layout, designs, _ = run_scaffold_generation(
+        "P1", pool(), config, fake_backbone_generator, fake_designer, fake_folder, PROVENANCE,
+    )
+
+    for design in accepted_designs(designs):
+        for segment in layout["segments"]:
+            start, end = segment["epitope_start"], segment["epitope_end"]
+            assert design["sequence"][start:end] == segment["sequence"]
+
+
+def test_the_patient_key_is_on_every_design():
+    _, designs, _ = run_scaffold_generation(
+        "P1", pool(), small_config(), fake_backbone_generator, fake_designer, fake_folder,
+        PROVENANCE,
+    )
+    assert {d["patient_id"] for d in designs} == {"P1"}
+
+
+def test_designs_are_keyed_by_backbone_and_design_index():
+    _, designs, _ = run_scaffold_generation(
+        "P1", pool(), small_config(), fake_backbone_generator, fake_designer, fake_folder,
+        PROVENANCE,
+    )
+    keys = {(d["backbone_id"], d["design_index"]) for d in designs}
+    assert len(keys) == 6
+
+
+def test_a_poorly_refolding_design_is_counted_but_not_accepted():
+    config = small_config()
+
+    _, designs, ledger = run_scaffold_generation(
+        "P1", pool(), config, fake_backbone_generator, fake_designer, noisy_folder(4.0),
+        PROVENANCE,
+    )
+
+    assert ledger["sequences_refolded"] == 6
+    assert ledger["self_consistency_passes"] == 0
+    assert ledger["designs_accepted"] == 0
+    assert ledger["epitope_preservation_failures"] == 0
+    assert accepted_designs(designs) == []
+    assert all(d["scrmsd"] > config.scrmsd_threshold for d in designs)
+
+
+def test_an_altered_epitope_residue_is_counted_and_never_accepted():
+    config = small_config()
+    layout = plan_layout(top_epitopes(pool(), config.n_epitopes), config)
+    corrupt_at = layout["segments"][0]["epitope_start"] + 2
+
+    _, designs, ledger = run_scaffold_generation(
+        "P1", pool(), config, fake_backbone_generator, breaking_designer(corrupt_at),
+        fake_folder, PROVENANCE,
+    )
+
+    assert ledger["epitope_preservation_failures"] == 6
+    assert ledger["self_consistency_passes"] == 6
+    assert ledger["designs_accepted"] == 0
+    assert accepted_designs(designs) == []
+    assert designs[0]["epitope_violations"][0]["index"] == 0
+
+
+def test_a_refold_failure_is_recorded_not_aborted():
+    # On the real path ESMFold can produce a degenerate structure; refold() then
+    # raises. One such design must be recorded as a non-accepted refold failure,
+    # not abort the whole patient's batch, and the funnel must still reconcile.
+    config = small_config(samples_per_length=1, seq_per_sample=2)
+
+    def failing_folder(sequence):
+        raise ValueError("simulated ESMFold failure")
+
+    _, designs, ledger = run_scaffold_generation(
+        "P1", pool(), config, fake_backbone_generator, fake_designer, failing_folder,
+        PROVENANCE,
+    )
+
+    assert ledger["sequences_designed"] == 2
+    assert ledger["sequences_refolded"] == 0
+    assert ledger["refold_failures"] == 2
+    assert ledger["designs_accepted"] == 0
+    assert accepted_designs(designs) == []
+    assert len(designs) == 2  # the whole funnel is still recorded
+    assert designs[0]["scrmsd"] is None
+    assert designs[0]["accepted"] is False
+    assert designs[0]["epitopes_preserved"] is True  # preservation is independent of refold
+    assert "simulated ESMFold failure" in designs[0]["refold_error"]
+    # fake_designer preserves the epitopes, so a refold failure is not a
+    # preservation failure.
+    assert ledger["epitope_preservation_failures"] == 0
+
+
+def test_pdbs_are_written_and_referenced_when_a_directory_is_given(tmp_path):
+    _, designs, _ = run_scaffold_generation(
+        "P1", pool(), small_config(samples_per_length=1, seq_per_sample=1),
+        fake_backbone_generator, fake_designer, fake_folder, PROVENANCE, pdb_dir=tmp_path,
+    )
+
+    design = designs[0]
+    assert (tmp_path / design["backbone_pdb"]).exists()
+    assert (tmp_path / design["refolded_pdb"]).exists()
+    assert design["backbone_pdb"].startswith("P1/")
+
+
+def test_no_pdbs_are_written_without_a_directory():
+    _, designs, _ = run_scaffold_generation(
+        "P1", pool(), small_config(), fake_backbone_generator, fake_designer, fake_folder,
+        PROVENANCE,
+    )
+    assert designs[0]["backbone_pdb"] is None
+    assert designs[0]["refolded_pdb"] is None
+
+
+def test_a_pool_smaller_than_n_fails_before_any_gpu_work():
+    def exploding_generator(length, samples, seed):
+        raise AssertionError("the generator must not be called for an unusable pool")
+
+    with pytest.raises(ValueError, match="needs 5"):
+        run_scaffold_generation(
+            "P1", pool(), small_config(n_epitopes=5), exploding_generator, fake_designer,
+            fake_folder, PROVENANCE,
+        )
+
+
+def test_the_pipeline_output_exports_cleanly(tmp_path):
+    layout, designs, _ = run_scaffold_generation(
+        "P1", pool(), small_config(), fake_backbone_generator, fake_designer, fake_folder,
+        PROVENANCE,
+    )
+    path = tmp_path / "P1.json"
+
+    export_patient_designs(path, "P1", designs, layout, PROVENANCE)
+
+    data = json.loads(path.read_text())
+    assert data["design_count"] == 6
+    assert data["accepted_count"] == 6
