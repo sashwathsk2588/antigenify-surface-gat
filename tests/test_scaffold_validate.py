@@ -72,6 +72,23 @@ def test_a_wrong_length_design_is_rejected_not_sliced(layout):
         epitope_preservation("G" * (layout["length"] - 1), layout)
 
 
+def test_all_altered_epitopes_are_recorded_in_segment_order(layout):
+    # epitope_violations is what the export carries and a researcher reads on
+    # rejection, so a design that breaks two epitopes must record both, in order.
+    seg0, seg1 = layout["segments"][0], layout["segments"][1]
+    broken = faithful_sequence(layout)
+    broken = mutate(broken, seg0["epitope_start"] + 1, "P")
+    broken = mutate(broken, seg1["epitope_start"] + 1, "P")
+
+    result = epitope_preservation(broken, layout)
+
+    assert result["preserved"] is False
+    assert [v["index"] for v in result["violations"]] == [0, 1]
+    assert result["violations"][0]["expected"] == seg0["sequence"]
+    assert result["violations"][1]["expected"] == seg1["sequence"]
+    assert all(v["observed"] != v["expected"] for v in result["violations"])
+
+
 def test_an_altered_flank_does_not_hide_as_an_epitope_failure(layout):
     segment = layout["segments"][0]
     broken = mutate(faithful_sequence(layout), segment["cassette_start"], "P")
