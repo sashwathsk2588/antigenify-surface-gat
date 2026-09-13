@@ -65,11 +65,3 @@ def test_framediff_generator_names_the_missing_weights_file(tmp_path):
     missing = tmp_path / "absent_weights.pth"
     with pytest.raises(RuntimeError, match="absent_weights.pth"):
         framediff_generator(weights_path=missing)
-
-
-def test_framediff_generator_names_the_missing_weights_file(tmp_path):
-    from antigenify_surface.scaffold.backbone import framediff_generator
-
-    missing = tmp_path / "absent_weights.pth"
-    with pytest.raises(RuntimeError, match="absent_weights.pth"):
-        framediff_generator(weights_path=missing)
