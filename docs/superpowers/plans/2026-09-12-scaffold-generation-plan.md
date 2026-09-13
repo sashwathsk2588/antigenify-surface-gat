@@ -67,11 +67,17 @@ A **backbone** dict: `{"backbone_id": str, "pdb_text": str}`.
 A **design** dict, after validation:
 ```python
 {"patient_id": str, "backbone_id": str, "design_index": int, "sequence": str,
- "mpnn_score": float | None, "plddt": float | None, "scrmsd": float,
+ "mpnn_score": float | None, "plddt": float | None, "scrmsd": float | None,
  "epitopes_preserved": bool, "epitope_violations": list[dict], "flanks_preserved": bool,
  "self_consistent": bool, "accepted": bool,
  "backbone_pdb": str | None, "refolded_pdb": str | None}
 ```
+A **refold-failure** record (Task 10, when the injected folder's output is
+degenerate) has the same keys with `scrmsd=None`, `plddt=None`,
+`self_consistent=False`, `accepted=False`, `refolded_pdb=None`, plus one extra
+key `"refold_error": str`. It is still recorded so the funnel reconciles
+(`sequences_designed == sequences_refolded + refold_failures`); a consumer that
+compares `scrmsd` numerically must therefore skip records whose `scrmsd is None`.
 
 The three **injected adapter** signatures (plain callables, no classes):
 ```python
@@ -2652,12 +2658,18 @@ def test_pipeline_runs_the_whole_funnel_with_fake_adapters():
     assert ledger["backbones_generated"] == 2
     assert ledger["sequences_designed"] == 6
     assert ledger["sequences_refolded"] == 6
+    assert ledger["refold_failures"] == 0
     assert ledger["epitope_preservation_failures"] == 0
     assert ledger["self_consistency_passes"] == 6
     assert ledger["designs_accepted"] == 6
     assert ledger["provenance"] == PROVENANCE
     assert len(designs) == 6
     assert len(accepted_designs(designs)) == 6
+    # The funnel reconciles: every designed sequence either refolded or failed.
+    assert (
+        ledger["sequences_designed"]
+        == ledger["sequences_refolded"] + ledger["refold_failures"]
+    )
 
 
 def test_every_accepted_design_carries_its_epitopes_verbatim():
@@ -2721,6 +2733,35 @@ def test_an_altered_epitope_residue_is_counted_and_never_accepted():
     assert ledger["designs_accepted"] == 0
     assert accepted_designs(designs) == []
     assert designs[0]["epitope_violations"][0]["index"] == 0
+
+
+def test_a_refold_failure_is_recorded_not_aborted():
+    # On the real path ESMFold can produce a degenerate structure; refold() then
+    # raises. One such design must be recorded as a non-accepted refold failure,
+    # not abort the whole patient's batch, and the funnel must still reconcile.
+    config = small_config(samples_per_length=1, seq_per_sample=2)
+
+    def failing_folder(sequence):
+        raise ValueError("simulated ESMFold failure")
+
+    _, designs, ledger = run_scaffold_generation(
+        "P1", pool(), config, fake_backbone_generator, fake_designer, failing_folder,
+        PROVENANCE,
+    )
+
+    assert ledger["sequences_designed"] == 2
+    assert ledger["sequences_refolded"] == 0
+    assert ledger["refold_failures"] == 2
+    assert ledger["designs_accepted"] == 0
+    assert accepted_designs(designs) == []
+    assert len(designs) == 2  # the whole funnel is still recorded
+    assert designs[0]["scrmsd"] is None
+    assert designs[0]["accepted"] is False
+    assert designs[0]["epitopes_preserved"] is True  # preservation is independent of refold
+    assert "simulated ESMFold failure" in designs[0]["refold_error"]
+    # fake_designer preserves the epitopes, so a refold failure is not a
+    # preservation failure.
+    assert ledger["epitope_preservation_failures"] == 0
 
 
 def test_pdbs_are_written_and_referenced_when_a_directory_is_given(tmp_path):
@@ -2800,7 +2841,7 @@ from .design import Designer, design_sequences
 from .geometry import ca_coordinates
 from .layout import plan_layout, top_epitopes
 from .refold import Folder, refold
-from .validate import evaluate_design
+from .validate import epitope_preservation, evaluate_design, flanks_preserved
 
 
 def accepted_designs(designs: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -2832,6 +2873,10 @@ def run_scaffold_generation(
         "backbones_generated": 0,
         "sequences_designed": 0,
         "sequences_refolded": 0,
+        # A folder that returns a degenerate structure fails one design, not the
+        # batch; counted here so sequences_designed == sequences_refolded +
+        # refold_failures always holds.
+        "refold_failures": 0,
         # Counted apart: an altered epitope is a hard failure of the immutability
         # guarantee, while a high scRMSD is an ordinary designability outcome.
         "epitope_preservation_failures": 0,
@@ -2862,7 +2907,35 @@ def run_scaffold_generation(
 
         for design in design_sequences(backbone, layout, config, designer):
             ledger["sequences_designed"] += 1
-            scored = refold(design["sequence"], backbone_ca, folder)
+            try:
+                scored = refold(design["sequence"], backbone_ca, folder)
+            except ValueError as error:
+                # A degenerate refold (non-finite coordinates, wrong length) must
+                # fail this one design, not abort the patient's batch. Record it as
+                # a non-accepted refold failure — with scrmsd None, not inf, so the
+                # export never carries a non-finite number — so the funnel still
+                # reconciles. Epitope preservation is independent of refolding, so
+                # it is still reported.
+                preservation = epitope_preservation(design["sequence"], layout)
+                record = {
+                    **design,
+                    "patient_id": patient_id,
+                    "scrmsd": None,
+                    "plddt": None,
+                    "epitopes_preserved": preservation["preserved"],
+                    "epitope_violations": preservation["violations"],
+                    "flanks_preserved": flanks_preserved(design["sequence"], layout),
+                    "self_consistent": False,
+                    "accepted": False,
+                    "refold_error": str(error),
+                    "backbone_pdb": backbone_reference,
+                    "refolded_pdb": None,
+                }
+                ledger["refold_failures"] += 1
+                if not record["epitopes_preserved"]:
+                    ledger["epitope_preservation_failures"] += 1
+                designs.append(record)
+                continue
             ledger["sequences_refolded"] += 1
 
             refold_reference = None
@@ -2898,7 +2971,7 @@ __all__ = ["accepted_designs", "run_scaffold_generation"]
 - [ ] **Step 4: Run the test to verify it passes**
 
 Run: `python -m pytest tests/integration/test_scaffold_pipeline.py -q`
-Expected: PASS (10 tests)
+Expected: PASS (11 tests)
 
 - [ ] **Step 5: Run the whole suite to confirm nothing regressed**
 
