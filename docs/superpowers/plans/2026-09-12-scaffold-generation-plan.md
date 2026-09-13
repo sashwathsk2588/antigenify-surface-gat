@@ -2764,6 +2764,70 @@ def test_a_refold_failure_is_recorded_not_aborted():
     assert ledger["epitope_preservation_failures"] == 0
 
 
+def test_a_mixed_batch_reconciles_across_all_three_outcomes():
+    # accept + scRMSD-reject + refold-failure in one run: the per-design continue
+    # and the ledger increments must interact correctly, not just in all-pass or
+    # all-fail runs. fake_designer produces identical sequences, so the folder is
+    # stateful (keyed on call order) to give each design a different outcome.
+    config = small_config(samples_per_length=1, seq_per_sample=3)
+    calls = {"n": 0}
+
+    def mixed_folder(sequence):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise ValueError("simulated ESMFold failure")
+        if calls["n"] == 2:
+            return noisy_folder(4.0)(sequence)
+        return fake_folder(sequence)
+
+    _, designs, ledger = run_scaffold_generation(
+        "P1", pool(), config, fake_backbone_generator, fake_designer, mixed_folder, PROVENANCE,
+    )
+
+    assert ledger["sequences_designed"] == 3
+    assert ledger["sequences_refolded"] == 2
+    assert ledger["refold_failures"] == 1
+    assert ledger["self_consistency_passes"] == 1
+    assert ledger["designs_accepted"] == 1
+    assert ledger["sequences_designed"] == ledger["sequences_refolded"] + ledger["refold_failures"]
+    assert len(designs) == 3
+    assert len(accepted_designs(designs)) == 1
+
+
+def test_refold_failure_and_normal_records_share_a_key_set():
+    # The two record-construction paths (evaluate_design vs the failure literal)
+    # must not drift: the export and any consumer iterate designs uniformly.
+    config = small_config(samples_per_length=1, seq_per_sample=1)
+    _, normal, _ = run_scaffold_generation(
+        "P1", pool(), config, fake_backbone_generator, fake_designer, fake_folder, PROVENANCE,
+    )
+
+    def failing_folder(sequence):
+        raise ValueError("simulated ESMFold failure")
+
+    _, failed, _ = run_scaffold_generation(
+        "P1", pool(), config, fake_backbone_generator, fake_designer, failing_folder, PROVENANCE,
+    )
+    assert set(failed[0]) - set(normal[0]) == {"refold_error"}
+    assert set(normal[0]) - set(failed[0]) == set()
+
+
+def test_a_refold_failure_still_references_its_backbone_pdb(tmp_path):
+    config = small_config(samples_per_length=1, seq_per_sample=1)
+
+    def failing_folder(sequence):
+        raise ValueError("simulated ESMFold failure")
+
+    _, designs, _ = run_scaffold_generation(
+        "P1", pool(), config, fake_backbone_generator, fake_designer, failing_folder,
+        PROVENANCE, pdb_dir=tmp_path,
+    )
+    design = designs[0]
+    assert design["backbone_pdb"] is not None
+    assert (tmp_path / design["backbone_pdb"]).exists()
+    assert design["refolded_pdb"] is None
+
+
 def test_pdbs_are_written_and_referenced_when_a_directory_is_given(tmp_path):
     _, designs, _ = run_scaffold_generation(
         "P1", pool(), small_config(samples_per_length=1, seq_per_sample=1),
@@ -2971,7 +3035,7 @@ __all__ = ["accepted_designs", "run_scaffold_generation"]
 - [ ] **Step 4: Run the test to verify it passes**
 
 Run: `python -m pytest tests/integration/test_scaffold_pipeline.py -q`
-Expected: PASS (11 tests)
+Expected: PASS (14 tests)
 
 - [ ] **Step 5: Run the whole suite to confirm nothing regressed**
 
