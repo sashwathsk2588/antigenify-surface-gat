@@ -264,3 +264,75 @@ def test_the_pipeline_output_exports_cleanly(tmp_path):
     data = json.loads(path.read_text())
     assert data["design_count"] == 6
     assert data["accepted_count"] == 6
+
+
+@pytest.mark.integration
+def test_scaffold_generation_with_the_real_vendored_stack(tmp_path):
+    """Gated: needs the vendored FrameDiff/ProteinMPNN snapshot, ESMFold, and a GPU.
+
+    Fails loudly (never skips) once RUN_SCAFFOLD=1 says the stack was requested.
+    """
+    import os
+    from pathlib import Path
+
+    if os.environ.get("RUN_SCAFFOLD") != "1":
+        pytest.skip("set RUN_SCAFFOLD=1 to run the real FrameDiff/ProteinMPNN/ESMFold path")
+
+    from antigenify_surface.scaffold.backbone import framediff_generator
+    from antigenify_surface.scaffold.design import proteinmpnn_designer
+    from antigenify_surface.scaffold.provenance import freeze_scaffold_inputs
+    from antigenify_surface.scaffold.refold import esmfold_folder
+    from antigenify_surface.scaffold.vendored import (
+        DEFAULT_WEIGHTS,
+        PROTEINMPNN_ROOT,
+        SE3_ROOT,
+    )
+
+    weights = Path(os.environ.get("ANTIGENIFY_FRAMEDIFF_WEIGHTS", str(DEFAULT_WEIGHTS)))
+    missing = [str(p) for p in (SE3_ROOT, PROTEINMPNN_ROOT, weights) if not p.exists()]
+    if missing:
+        pytest.fail(
+            "RUN_SCAFFOLD=1 but the vendored stack is missing: " + ", ".join(missing),
+            pytrace=False,
+        )
+
+    try:
+        generator = framediff_generator(weights_path=weights, num_t=100)
+        designer = proteinmpnn_designer()
+        folder = esmfold_folder(cache_dir=tmp_path / "torch_hub")
+    except RuntimeError as error:
+        pytest.fail(f"RUN_SCAFFOLD=1 but the real stack is unusable: {error}", pytrace=False)
+
+    mpnn_weights = PROTEINMPNN_ROOT / "vanilla_model_weights" / "v_48_020.pt"
+    provenance = freeze_scaffold_inputs(
+        {"framediff_weights": weights, "proteinmpnn_weights": mpnn_weights},
+        {"framediff_weights": "vendored-best_weights", "proteinmpnn_weights": "v_48_020"},
+        small_config(samples_per_length=1, seq_per_sample=2),
+        patient_id="P1",
+        pool_sha256="0" * 64,
+        tool_versions={"esmfold": "esmfold_v1", "proteinmpnn": "vendored-snapshot"},
+    )
+
+    config = small_config(samples_per_length=1, seq_per_sample=2)
+    layout, designs, ledger = run_scaffold_generation(
+        "P1", pool(), config, generator, designer, folder, provenance, pdb_dir=tmp_path,
+    )
+
+    # Software guarantees: the funnel ran, and ProteinMPNN honoured every fixed
+    # position, so no epitope was altered.
+    assert ledger["backbones_generated"] == 1
+    assert ledger["sequences_designed"] == 2
+    assert ledger["sequences_refolded"] == 2
+    assert ledger["epitope_preservation_failures"] == 0
+    for design in designs:
+        for segment in layout["segments"]:
+            start, end = segment["epitope_start"], segment["epitope_end"]
+            assert design["sequence"][start:end] == segment["sequence"]
+
+    # The designable yield is a scientific outcome of the run, reported and not
+    # asserted at a fixed level; a 2-sequence smoke run cannot establish one.
+    print(
+        f"real-stack yield: {ledger['designs_accepted']}/{ledger['sequences_designed']} "
+        f"accepted at scRMSD <= {config.scrmsd_threshold}; "
+        f"scRMSD values {[round(d['scrmsd'], 2) for d in designs]}"
+    )
