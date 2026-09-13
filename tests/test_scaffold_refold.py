@@ -54,3 +54,34 @@ def test_mean_plddt_averages_the_ca_b_factor_column():
 def test_mean_plddt_rejects_a_pdb_with_no_ca_atoms():
     with pytest.raises(ValueError, match="no CA atoms"):
         mean_plddt("END\n")
+
+
+def test_mean_plddt_rejects_a_truncated_record():
+    # 60 chars: past ca_coordinates' 54-char guard but short of the B-factor field.
+    with pytest.raises(ValueError, match="too short"):
+        mean_plddt("ATOM      2  CA  ALA A   1       0.000   0.000   0.000  1.00\n")
+
+
+def test_refold_rejects_a_folder_without_pdb_text():
+    backbone_ca = ca_coordinates(fake_backbone_pdb(3))
+    with pytest.raises(ValueError, match="no 'pdb_text'"):
+        refold("GGG", backbone_ca, lambda sequence: {"plddt": 50.0})
+
+
+def test_refold_rejects_non_finite_coordinates():
+    # ESMFold can emit NaN coordinates for a hard sequence; left unguarded they
+    # reach aligned_rmsd's SVD as a cryptic LinAlgError.
+    backbone_ca = ca_coordinates(fake_backbone_pdb(3))
+
+    def nan_folder(sequence):
+        lines = []
+        for index in range(3):
+            x = "nan" if index == 0 else f"{float(index):.3f}"
+            lines.append(
+                f"ATOM  {index + 1:>5}  CA  ALA A{index + 1:>4}    "
+                f"{x:>8}{0.0:8.3f}{0.0:8.3f}  1.00 85.00           C"
+            )
+        return {"pdb_text": "\n".join(lines) + "\n"}
+
+    with pytest.raises(ValueError, match="non-finite"):
+        refold("GGG", backbone_ca, nan_folder)
