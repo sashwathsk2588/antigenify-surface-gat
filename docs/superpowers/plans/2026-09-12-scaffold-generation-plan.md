@@ -1739,6 +1739,37 @@ def test_mean_plddt_averages_the_ca_b_factor_column():
 def test_mean_plddt_rejects_a_pdb_with_no_ca_atoms():
     with pytest.raises(ValueError, match="no CA atoms"):
         mean_plddt("END\n")
+
+
+def test_mean_plddt_rejects_a_truncated_record():
+    # 60 chars: past ca_coordinates' 54-char guard but short of the B-factor field.
+    with pytest.raises(ValueError, match="too short"):
+        mean_plddt("ATOM      2  CA  ALA A   1       0.000   0.000   0.000  1.00\n")
+
+
+def test_refold_rejects_a_folder_without_pdb_text():
+    backbone_ca = ca_coordinates(fake_backbone_pdb(3))
+    with pytest.raises(ValueError, match="no 'pdb_text'"):
+        refold("GGG", backbone_ca, lambda sequence: {"plddt": 50.0})
+
+
+def test_refold_rejects_non_finite_coordinates():
+    # ESMFold can emit NaN coordinates for a hard sequence; left unguarded they
+    # reach aligned_rmsd's SVD as a cryptic LinAlgError.
+    backbone_ca = ca_coordinates(fake_backbone_pdb(3))
+
+    def nan_folder(sequence):
+        lines = []
+        for index in range(3):
+            x = "nan" if index == 0 else f"{float(index):.3f}"
+            lines.append(
+                f"ATOM  {index + 1:>5}  CA  ALA A{index + 1:>4}    "
+                f"{x:>8}{0.0:8.3f}{0.0:8.3f}  1.00 85.00           C"
+            )
+        return {"pdb_text": "\n".join(lines) + "\n"}
+
+    with pytest.raises(ValueError, match="non-finite"):
+        refold("GGG", backbone_ca, nan_folder)
 ```
 
 - [ ] **Step 2: Run the test to verify it fails**
@@ -1773,14 +1804,26 @@ from .geometry import aligned_rmsd, ca_coordinates
 Folder = Callable[[str], dict[str, Any]]
 
 
+# pLDDT lands in the B-factor field, columns 61-66 (0-based [60:66]), so a record
+# shorter than 66 chars cannot hold one.
+_BFACTOR_END = 66
+
+
 def mean_plddt(pdb_text: str) -> float:
     """Mean CA B-factor, which is where ESMFold writes pLDDT (0-100)."""
 
-    values = [
-        float(line[60:66])
-        for line in pdb_text.splitlines()
-        if line[:6].strip() == "ATOM" and line[12:16].strip() == "CA"
-    ]
+    values = []
+    for line in pdb_text.splitlines():
+        if not (line[:6].strip() == "ATOM" and line[12:16].strip() == "CA"):
+            continue
+        # ca_coordinates only guards to column 54; a record truncated between 54
+        # and 66 would otherwise die in float() with an empty string.
+        if len(line) < _BFACTOR_END:
+            raise ValueError(
+                f"ATOM record too short to hold a B-factor ({len(line)} chars, "
+                f"need {_BFACTOR_END}): {line!r}"
+            )
+        values.append(float(line[60:66]))
     if not values:
         raise ValueError("no CA atoms found in PDB text")
     return sum(values) / len(values)
@@ -1790,12 +1833,22 @@ def refold(sequence: str, backbone_ca: np.ndarray, folder: Folder) -> dict[str, 
     """Refold a designed sequence and score self-consistency against its backbone."""
 
     row = folder(sequence)
+    # The folder is an out-of-process GPU adapter, so validate its output at the
+    # boundary rather than surfacing a bare KeyError downstream.
+    if "pdb_text" not in row:
+        raise ValueError("folder returned no 'pdb_text'")
     refolded_ca = ca_coordinates(row["pdb_text"])
     if refolded_ca.shape[0] != backbone_ca.shape[0]:
         raise ValueError(
             f"folder refolded {refolded_ca.shape[0]} residues, backbone has "
             f"{backbone_ca.shape[0]}"
         )
+    # ESMFold can return non-finite coordinates for a hard sequence. Left alone
+    # those reach aligned_rmsd's SVD as a cryptic LinAlgError; raise a clear error
+    # at the boundary so the pipeline (Task 10) records a per-design refold failure
+    # instead of aborting the patient's batch.
+    if not np.isfinite(refolded_ca).all():
+        raise ValueError("folder returned non-finite coordinates")
     return {
         "scrmsd": aligned_rmsd(refolded_ca, backbone_ca),
         "plddt": row.get("plddt"),
@@ -1809,7 +1862,7 @@ __all__ = ["Folder", "mean_plddt", "refold"]
 - [ ] **Step 4: Run the test to verify it passes**
 
 Run: `python -m pytest tests/test_scaffold_refold.py -q`
-Expected: PASS (6 tests)
+Expected: PASS (9 tests)
 
 - [ ] **Step 5: Commit**
 
@@ -2454,6 +2507,18 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 ## Task 10: Pipeline — wiring and the funnel ledger
 
+> **Review carry-over (address when implementing this task):** `refold` now raises
+> a named `ValueError` when the folder returns no `pdb_text`, a wrong-length
+> structure, or non-finite coordinates (ESMFold can emit NaN for a hard sequence —
+> verified it surfaces as a `LinAlgError` from the RMSD SVD otherwise, NOT a silent
+> rejection as an earlier note wrongly assumed). With the fake folders this never
+> fires, but on the real path it can, so the per-design loop below must catch a
+> refold-stage `ValueError`, record that design as a non-accepted refold failure,
+> and increment a `refold_failures` ledger counter — one degenerate design must not
+> abort a whole patient's batch. Wire this in when writing `pipeline.py`; the fake
+> pipeline tests keep `refold_failures == 0`. (The exact ledger/record shape is
+> settled at dispatch time.)
+
 **Files:**
 - Create: `src/antigenify_surface/scaffold/pipeline.py`
 - Test: `tests/integration/test_scaffold_pipeline.py` (wiring tests now; the gated real-tool test is added in Task 12, matching how `tests/integration/test_neo_pipeline.py` holds both)
@@ -2788,6 +2853,16 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 - Test: `tests/test_scaffold_backbone.py`, `tests/test_scaffold_design.py`, `tests/test_scaffold_refold.py` (append)
 
 These builders are the only code that touches a GPU or the vendored snapshot. Nothing in them may import `torch`, `esm`, `omegaconf`, or the vendored modules at module import time — only inside the builder function — so the package still imports on the laptop. What *is* unit-testable here, and must be tested: the actionable error when a tool is absent, and the pure ProteinMPNN FASTA parser.
+
+> **Review carry-over (address while you are already editing `design.py`):**
+> `design_sequences` reads `row["sequence"]` with a bare subscript, so a designer
+> row that omits the key raises a bare `KeyError` instead of the named `ValueError`
+> the rest of the package uses at adapter boundaries (`load_epitope_pool`,
+> `generate_backbones`, `refold`). Since `parse_mpnn_fasta` here is what actually
+> produces those rows for the real designer, harden the access at the same time:
+> `if "sequence" not in row: raise ValueError(f"designed row {index} has no 'sequence'")`
+> before `sequence = row["sequence"]`, and add a one-line test. This is the only
+> place the convention is still applied inconsistently.
 
 Grounding from the vendored snapshot (read these if anything looks off):
 - `vendor/se3_diffusion/experiments/inference_se3_diffusion.py:418` — `Sampler.sample(length)` returns a dict with `prot_traj` and `rigid_0_traj`; `save_traj` (line 236) writes the final state and returns `{"sample_path": ...}`. We call these two directly and deliberately skip the vendored `run_self_consistency`, because M3a scores self-consistency itself with the epitope cassettes fixed.
