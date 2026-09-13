@@ -65,3 +65,20 @@ def test_framediff_generator_names_the_missing_weights_file(tmp_path):
     missing = tmp_path / "absent_weights.pth"
     with pytest.raises(RuntimeError, match="absent_weights.pth"):
         framediff_generator(weights_path=missing)
+
+
+def test_framediff_generator_cleans_sys_path_when_the_import_fails():
+    import sys
+
+    from antigenify_surface.scaffold.backbone import framediff_generator
+
+    before = list(sys.path)
+    try:
+        framediff_generator()
+    except RuntimeError:
+        # A failed build (vendored stack absent) must leave sys.path as it was.
+        assert sys.path == before
+        return
+    # On a full GPU environment the build succeeds and legitimately keeps the
+    # vendored root on the path for call-time imports; nothing to assert here.
+    pytest.skip("vendored FrameDiff stack importable; failure-cleanup path not exercised")

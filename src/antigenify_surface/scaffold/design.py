@@ -161,11 +161,17 @@ def parse_mpnn_fasta(text: str) -> list[dict[str, Any]]:
 def proteinmpnn_designer(
     mpnn_dir: Path | None = None,
     sampling_temp: float = 0.1,
-    device: int | None = None,
+    device: int | None = 0,
 ) -> Designer:
     """Build a designer that shells out to the vendored ProteinMPNN (gated).
 
     A subprocess, not an import: the snapshot is used exactly as vendored.
+
+    `device` defaults to 0, not None: omitting `--device` falls back to
+    ProteinMPNN's own CLI default of cuda:1 (`protein_mpnn_run.py:386`), which
+    fails on the common single-GPU allocation where only cuda:0 is visible. Pass a
+    different index for a multi-GPU node. (No subprocess timeout is set; a wedged
+    ProteinMPNN relies on the HPC job walltime to be reaped.)
     """
 
     root = require(Path(mpnn_dir) if mpnn_dir else PROTEINMPNN_ROOT)

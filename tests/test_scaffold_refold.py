@@ -110,3 +110,16 @@ def test_mean_plddt_rejects_a_non_finite_b_factor():
     line = "ATOM      2  CA  ALA A   1       0.000   0.000   0.000  1.00   nan           C\n"
     with pytest.raises(ValueError, match="finite"):
         mean_plddt(line)
+
+
+def test_refold_converts_a_non_value_error_from_the_folder():
+    # A real folder can raise a CUDA OOM (RuntimeError); refold must re-raise it as
+    # ValueError so the pipeline's per-design handler catches it rather than letting
+    # it abort the whole patient's batch.
+    backbone_ca = ca_coordinates(fake_backbone_pdb(10))
+
+    def oom_folder(sequence):
+        raise RuntimeError("CUDA out of memory")
+
+    with pytest.raises(ValueError, match="RuntimeError"):
+        refold("G" * 10, backbone_ca, oom_folder)

@@ -51,7 +51,15 @@ def mean_plddt(pdb_text: str) -> float:
 def refold(sequence: str, backbone_ca: np.ndarray, folder: Folder) -> dict[str, Any]:
     """Refold a designed sequence and score self-consistency against its backbone."""
 
-    row = folder(sequence)
+    try:
+        row = folder(sequence)
+    except ValueError:
+        raise  # already the boundary's contract type
+    except Exception as error:
+        # A real folder (ESMFold) can raise a CUDA OOM or other RuntimeError at
+        # inference time. Re-raise as ValueError so the pipeline's per-design
+        # handler records one refold failure instead of aborting the whole batch.
+        raise ValueError(f"folder raised {type(error).__name__}: {error}") from error
     # The folder is an out-of-process GPU adapter, so validate its output at the
     # boundary rather than surfacing a bare KeyError downstream.
     if "pdb_text" not in row:
@@ -81,6 +89,10 @@ def esmfold_folder(gpu_id: int | None = None, cache_dir: Any = None) -> Folder:
     Loads its own ESMFold weights rather than borrowing the FrameDiff sampler's, so
     the three adapters stay independent. Both models then sit on the GPU at once; on
     a tight card, pass `gpu_id` and run the stages on separate devices.
+
+    `cache_dir` sets the process-global torch hub dir; the vendored Sampler also
+    sets it (to its own config default), so if both adapters run in one process
+    point them at the same path to avoid one silently redirecting the other's cache.
     """
 
     try:

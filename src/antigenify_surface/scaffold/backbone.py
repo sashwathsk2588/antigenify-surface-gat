@@ -10,6 +10,7 @@ gated integration test.
 
 from __future__ import annotations
 
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any, Callable, Iterable
@@ -61,6 +62,15 @@ def framediff_generator(
     Calls the vendored `Sampler.sample` / `save_traj` directly and skips the
     snapshot's own ProteinMPNN+ESMFold self-consistency loop: M3a runs that itself,
     with the epitope cassettes fixed.
+
+    Known limitation (GPU-only, not reproducible on the laptop): the vendored
+    `Sampler.__init__` unconditionally loads its own ESMFold model
+    (`inference_se3_diffusion.py:125`) even though M3a never calls the
+    self-consistency loop that uses it. On a single-GPU node that dead model sits
+    in memory alongside the one `esmfold_folder` loads for real refolding, and its
+    first-run hub download needs network. Run backbone generation and refolding as
+    separate steps/processes on a tight card, or stub `esm.pretrained.esmfold_v1`
+    around the `Sampler(...)` construction (validate that on the GPU node).
     """
 
     # Cheap path checks first, before sys.path is touched, so an absent tool is a
@@ -75,9 +85,16 @@ def framediff_generator(
 
         from experiments.inference_se3_diffusion import Sampler
     except ImportError as error:
+        # ensure_importable prepended the vendored root; a failed import must not
+        # leave it on sys.path shadowing top-level package names (data, model,
+        # config, analysis, experiments) for the rest of the process.
+        if sys.path and sys.path[0] == str(root):
+            sys.path.pop(0)
         raise RuntimeError(
-            "the vendored FrameDiff stack is required for backbone generation; "
-            "install the 'scaffold' extra in the HPC environment"
+            "the vendored FrameDiff stack is required for backbone generation; it "
+            "needs the vendored se3_diffusion environment "
+            "(vendor/se3_diffusion/se3.yml — GPUtil, openfold, biotite, tree, "
+            "pandas), not just the 'scaffold' pip extra"
         ) from error
 
     # inference.yaml declares `defaults: [base]`, which only hydra resolves, so
