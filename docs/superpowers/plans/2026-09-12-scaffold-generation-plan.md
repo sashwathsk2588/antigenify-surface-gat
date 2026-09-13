@@ -3063,26 +3063,38 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 These builders are the only code that touches a GPU or the vendored snapshot. Nothing in them may import `torch`, `esm`, `omegaconf`, or the vendored modules at module import time — only inside the builder function — so the package still imports on the laptop. What *is* unit-testable here, and must be tested: the actionable error when a tool is absent, and the pure ProteinMPNN FASTA parser.
 
-> **Review carry-over (address while you are already editing `design.py`):**
-> `design_sequences` reads `row["sequence"]` with a bare subscript, so a designer
-> row that omits the key raises a bare `KeyError` instead of the named `ValueError`
-> the rest of the package uses at adapter boundaries (`load_epitope_pool`,
-> `generate_backbones`, `refold`). Since `parse_mpnn_fasta` here is what actually
-> produces those rows for the real designer, harden the access at the same time:
-> `if "sequence" not in row: raise ValueError(f"designed row {index} has no 'sequence'")`
-> before `sequence = row["sequence"]`, and add a one-line test. This is the only
-> place the convention is still applied inconsistently.
+**Two carry-over edits to existing functions** (from earlier reviews; the tests
+above cover them). These edit already-committed code, so apply them exactly:
 
-> **Review carry-over (address while you are already editing `refold.py` to add
-> `esmfold_folder`):** `mean_plddt` parses `float(line[60:66])` with no finiteness
-> check, unlike the coordinate path which now rejects non-finite values. A
-> non-finite B-factor would flow through as a non-finite `plddt` into the export,
-> which serialises it as a JS-only `NaN`/`Infinity` token that strict JSON readers
-> reject. It is the only remaining path by which a non-finite value can reach the
-> export (scrmsd is already guarded). Add `if not math.isfinite(value): raise
-> ValueError(...)` inside `mean_plddt`'s loop (import `math`), and a one-line test
-> with a `NaN` B-factor. Real ESMFold pLDDT is bounded 0-100 so this is defence in
-> depth, but it closes the door the export comment already promises is closed.
+*In `design.py`, harden `design_sequences`* so a designer row missing `sequence`
+fails with a named error like every other adapter boundary. Change:
+
+```python
+    for index, row in enumerate(rows):
+        sequence = row["sequence"]
+```
+to:
+```python
+    for index, row in enumerate(rows):
+        if "sequence" not in row:
+            raise ValueError(f"designed row {index} has no 'sequence'")
+        sequence = row["sequence"]
+```
+
+*In `refold.py`, guard `mean_plddt` against a non-finite B-factor* so the only
+remaining path to a non-finite value in the export is closed (scrmsd is already
+guarded). Add `import math` to the imports, then change:
+
+```python
+        values.append(float(line[60:66]))
+```
+to:
+```python
+        value = float(line[60:66])
+        if not math.isfinite(value):
+            raise ValueError(f"non-finite pLDDT B-factor {value!r} in: {line!r}")
+        values.append(value)
+```
 
 Grounding from the vendored snapshot (read these if anything looks off):
 - `vendor/se3_diffusion/experiments/inference_se3_diffusion.py:418` — `Sampler.sample(length)` returns a dict with `prot_traj` and `rigid_0_traj`; `save_traj` (line 236) writes the final state and returns `{"sample_path": ...}`. We call these two directly and deliberately skip the vendored `run_self_consistency`, because M3a scores self-consistency itself with the epitope cassettes fixed.
@@ -3161,6 +3173,18 @@ def test_proteinmpnn_designer_names_the_missing_script(tmp_path):
 
     with pytest.raises(RuntimeError, match="protein_mpnn_run.py"):
         proteinmpnn_designer(mpnn_dir=tmp_path)
+
+
+def test_design_sequences_rejects_a_row_without_a_sequence(layout):
+    # A real designer row that omits 'sequence' must fail with a named error at the
+    # boundary, like the other adapter boundaries, not a bare KeyError.
+    def keyless_designer(pdb_text, fixed, num_sequences, seed):
+        return [{"score": 1.0}]
+
+    config = ScaffoldConfig(n_epitopes=2, seq_per_sample=1)
+    backbone = {"backbone_id": "bb0", "pdb_text": fake_backbone_pdb(layout["length"])}
+    with pytest.raises(ValueError, match="no 'sequence'"):
+        design_sequences(backbone, layout, config, keyless_designer)
 ```
 
 Append to `tests/test_scaffold_refold.py`:
@@ -3181,6 +3205,14 @@ def test_esmfold_folder_explains_how_to_install_the_extra(monkeypatch):
     monkeypatch.setattr(builtins, "__import__", blocked_import)
     with pytest.raises(RuntimeError, match="scaffold"):
         esmfold_folder()
+
+
+def test_mean_plddt_rejects_a_non_finite_b_factor():
+    # ESMFold pLDDT is bounded 0-100, but a garbage B-factor must not flow through
+    # as a non-finite plddt that the export would serialise as an invalid-JSON token.
+    line = "ATOM      2  CA  ALA A   1       0.000   0.000   0.000  1.00   nan           C\n"
+    with pytest.raises(ValueError, match="finite"):
+        mean_plddt(line)
 ```
 
 - [ ] **Step 2: Run the tests to verify they fail**
@@ -3502,7 +3534,7 @@ __all__ = ["Folder", "esmfold_folder", "mean_plddt", "refold"]
 - [ ] **Step 7: Run the tests to verify they pass**
 
 Run: `python -m pytest tests/test_scaffold_backbone.py tests/test_scaffold_design.py tests/test_scaffold_refold.py -q`
-Expected: PASS (6 + 18 + 7 tests)
+Expected: PASS (7 + 21 + 11 tests)
 
 - [ ] **Step 8: Confirm the package still imports with no GPU stack**
 
