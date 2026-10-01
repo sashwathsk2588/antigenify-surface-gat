@@ -1,0 +1,131 @@
+# Environment for the M3a REAL scaffold path (FrameDiff + ProteinMPNN + ESMFold) on a
+# GPU node.  Operator procedure: docs/scaffold-hpc-runbook.md.
+#
+# STATUS: UNVALIDATED.  Nothing in this file has been created or run in a CUDA
+# environment; the development machine has no GPU.  Treat the first
+# `conda env create` on the cluster as the validation run, and record what changed
+# here when it does.  (If a conda solve was done off-cluster, the runbook says so;
+# a solve is not a run.)
+#
+# ----------------------------------------------------------------------------------
+# Where the pins come from.  Each line is tagged:
+#   [se3]      inherited unchanged from vendor/se3_diffusion/se3.yml (a full conda
+#              export of the snapshot's own reference environment, name `se3`)
+#   [project]  the floor declared in pyproject.toml (dependencies / extras)
+#   [chosen]   a decision made here, with the reason on the line or just above it
+#
+# Why this is NOT a copy of se3.yml.  se3.yml is ~280 conda + ~35 pip pins of an
+# environment built around Python 3.9.16 / PyTorch 1.13.1 / CUDA 11.6 / numpy 1.22.4 /
+# scipy 1.7.3 / pandas 1.5.2.  The project cannot be installed into that: pyproject.toml
+# needs Python >=3.11, torch >=2.2, numpy >=1.26, scipy >=1.11, pandas >=2.0.  So this
+# file is a reconciliation, not an export: the direct dependencies the scaffold path
+# imports, with the se3.yml pin kept wherever it does not collide with the project,
+# and everything transitive left to the solver.  The collision is the main unvalidated
+# bet: the vendored FrameDiff/openfold snapshot and fair-esm's ESMFold were pinned
+# against torch 1.13.1, and this file runs them on torch 2.x.  If that fails on the
+# cluster, the fallback is NOT to edit these pins blindly; see the runbook.
+#
+# ----------------------------------------------------------------------------------
+# This file is meant to become the single source of truth for the dependency set the
+# scaffold path needs.  Today `preflight._REQUIRED_MODULES`
+# (src/antigenify_surface/scaffold/preflight.py) is a hand-maintained copy of the
+# module list below, and the two can silently drift apart.  Making preflight read this
+# file is a follow-up that has NOT been done.  To keep that refactor mechanical, every
+# dependency line that provides an importable module carries a trailing
+#     # import: <top-level module>[, <top-level module>]
+# tag naming what `import` would be spelled as (it often differs from the package
+# name: dm-tree -> tree, scikit-learn -> sklearn, biopython -> Bio, GPUtil -> GPUtil,
+# hydra-core -> hydra, fair-esm -> esm).  Keep the tag and the line together.
+#
+# Not here, on purpose:
+#   openfold   Vendored, not installed.  The snapshot ships vendor/se3_diffusion/
+#              openfold/ and the code puts that directory on sys.path
+#              (scaffold/vendored.py: ensure_importable).  preflight checks it by path.
+#              Do NOT add an `openfold` pip/conda entry: a second copy would shadow or
+#              diverge from the one the snapshot is pinned to.  See the runbook for
+#              what this means for a designs-only process.
+#   mhcflurry  The M2 neoantigen step (`pip install -e '.[neoantigen]'`) runs
+#              elsewhere; it is not part of the GPU scaffold path.
+#   ProteinMPNN  Vendored under the snapshot and run as a subprocess; it needs only
+#              torch and numpy, both below.
+#
+# Create:   conda env create -f environment.yml        (run from the repo root)
+# Then:     conda activate antigenify-scaffold
+#           pip install -e .                           (the project itself; see runbook)
+name: antigenify-scaffold
+
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  # ---- interpreter ------------------------------------------------------------
+  - python=3.11            # [chosen] pyproject requires-python >=3.11; se3.yml has 3.9.16
+
+  # ---- torch, CUDA build ------------------------------------------------------
+  # The GPU build is selected by `pytorch-cuda`.  A CPU-only torch installs without any
+  # error and passes every preflight check, then cannot use the GPU (and
+  # esmfold_folder silently falls back to the CPU).  See runbook section 1.
+  - pytorch>=2.2,<2.6      # import: torch   [project] floor >=2.2 (pyproject).  [chosen]
+                           # ceiling <2.6: (a) the conda `pytorch` channel stops at 2.5.x;
+                           # (b) torch 2.6 made torch.load default to weights_only=True,
+                           # which can reject the pickled FrameDiff / ESMFold checkpoints
+                           # that these 2022-23 tools load.  se3.yml has 1.13.1.
+  - pytorch-cuda=12.1      # [chosen] MUST MATCH THE CLUSTER.  Pick the newest of
+                           # {11.8, 12.1, 12.4} that the node's driver supports
+                           # (`nvidia-smi` header "CUDA Version" is the maximum).  se3.yml
+                           # has 11.6, which no pytorch >=2.2 build exists for.
+
+  # ---- numerics ---------------------------------------------------------------
+  - numpy>=1.26,<2         # import: numpy   [project] >=1.26.  [chosen] <2: torch 2.2-2.5
+                           # conda builds are compiled against numpy 1.x.  se3.yml 1.22.4
+                           # cannot run on Python 3.11.
+  - scipy>=1.11            # import: scipy   [project]  (se3.yml 1.7.3 is < py3.11)
+  - pandas>=2.0            # import: pandas  [project]  (se3.yml 1.5.2)
+  - biopython>=1.80        # import: Bio     [project]  (se3.yml pins ==1.80 in pip)
+
+  # ---- the se3_diffusion set ---------------------------------------------------
+  # These are what experiments/inference_se3_diffusion.py reaches when imported
+  # (static import trace of the snapshot; see runbook).  None is declared in
+  # pyproject.toml, so the `scaffold` pip extra alone does not provide them.
+  - biotite=0.36.1         # import: biotite   [se3]
+  - dm-tree=0.1.7          # import: tree      [se3]  the module is `tree`, not `dm_tree`
+  - mdtraj=1.9.7           # import: mdtraj    [se3]  via analysis/metrics.py
+  - einops=0.6.0           # import: einops    [se3]  fair-esm's ESMFold imports it
+  - absl-py=0.15.0         # import: absl      [se3]  via openfold/np/relax/amber_minimize.py
+  - openmm=8.0.0           # import: openmm    [se3]  same chain.  Keep this pin: the vendored
+                           # openfold/np/relax/cleanup.py imports the legacy `simtk.openmm`
+                           # namespace, which newer OpenMM releases drop.
+  - pdbfixer=1.8.1         # import: pdbfixer  [se3]  same chain
+
+  # ---- test runner (the RUN_SCAFFOLD=1 gate) ------------------------------------
+  - pytest>=8              # import: pytest    [project] `test` extra
+
+  # ---- pip: everything not on conda, or pinned there by se3.yml -------------------
+  - pip
+  - pip:
+      # `scaffold` extra of pyproject.toml (>=2.0 / >=2.3 / >=1.3); pinned to the se3.yml
+      # versions, which satisfy it.
+      - fair-esm==2.0.0         # import: esm        [se3]
+      - omegaconf==2.3.0        # import: omegaconf  [se3]
+      - hydra-core==1.3.1       # import: hydra      [se3]
+      # Reached by the backbone path, missing from the pip extra AND pyproject.toml.
+      - GPUtil==1.4.0           # import: GPUtil     [se3]  (se3.yml spells it gputil)
+      - tmtools==0.0.2          # import: tmtools    [se3]  via analysis/metrics.py
+      - scikit-learn==1.2.1     # import: sklearn    [se3]  via data/pdb_data_loader.py
+      - wandb==0.13.10          # import: wandb      [se3]  via experiments/train_se3_diffusion.py
+      - ml-collections==0.1.1   # import: ml_collections [se3]  via openfold/config.py
+      # openfold's attention primitives `import deepspeed` at module scope, and
+      # ESMFold imports them.  0.8.0 is what se3.yml pins; fair-esm's own esmfold extra
+      # asks for 0.5.9, which we do not use.  Compatibility of 0.8.0 with torch 2.x is
+      # one of the things the first cluster run has to confirm.
+      - deepspeed==0.8.0        # import: deepspeed [se3]
+      # deepspeed 0.8.0 uses the pydantic 1.x API; pydantic 2 breaks it.  Kept from se3.yml.
+      - pydantic==1.10.4        # import: pydantic  [se3]
+      # Declared project dependencies (pyproject.toml `dependencies`).  `pip install -e .`
+      # would add them too; listed so this file stands alone.
+      - torch-geometric>=2.5    # import: torch_geometric [project]
+      - trimesh>=4.0            # import: trimesh    [project]
+      - rtree>=1.0              # import: rtree      [project]
