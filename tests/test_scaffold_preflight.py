@@ -17,7 +17,9 @@ from antigenify_surface.scaffold.preflight import (
 ALL_MODULES = {name for name, _ in preflight_module._REQUIRED_MODULES}
 
 
-def stage_snapshot(root, weights=True, mpnn=True, mpnn_script=True, openfold=True):
+def stage_snapshot(
+    root, weights=True, mpnn=True, mpnn_script=True, mpnn_checkpoint=True, openfold=True
+):
     """Lay out a fake vendored snapshot under `root` and return it."""
 
     root.mkdir(parents=True, exist_ok=True)
@@ -30,6 +32,10 @@ def stage_snapshot(root, weights=True, mpnn=True, mpnn_script=True, openfold=Tru
         (root / "ProteinMPNN").mkdir()
         if mpnn_script:
             (root / "ProteinMPNN" / "protein_mpnn_run.py").write_text("")
+        if mpnn_checkpoint:
+            checkpoint = root / "ProteinMPNN" / "vanilla_model_weights"
+            checkpoint.mkdir()
+            (checkpoint / "v_48_020.pt").write_bytes(b"w")
     return root
 
 
@@ -64,7 +70,7 @@ def test_a_complete_environment_is_ok_with_no_findings(tmp_path):
     )
     assert report.ok
     assert report.findings == ()
-    assert {"framediff-weights", "gpu", "epitope-pool"} <= set(report.passed)
+    assert {"framediff-weights", "gpu", "epitope-pool"} <= set(report.passed_checks)
 
 
 def test_an_empty_environment_reports_every_missing_item_without_raising(tmp_path):
@@ -75,7 +81,7 @@ def test_an_empty_environment_reports_every_missing_item_without_raising(tmp_pat
         gpu_probe=never_gpu,
     )
     assert not report.ok
-    assert report.passed == ()
+    assert report.passed_checks == ()
     # An absent snapshot root is one root cause: its weights, openfold, and
     # ProteinMPNN are not reported separately.
     expected = {"vendored-snapshot", "gpu", "epitope-pool"} | {
@@ -107,6 +113,8 @@ def test_default_locations_follow_the_vendored_constants(tmp_path, monkeypatch):
     (root / "openfold").mkdir()
     (root / "mpnn").mkdir()
     (root / "mpnn" / "protein_mpnn_run.py").write_text("")
+    (root / "mpnn" / "vanilla_model_weights").mkdir()
+    (root / "mpnn" / "vanilla_model_weights" / "v_48_020.pt").write_bytes(b"w")
     report = run_preflight(None, module_finder=finder_with(ALL_MODULES), gpu_probe=always_gpu)
     assert report.ok
 
@@ -164,6 +172,8 @@ def test_mpnn_dir_override_is_honoured(tmp_path):
     other = tmp_path / "mpnn"
     other.mkdir()
     (other / "protein_mpnn_run.py").write_text("")
+    (other / "vanilla_model_weights").mkdir()
+    (other / "vanilla_model_weights" / "v_48_020.pt").write_bytes(b"w")
     report = run_preflight(
         None,
         se3_root=root,
@@ -232,7 +242,7 @@ def test_pool_path_none_skips_the_pool_check(tmp_path):
     report = run_preflight(
         None, se3_root=root, module_finder=finder_with(ALL_MODULES), gpu_probe=always_gpu
     )
-    assert "epitope-pool" not in report.passed
+    assert "epitope-pool" not in report.passed_checks
     assert "epitope-pool" not in checks(report)
 
 
@@ -275,7 +285,7 @@ def test_a_valid_pool_passes(tmp_path):
     report = run_preflight(
         pool, se3_root=root, module_finder=finder_with(ALL_MODULES), gpu_probe=always_gpu
     )
-    assert "epitope-pool" in report.passed
+    assert "epitope-pool" in report.passed_checks
 
 
 def test_format_names_every_finding_and_its_fix(tmp_path):
@@ -292,7 +302,7 @@ def test_format_names_every_finding_and_its_fix(tmp_path):
 
 
 def test_format_of_a_clean_report_says_ready():
-    report = PreflightReport(passed=("gpu",), findings=())
+    report = PreflightReport(passed_checks=("gpu",), findings=())
     assert "ready" in report.format().lower()
 
 
@@ -301,11 +311,27 @@ def test_default_probes_run_on_this_machine_without_raising(tmp_path):
     assert isinstance(report, PreflightReport)
 
 
-def test_probing_does_not_import_the_heavy_tools(tmp_path):
-    before = {name for name in ("torch", "esm", "hydra") if name in sys.modules}
-    run_preflight(None, se3_root=tmp_path / "nothing")
-    after = {name for name in ("torch", "esm", "hydra") if name in sys.modules}
-    assert after == before
+def test_probing_does_not_import_the_heavy_tools():
+    # The package's hardest constraint, checked in a fresh interpreter so the test
+    # module's own imports cannot mask a module-level `import esm` in preflight.py.
+    source = Path(__file__).resolve().parents[1] / "src"
+    script = (
+        "import json, sys\n"
+        f"heavy = {sorted(ALL_MODULES)!r}\n"
+        "import antigenify_surface.scaffold.preflight as preflight\n"
+        "after_import = sorted(n for n in heavy if n in sys.modules)\n"
+        "preflight.run_preflight()\n"
+        "after_run = sorted(n for n in heavy if n in sys.modules)\n"
+        "print(json.dumps([after_import, after_run]))\n"
+    )
+    env = {**os.environ, "PYTHONPATH": str(source)}
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, env=env, timeout=120
+    )
+    assert result.returncode == 0, result.stderr
+    after_import, after_run = json.loads(result.stdout.strip().splitlines()[-1])
+    assert after_import == []
+    assert after_run == []
 
 
 def test_gpu_hidden_by_cuda_visible_devices_is_not_visible(monkeypatch):
@@ -346,3 +372,129 @@ def test_every_probed_module_can_be_reported_missing_by_the_real_defaults():
     reported = json.loads(result.stdout.strip().splitlines()[-1])
     for name in names:
         assert f"python-module:{name}" in reported
+
+
+class FakeCompleted:
+    def __init__(self, returncode, stdout):
+        self.returncode = returncode
+        self.stdout = stdout
+
+
+def stub_nvidia_smi(monkeypatch, run):
+    monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
+    monkeypatch.setattr(preflight_module.shutil, "which", lambda name: "/usr/bin/nvidia-smi")
+    monkeypatch.setattr(preflight_module.subprocess, "run", run)
+
+
+def test_nvidia_smi_listing_a_gpu_is_visible(monkeypatch):
+    stub_nvidia_smi(
+        monkeypatch,
+        lambda *a, **k: FakeCompleted(0, "GPU 0: NVIDIA A100-SXM4-40GB (UUID: GPU-abc)\n"),
+    )
+    assert preflight_module.gpu_visible() is True
+
+
+def test_nvidia_smi_reporting_no_devices_is_not_visible(monkeypatch):
+    stub_nvidia_smi(
+        monkeypatch, lambda *a, **k: FakeCompleted(0, "No devices were found\n")
+    )
+    assert preflight_module.gpu_visible() is False
+
+
+def test_nvidia_smi_failing_is_not_visible(monkeypatch):
+    stub_nvidia_smi(
+        monkeypatch, lambda *a, **k: FakeCompleted(9, "GPU 0: NVIDIA A100 (UUID: GPU-abc)\n")
+    )
+    assert preflight_module.gpu_visible() is False
+
+
+def test_nvidia_smi_timing_out_is_not_visible(monkeypatch):
+    def hang(*args, **kwargs):
+        raise subprocess.TimeoutExpired(cmd="nvidia-smi", timeout=10)
+
+    stub_nvidia_smi(monkeypatch, hang)
+    assert preflight_module.gpu_visible() is False
+
+
+def test_nvidia_smi_failing_to_launch_is_not_visible(monkeypatch):
+    def broken(*args, **kwargs):
+        raise OSError("exec format error")
+
+    stub_nvidia_smi(monkeypatch, broken)
+    assert preflight_module.gpu_visible() is False
+
+
+def test_missing_proteinmpnn_checkpoint_is_a_finding(tmp_path):
+    root = stage_snapshot(tmp_path / "se3", mpnn_checkpoint=False)
+    report = run_preflight(
+        None, se3_root=root, module_finder=finder_with(ALL_MODULES), gpu_probe=always_gpu
+    )
+    assert checks(report) == {"proteinmpnn"}
+    assert "v_48_020.pt" in report.findings[0].detail
+    assert "v_48_020.pt" in report.findings[0].remediation
+
+
+def test_proteinmpnn_names_every_missing_file_in_one_finding(tmp_path):
+    root = stage_snapshot(tmp_path / "se3", mpnn_script=False, mpnn_checkpoint=False)
+    report = run_preflight(
+        None, se3_root=root, module_finder=finder_with(ALL_MODULES), gpu_probe=always_gpu
+    )
+    (finding,) = report.findings
+    assert "protein_mpnn_run.py" in finding.detail
+    assert "v_48_020.pt" in finding.detail
+
+
+def test_a_directory_staged_where_the_weights_file_belongs_is_named_as_such(tmp_path):
+    root = stage_snapshot(tmp_path / "se3", weights=False)
+    (root / "weights" / "best_weights.pth").mkdir(parents=True)
+    report = run_preflight(
+        None, se3_root=root, module_finder=finder_with(ALL_MODULES), gpu_probe=always_gpu
+    )
+    assert checks(report) == {"framediff-weights"}
+    assert "expected a file" in report.findings[0].detail
+
+
+def test_an_empty_epitope_list_is_a_finding(tmp_path):
+    pool = write_pool(tmp_path / "pool.json", epitopes=[])
+    finding = preflight_module._check_pool(pool)
+    assert finding is not None
+    assert "non-empty" in finding.detail
+
+
+@pytest.mark.parametrize("epitopes", ["WCDEFGHIK", {"a": 1}, None, 7])
+def test_an_epitopes_value_that_is_not_a_list_is_a_finding(tmp_path, epitopes):
+    pool = write_pool(tmp_path / "pool.json", epitopes=epitopes)
+    finding = preflight_module._check_pool(pool)
+    assert finding is not None
+    assert finding.remediation
+
+
+def test_a_loader_failure_of_any_type_becomes_a_finding(tmp_path, monkeypatch):
+    import antigenify_surface.scaffold.layout as layout
+
+    def explode(path):
+        raise TypeError("unhashable")
+
+    monkeypatch.setattr(layout, "load_epitope_pool", explode)
+    finding = preflight_module._check_pool(write_pool(tmp_path / "pool.json"))
+    assert finding is not None
+    assert "TypeError" in finding.detail
+
+
+def test_check_helpers_return_a_finding_or_none_on_their_own(tmp_path):
+    present = tmp_path / "f"
+    present.write_text("")
+    assert preflight_module._check_path(present, "x", "fix", kind="file") is None
+    missing = preflight_module._check_path(tmp_path / "gone", "x", "fix")
+    assert missing is not None and missing.remediation == "fix"
+    assert preflight_module._check_module("a", "fix", lambda name: object()) is None
+    absent = preflight_module._check_module("a", "fix", lambda name: None)
+    assert absent is not None and absent.check == "python-module:a"
+
+
+def test_the_se3_only_modules_the_backbone_reaches_are_probed():
+    # experiments.inference_se3_diffusion reaches these transitively (metrics.py,
+    # train_se3_diffusion.py, pdb_data_loader.py); all are in se3.yml.
+    assert {"mdtraj", "tmtools", "sklearn", "wandb"} <= ALL_MODULES
+    remediation = dict(preflight_module._REQUIRED_MODULES)["sklearn"]
+    assert "scikit-learn" in remediation
