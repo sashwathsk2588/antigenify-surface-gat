@@ -162,6 +162,7 @@ def proteinmpnn_designer(
     mpnn_dir: Path | None = None,
     sampling_temp: float = 0.1,
     device: int | None = 0,
+    timeout: float | None = None,
 ) -> Designer:
     """Build a designer that shells out to the vendored ProteinMPNN (gated).
 
@@ -170,8 +171,13 @@ def proteinmpnn_designer(
     `device` defaults to 0, not None: omitting `--device` falls back to
     ProteinMPNN's own CLI default of cuda:1 (`protein_mpnn_run.py:386`), which
     fails on the common single-GPU allocation where only cuda:0 is visible. Pass a
-    different index for a multi-GPU node. (No subprocess timeout is set; a wedged
-    ProteinMPNN relies on the HPC job walltime to be reaped.)
+    different index for a multi-GPU node.
+
+    `timeout` bounds each ProteinMPNN call, in seconds. It defaults to None, which
+    keeps the historical behaviour of leaving a wedged call to be reaped by the HPC
+    job walltime. Because the design step is a real subprocess, this is the one
+    stage of the scaffold path where a budget can actually be enforced rather than
+    only recorded: the in-process backbone and refold calls cannot be interrupted.
     """
 
     root = require(Path(mpnn_dir) if mpnn_dir else PROTEINMPNN_ROOT)
@@ -210,7 +216,14 @@ def proteinmpnn_designer(
             ]
             if device is not None:
                 command += ["--device", str(device)]
-            result = subprocess.run(command, capture_output=True, text=True)
+            try:
+                result = subprocess.run(
+                    command, capture_output=True, text=True, timeout=timeout
+                )
+            except subprocess.TimeoutExpired as error:
+                raise RuntimeError(
+                    f"ProteinMPNN timed out after {timeout}s: {script}"
+                ) from error
             if result.returncode != 0:
                 raise RuntimeError(
                     f"ProteinMPNN failed with exit code {result.returncode}: "

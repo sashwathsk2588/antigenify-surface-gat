@@ -8,6 +8,7 @@ with no GPU. It does pull in M2's package for the pool schema and hash freezing.
 from .backbone import generate_backbones
 from .config import ScaffoldConfig, load_config
 from .design import design_sequences, fixed_positions, stamp_fixed_sequence
+from .driver import run_driver
 from .export import export_patient_designs
 from .geometry import aligned_rmsd, ca_coordinates
 from .layout import layout_summary, load_epitope_pool, plan_layout, top_epitopes
@@ -37,6 +38,7 @@ __all__ = [
     "load_epitope_pool",
     "plan_layout",
     "refold",
+    "run_driver",
     "run_preflight",
     "run_scaffold_generation",
     "stamp_fixed_sequence",

@@ -224,6 +224,75 @@ def test_proteinmpnn_designer_names_the_missing_script(tmp_path):
         proteinmpnn_designer(mpnn_dir=tmp_path)
 
 
+def staged_mpnn_dir(tmp_path):
+    """The two paths `proteinmpnn_designer` checks, so the builder can be exercised.
+
+    Nothing here is ProteinMPNN: the subprocess call itself is replaced in the tests
+    below, which are about the timeout plumbing and never run the real tool.
+    """
+
+    (tmp_path / "protein_mpnn_run.py").write_text("")
+    return tmp_path
+
+
+def test_proteinmpnn_designer_passes_its_timeout_to_the_subprocess(tmp_path, monkeypatch):
+    import subprocess
+
+    from antigenify_surface.scaffold import design as design_module
+    from antigenify_surface.scaffold.design import proteinmpnn_designer
+
+    recorded = {}
+
+    def fake_run(command, **kwargs):
+        recorded.update(kwargs)
+        raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+
+    monkeypatch.setattr(design_module.subprocess, "run", fake_run)
+    designer = proteinmpnn_designer(mpnn_dir=staged_mpnn_dir(tmp_path), timeout=12.0)
+
+    with pytest.raises(RuntimeError):
+        designer("ATOM\n", {"A": [1]}, 1, 0)
+
+    assert recorded["timeout"] == 12.0
+
+
+def test_proteinmpnn_designer_defaults_to_no_timeout(tmp_path, monkeypatch):
+    from antigenify_surface.scaffold import design as design_module
+    from antigenify_surface.scaffold.design import proteinmpnn_designer
+
+    recorded = {}
+
+    def fake_run(command, **kwargs):
+        recorded.update(kwargs)
+        raise RuntimeError("stop here")
+
+    monkeypatch.setattr(design_module.subprocess, "run", fake_run)
+    designer = proteinmpnn_designer(mpnn_dir=staged_mpnn_dir(tmp_path))
+
+    with pytest.raises(RuntimeError, match="stop here"):
+        designer("ATOM\n", {"A": [1]}, 1, 0)
+
+    assert recorded["timeout"] is None
+
+
+def test_proteinmpnn_designer_names_proteinmpnn_and_the_budget_on_a_timeout(
+    tmp_path, monkeypatch
+):
+    import subprocess
+
+    from antigenify_surface.scaffold import design as design_module
+    from antigenify_surface.scaffold.design import proteinmpnn_designer
+
+    def fake_run(command, **kwargs):
+        raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+
+    monkeypatch.setattr(design_module.subprocess, "run", fake_run)
+    designer = proteinmpnn_designer(mpnn_dir=staged_mpnn_dir(tmp_path), timeout=7.5)
+
+    with pytest.raises(RuntimeError, match="ProteinMPNN timed out after 7.5s"):
+        designer("ATOM\n", {"A": [1]}, 1, 0)
+
+
 def test_design_sequences_rejects_a_row_without_a_sequence(layout):
     # A real designer row that omits 'sequence' must fail with a named error at the
     # boundary, like the other adapter boundaries, not a bare KeyError.
