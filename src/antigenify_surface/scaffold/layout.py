@@ -35,7 +35,7 @@ def load_epitope_pool(path: Path) -> tuple[str, list[dict[str, Any]], str]:
 
 
 def top_epitopes(epitopes: list[dict[str, Any]], n: int) -> list[dict[str, Any]]:
-    """Return the n best-presented epitopes, best (lowest %rank) first.
+    """Return the n best-ranked epitopes, best (lowest predicted binding %rank) first.
 
     M2 already writes its pools rank-ascending; re-sorting keeps the layout correct
     for any caller that hands over an unsorted list. Sequence breaks rank ties so

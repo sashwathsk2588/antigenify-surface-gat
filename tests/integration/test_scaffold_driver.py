@@ -1,13 +1,17 @@
 """Per-patient driver: load -> freeze -> run -> export, with the fake adapters.
 
-Every test here is GPU-free. The real-adapter path is exercised only by the gated
-test at the bottom, which fails loudly rather than skipping once RUN_SCAFFOLD=1
-says the stack was requested.
+Every test here is GPU-free. Adapters are injected through the public
+`builders` argument rather than by patching module internals; the real builders
+are only ever asked for paths that do not exist, so no heavy dependency is
+imported. The real-adapter path proper is exercised by the gated test at the
+bottom, which fails loudly rather than skipping once RUN_SCAFFOLD=1 says the
+stack was requested.
 """
 
 import hashlib
 import json
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -17,6 +21,7 @@ from antigenify_surface.scaffold.config import ScaffoldConfig
 from antigenify_surface.scaffold.driver import (
     BACKBONE_SCHEMA_VERSION,
     RUN_SCHEMA_VERSION,
+    AdapterBuilders,
     format_run_report,
     run_driver,
 )
@@ -59,6 +64,16 @@ def small_config(**overrides):
 VERSIONS = {"framediff_weights": "stand-in", "proteinmpnn_weights": "stand-in"}
 
 
+def fake_builders(generator=None, designer=None, folder=None):
+    """Inject the synthetic adapters through the driver's public seam."""
+
+    return AdapterBuilders(
+        generator=generator or (lambda: fake_backbone_generator),
+        designer=designer or (lambda: fake_designer),
+        folder=folder or (lambda: fake_folder),
+    )
+
+
 def stand_in_paths(tmp_path):
     """Two real files for `freeze_scaffold_inputs` to hash.
 
@@ -70,9 +85,12 @@ def stand_in_paths(tmp_path):
     directory = tmp_path / "stand_in"
     directory.mkdir(parents=True, exist_ok=True)
     framediff = directory / "best_weights.pth"
-    framediff.write_bytes(b"stand-in framediff weights")
     mpnn = directory / "v_48_020.pt"
-    mpnn.write_bytes(b"stand-in proteinmpnn weights")
+    # Written once and left alone afterwards, so a test that tampers with one
+    # between two steps is not quietly undone by the next call.
+    for path, content in ((framediff, b"stand-in framediff"), (mpnn, b"stand-in mpnn")):
+        if not path.exists():
+            path.write_bytes(content)
     return {"framediff_weights": framediff, "proteinmpnn_weights": mpnn}
 
 
@@ -84,9 +102,22 @@ def fake_run(tmp_path, out_name="out", **overrides):
         config=small_config(),
         paths=stand_in_paths(tmp_path),
         versions=VERSIONS,
+        builders=fake_builders(),
     )
     arguments.update(overrides)
     return run_driver(**arguments)
+
+
+def manifest_path(tmp_path, out_name="out"):
+    return tmp_path / out_name / "backbones" / "P1.backbones.json"
+
+
+def edit_manifest(tmp_path, out_name="out", **changes):
+    path = manifest_path(tmp_path, out_name)
+    document = json.loads(path.read_text())
+    document.update(changes)
+    path.write_text(json.dumps(document))
+    return path
 
 
 def advancing_clock(delta):
@@ -113,8 +144,27 @@ def failing_preflight(*args, **kwargs):
     )
 
 
-def exploding_builders(*args, **kwargs):
-    raise AssertionError("the real builders must not be reached")
+def truncating_folder(sequence):
+    """Refold one residue short, so `refold` rejects every design it folds."""
+
+    return {"pdb_text": fake_backbone_pdb(len(sequence) - 1), "plddt": 85.0}
+
+
+def flaky_folder(fail_first):
+    """A folder whose first `fail_first` refolds are degenerate and the rest fine."""
+
+    state = {"calls": 0}
+
+    def fold(sequence):
+        state["calls"] += 1
+        if state["calls"] <= fail_first:
+            return truncating_folder(sequence)
+        return fake_folder(sequence)
+
+    return fold
+
+
+# --------------------------------------------------------------------------- run
 
 
 def test_a_fake_run_completes_and_writes_the_run_report(tmp_path):
@@ -123,6 +173,8 @@ def test_a_fake_run_completes_and_writes_the_run_report(tmp_path):
     run_report = json.loads((tmp_path / "out" / "P1.run.json").read_text())
     assert run_report == report
     assert report["schema_version"] == RUN_SCHEMA_VERSION
+    assert report["status"] == "ok"
+    assert report["error"] is None
     assert report["patient_id"] == "P1"
     assert report["adapters"] == {"mode": "fake", "step": "all"}
     assert report["preflight"] == {"ran": False}
@@ -135,15 +187,35 @@ def test_a_fake_run_completes_and_writes_the_run_report(tmp_path):
     assert report["scrmsd"]["n_unscored"] == 0
     assert report["scrmsd"]["threshold"] == 2.0
     assert report["scrmsd"]["n_at_or_below_threshold"] == 6
+    assert report["refold_errors"] == []
     assert report["ledger"]["sequences_designed"] == 6
     # The ledger's own provenance copy is stripped: the report carries it once.
     assert "provenance" not in report["ledger"]
     assert report["provenance"]["epitope_pool"]["patient_id"] == "P1"
     assert [record["name"] for record in report["steps"]] == [
-        "load_pool", "freeze_inputs", "scaffold_generation", "export",
+        "load_pool", "freeze_inputs", "generate_backbones", "build_adapters",
+        "scaffold_generation", "export",
     ]
     assert all(record["status"] == "ok" for record in report["steps"])
     assert all(record["wall_seconds"] >= 0 for record in report["steps"])
+
+
+def test_the_report_records_the_run_shaping_knobs(tmp_path):
+    report = fake_run(tmp_path, num_t=120, gpu_id=3, mpnn_timeout=900.0,
+                      cache_dir=tmp_path / "hub")
+
+    assert report["runtime"] == {
+        "num_t": 120,
+        "gpu_id": 3,
+        "cache_dir": str(tmp_path / "hub"),
+        "mpnn_timeout": 900.0,
+    }
+
+
+def test_the_report_records_the_code_version(tmp_path):
+    report = fake_run(tmp_path)
+
+    assert set(report["code_version"]) == {"package_version", "git_sha"}
 
 
 def test_the_exported_designs_are_hashed_in_the_report(tmp_path):
@@ -158,27 +230,23 @@ def test_the_exported_designs_are_hashed_in_the_report(tmp_path):
     assert data["design_count"] == 6
 
 
-def test_the_report_names_the_fake_adapters_prominently(tmp_path):
-    report = fake_run(tmp_path)
-
-    rendered = format_run_report(report)
-    assert "FAKE ADAPTERS" in rendered
-    assert rendered.splitlines()[0].startswith("scaffold run: P1")
+# ------------------------------------------------------------------ the handoff
 
 
 def test_the_backbones_step_writes_a_versioned_manifest_and_no_designs(tmp_path):
     report = fake_run(tmp_path, step="backbones")
 
-    manifest_path = tmp_path / "out" / "backbones" / "P1.backbones.json"
-    manifest = json.loads(manifest_path.read_text())
+    manifest = json.loads(manifest_path(tmp_path).read_text())
     assert manifest["schema_version"] == BACKBONE_SCHEMA_VERSION
     assert manifest["patient_id"] == "P1"
     assert manifest["scaffold_length"] == 100
     assert manifest["samples"] == 2
+    assert manifest["num_t"] == driver_module.DEFAULT_NUM_T
     assert manifest["config"] == small_config().as_dict()
+    assert manifest["code_version"] == report["code_version"]
     assert len(manifest["backbones"]) == 2
     for row in manifest["backbones"]:
-        pdb_path = manifest_path.parent / row["pdb"]
+        pdb_path = manifest_path(tmp_path).parent / row["pdb"]
         assert row["sha256"] == hashlib.sha256(pdb_path.read_bytes()).hexdigest()
     assert report["adapters"]["step"] == "backbones"
     assert report["yield"] is None
@@ -207,6 +275,24 @@ def test_the_designs_step_reuses_the_provenance_frozen_by_the_backbones_step(tmp
     assert exported["provenance"] == first["provenance"]
 
 
+def test_the_designs_step_reports_the_backbone_steps_num_t(tmp_path):
+    fake_run(tmp_path, step="backbones", num_t=77)
+
+    report = fake_run(tmp_path, step="designs")
+
+    assert report["runtime"]["num_t"] == 77
+
+
+def test_the_designs_step_refuses_a_num_t_that_contradicts_the_manifest(tmp_path):
+    fake_run(tmp_path, step="backbones", num_t=77)
+
+    with pytest.raises(ValueError, match="num_t"):
+        fake_run(tmp_path, step="designs", num_t=500)
+
+
+# ------------------------------------------------------------- refusing drift
+
+
 def test_a_changed_config_between_steps_is_refused(tmp_path):
     fake_run(tmp_path, step="backbones")
 
@@ -226,25 +312,168 @@ def test_a_changed_pool_between_steps_is_refused(tmp_path):
         fake_run(tmp_path, step="designs", pool_path=changed)
 
 
-def test_the_designs_step_never_builds_a_backbone_generator(tmp_path, monkeypatch):
+def test_a_changed_code_version_between_steps_is_refused(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    edit_manifest(tmp_path, code_version={"package_version": "0.0.1", "git_sha": "deadbeef"})
+
+    with pytest.raises(ValueError, match="code version"):
+        fake_run(tmp_path, step="designs")
+
+
+def test_a_changed_code_version_can_be_overridden_deliberately(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    edit_manifest(tmp_path, code_version={"package_version": "0.0.1", "git_sha": "deadbeef"})
+
+    report = fake_run(tmp_path, step="designs", allow_code_version_mismatch=True)
+
+    assert report["ledger"]["designs_accepted"] == 6
+
+
+def test_a_changed_pinned_input_is_refused_before_the_designs_step_runs(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    # The designs step is the one that actually runs ProteinMPNN, so it re-hashes
+    # what the backbones step pinned rather than trusting the recorded digest.
+    (tmp_path / "stand_in" / "v_48_020.pt").write_bytes(b"a different checkpoint")
+
+    with pytest.raises(ValueError, match="proteinmpnn_weights"):
+        fake_run(tmp_path, step="designs")
+
+
+def test_a_backbone_changed_on_disk_is_refused(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    backbone = next((manifest_path(tmp_path).parent / "P1").glob("*.pdb"))
+    backbone.write_text(fake_backbone_pdb(100, jitter=1.0))
+
+    with pytest.raises(ValueError, match="changed on disk"):
+        fake_run(tmp_path, step="designs")
+
+
+def test_a_missing_backbone_file_is_refused(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    next((manifest_path(tmp_path).parent / "P1").glob("*.pdb")).unlink()
+
+    with pytest.raises(RuntimeError, match="is missing"):
+        fake_run(tmp_path, step="designs")
+
+
+def test_a_backbone_path_outside_the_manifest_directory_is_refused(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    document = json.loads(manifest_path(tmp_path).read_text())
+    document["backbones"][0]["pdb"] = "../../escape.pdb"
+    manifest_path(tmp_path).write_text(json.dumps(document))
+
+    with pytest.raises(ValueError, match="outside"):
+        fake_run(tmp_path, step="designs")
+
+
+def test_a_manifest_with_the_wrong_schema_version_is_refused(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    edit_manifest(tmp_path, schema_version="scaffold-backbones-v0")
+
+    with pytest.raises(ValueError, match="schema_version"):
+        fake_run(tmp_path, step="designs")
+
+
+def test_a_manifest_for_another_patient_is_refused(tmp_path):
+    # Defence in depth: the manifest's filename is derived from the patient id, so
+    # a mismatch is unreachable through `run_driver` and only a hand-edited or
+    # hand-copied manifest can produce one.
+    fake_run(tmp_path, step="backbones")
+    edit_manifest(tmp_path, patient_id="P2")
+
+    with pytest.raises(ValueError, match="P2"):
+        fake_run(tmp_path, step="designs")
+
+
+def test_a_manifest_with_the_wrong_number_of_backbones_is_refused(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    edit_manifest(tmp_path, backbones=[], samples=0)
+
+    with pytest.raises(ValueError, match="manifest lists 0 backbones"):
+        fake_run(tmp_path, step="designs")
+
+
+def test_a_crash_part_way_through_a_write_leaves_the_previous_file_intact(
+    tmp_path, monkeypatch
+):
+    # The handoff manifest is read by a second process, so a half-written one is
+    # the single failure that would be read as data rather than as an error.
+    path = tmp_path / "doc.json"
+    driver_module._write_json(path, {"generation": 1})
+    real_write_text = Path.write_text
+
+    def torn_write(self, text, *args, **kwargs):
+        real_write_text(self, text[: len(text) // 2])
+        raise OSError("no space left on device")
+
+    monkeypatch.setattr(Path, "write_text", torn_write)
+
+    with pytest.raises(OSError):
+        driver_module._write_json(path, {"generation": 2})
+
+    monkeypatch.undo()
+    assert json.loads(path.read_text()) == {"generation": 1}
+
+
+def test_a_torn_manifest_names_the_file_and_the_fix(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    path = manifest_path(tmp_path)
+    path.write_text(path.read_text()[:120])
+
+    with pytest.raises(RuntimeError, match="backbones step"):
+        fake_run(tmp_path, step="designs")
+
+
+def test_a_manifest_missing_a_required_key_names_the_key_and_the_file(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    document = json.loads(manifest_path(tmp_path).read_text())
+    del document["pool_sha256"]
+    manifest_path(tmp_path).write_text(json.dumps(document))
+
+    with pytest.raises(RuntimeError, match="pool_sha256"):
+        fake_run(tmp_path, step="designs")
+
+
+def test_the_designs_step_refuses_a_missing_manifest(tmp_path):
+    with pytest.raises(RuntimeError, match="backbone manifest"):
+        fake_run(tmp_path, step="designs")
+
+
+# ------------------------------------------------------- which adapters are built
+
+
+def test_the_designs_step_builds_no_backbone_generator(tmp_path):
     fake_run(tmp_path, step="backbones")
 
     def no_generator():
         raise AssertionError("the designs step must not build a backbone generator")
 
-    monkeypatch.setattr(
-        driver_module,
-        "_fake_builders",
-        lambda: {"generator": no_generator, "designer": lambda: fake_designer,
-                 "folder": lambda: fake_folder},
+    report = fake_run(
+        tmp_path, step="designs", builders=fake_builders(generator=no_generator)
     )
-
-    report = fake_run(tmp_path, step="designs")
 
     assert report["ledger"]["backbones_generated"] == 2
 
 
-def test_the_folder_is_not_built_until_the_last_backbone_is_generated(tmp_path, monkeypatch):
+def test_the_backbones_step_builds_no_designer_and_no_folder(tmp_path):
+    # The central claim of the two-step split: nothing that loads ESMFold is
+    # constructed in the process that holds the FrameDiff sampler.
+    def forbidden(name):
+        def build():
+            raise AssertionError(f"the backbones step must not build a {name}")
+
+        return build
+
+    report = fake_run(
+        tmp_path,
+        step="backbones",
+        builders=fake_builders(designer=forbidden("designer"), folder=forbidden("folder")),
+    )
+
+    assert report["outputs"]["backbone_manifest"]["sha256"]
+
+
+def test_the_folder_is_not_built_until_the_last_backbone_is_generated(tmp_path):
     events = []
 
     def recording_generator(length, samples, seed):
@@ -260,14 +489,10 @@ def test_the_folder_is_not_built_until_the_last_backbone_is_generated(tmp_path, 
 
         return fold
 
-    monkeypatch.setattr(
-        driver_module,
-        "_fake_builders",
-        lambda: {"generator": lambda: recording_generator,
-                 "designer": lambda: fake_designer, "folder": build_folder},
+    fake_run(
+        tmp_path,
+        builders=fake_builders(generator=lambda: recording_generator, folder=build_folder),
     )
-
-    fake_run(tmp_path)
 
     assert events[0] == "generate"
     assert events[1] == "build_folder"
@@ -277,6 +502,52 @@ def test_the_folder_is_not_built_until_the_last_backbone_is_generated(tmp_path, 
     )
 
 
+def test_a_folder_that_cannot_be_built_fails_the_run_not_every_design(tmp_path):
+    # The failure mode this guards: fair-esm missing, a blocked hub download or a
+    # CUDA OOM at model load must not be recorded as six undesignable designs.
+    def build_folder():
+        raise RuntimeError("fair-esm and torch are required for ESMFold refolding")
+
+    with pytest.raises(RuntimeError, match="fair-esm"):
+        fake_run(tmp_path, builders=fake_builders(folder=build_folder))
+
+    assert not (tmp_path / "out" / "P1.designs.json").exists()
+
+
+def test_every_refold_failing_is_an_environment_failure_not_a_null_result(tmp_path):
+    with pytest.raises(RuntimeError, match="not a designability outcome"):
+        fake_run(tmp_path, builders=fake_builders(folder=lambda: truncating_folder))
+
+    failed = json.loads((tmp_path / "out" / "P1.run.json").read_text())
+    assert failed["status"] == "failed"
+    assert "designability" in failed["error"]["message"]
+
+
+def test_partial_refold_failures_are_summarised_in_the_report(tmp_path):
+    report = fake_run(tmp_path, builders=fake_builders(folder=lambda: flaky_folder(2)))
+
+    assert report["ledger"]["refold_failures"] == 2
+    assert report["scrmsd"]["n_scored"] == 4
+    assert report["scrmsd"]["n_unscored"] == 2
+    assert [row["count"] for row in report["refold_errors"]] == [2]
+    assert "99 residues" in report["refold_errors"][0]["error"]
+
+
+def test_the_scrmsd_summary_is_null_when_nothing_was_scored():
+    # Unreachable through `run_driver`, which refuses a run where every refold
+    # failed, so the empty case is pinned on the summary itself.
+    summary = driver_module._scrmsd_summary([], 2.0)
+
+    assert summary["n_scored"] == 0
+    assert summary["median"] is None
+    assert summary["min"] is None
+    assert summary["max"] is None
+    assert summary["n_at_or_below_threshold"] == 0
+
+
+# ------------------------------------------------------------- budgets and clocks
+
+
 def test_a_run_deadline_aborts_before_the_next_step(tmp_path):
     with pytest.raises(RuntimeError, match="run deadline"):
         fake_run(tmp_path, run_deadline=15.0, clock=advancing_clock(10.0))
@@ -284,14 +555,11 @@ def test_a_run_deadline_aborts_before_the_next_step(tmp_path):
     # Aborted at a boundary, so the step that was running finished and the run
     # never reached its export.
     assert not (tmp_path / "out" / "P1.designs.json").exists()
-    assert not (tmp_path / "out" / "P1.run.json").exists()
 
 
 def test_a_step_that_overran_its_budget_aborts_before_the_next_step(tmp_path):
     with pytest.raises(RuntimeError, match="load_pool"):
         fake_run(tmp_path, step_deadline=5.0, clock=advancing_clock(10.0))
-
-    assert not (tmp_path / "out" / "P1.run.json").exists()
 
 
 def test_the_report_records_the_deadlines_and_any_overrun(tmp_path):
@@ -304,63 +572,73 @@ def test_the_report_records_the_deadlines_and_any_overrun(tmp_path):
     }
 
 
-def test_the_scrmsd_summary_is_null_when_nothing_refolded(tmp_path, monkeypatch):
-    def truncating_folder(sequence):
-        # One residue short, so `refold` rejects it and every design is recorded
-        # as a refold failure with no scRMSD.
-        return {"pdb_text": fake_backbone_pdb(len(sequence) - 1), "plddt": 85.0}
+@pytest.mark.parametrize("budget", ["step_deadline", "run_deadline"])
+def test_a_non_positive_budget_is_refused(tmp_path, budget):
+    with pytest.raises(ValueError, match=budget):
+        fake_run(tmp_path, **{budget: 0.0})
 
-    monkeypatch.setattr(
-        driver_module,
-        "_fake_builders",
-        lambda: {"generator": lambda: fake_backbone_generator,
-                 "designer": lambda: fake_designer, "folder": lambda: truncating_folder},
+
+def test_a_step_that_overruns_as_the_last_step_is_recorded_not_aborted():
+    # Documented behaviour: a budget is checked before the *next* step, so the last
+    # step of a run can only be reported as over budget, never stopped.
+    log = driver_module._StepLog(advancing_clock(10.0), 5.0, None)
+
+    with log.step("only"):
+        pass
+
+    assert log.overran == ["only"]
+    assert log.records == [{"name": "only", "wall_seconds": 10.0, "status": "ok"}]
+
+
+def test_a_failed_run_leaves_a_report_with_its_partial_timings(tmp_path):
+    def build_designer():
+        raise RuntimeError("ProteinMPNN is not staged here")
+
+    with pytest.raises(RuntimeError, match="not staged"):
+        fake_run(tmp_path, builders=fake_builders(designer=build_designer))
+
+    report = json.loads((tmp_path / "out" / "P1.run.json").read_text())
+    assert report["status"] == "failed"
+    assert report["error"]["type"] == "RuntimeError"
+    assert "not staged" in report["error"]["message"]
+    assert [record["name"] for record in report["steps"]] == [
+        "load_pool", "freeze_inputs", "generate_backbones",
+    ]
+
+
+# -------------------------------------------------------------- adapter selection
+
+
+def test_the_real_builders_are_lazy_and_name_the_missing_tool(tmp_path):
+    builders = driver_module._real_builders(
+        weights_path=tmp_path / "missing.pth", mpnn_dir=tmp_path / "missing"
     )
 
-    report = fake_run(tmp_path)
-
-    assert report["ledger"]["refold_failures"] == 6
-    assert report["scrmsd"]["n_scored"] == 0
-    assert report["scrmsd"]["n_unscored"] == 6
-    assert report["scrmsd"]["median"] is None
-    assert report["scrmsd"]["min"] is None
-    assert report["scrmsd"]["max"] is None
-    assert report["scrmsd"]["n_at_or_below_threshold"] == 0
-    assert report["plddt"]["n_scored"] == 0
-    assert report["plddt"]["median"] is None
-    assert report["yield"]["acceptance_rate"] == 0.0
+    assert "esm" not in sys.modules
+    for name in ("generator", "designer"):
+        with pytest.raises(RuntimeError, match="vendored tool path not found"):
+            getattr(builders, name)()
+    # The folder thunk is left uncalled on purpose: here it would raise the
+    # fair-esm message, but on a node that has fair-esm it would start loading a
+    # model, and this test must not depend on which machine it runs on.
+    assert "esm" not in sys.modules
 
 
-def test_preflight_refuses_a_real_run_before_any_adapter_is_built(tmp_path, monkeypatch):
-    monkeypatch.setattr(driver_module, "run_preflight", failing_preflight)
-    monkeypatch.setattr(driver_module, "_real_builders", exploding_builders)
-
-    with pytest.raises(RuntimeError, match="preflight: NOT ready"):
-        fake_run(tmp_path, adapters="real")
-
-
-def test_the_real_flag_selects_the_real_builders(tmp_path, monkeypatch):
-    calls = []
-
-    def recording_real_builders(**kwargs):
-        calls.append(kwargs)
-        return {"generator": lambda: fake_backbone_generator,
-                "designer": lambda: fake_designer, "folder": lambda: fake_folder}
-
-    monkeypatch.setattr(driver_module, "run_preflight", ok_preflight)
-    monkeypatch.setattr(driver_module, "_real_builders", recording_real_builders)
-
-    report = fake_run(tmp_path, adapters="real", mpnn_timeout=120.0)
-
-    assert len(calls) == 1
-    assert calls[0]["mpnn_timeout"] == 120.0
-    assert report["adapters"]["mode"] == "real"
-    assert report["preflight"] == {"ran": True, "ok": True, "passed_checks": 1}
+def test_the_real_flag_selects_the_real_builders(tmp_path):
+    # No injection and no patching: asking for real adapters against paths that do
+    # not exist must fail in the vendored builder, which only the real path reaches.
+    with pytest.raises(RuntimeError, match="vendored tool path not found"):
+        fake_run(
+            tmp_path,
+            adapters="real",
+            skip_preflight=True,
+            builders=None,
+            weights_path=tmp_path / "missing.pth",
+            mpnn_dir=tmp_path / "missing",
+        )
 
 
-def test_a_fake_run_imports_no_heavy_dependency(tmp_path, monkeypatch):
-    monkeypatch.setattr(driver_module, "_real_builders", exploding_builders)
-
+def test_a_fake_run_imports_no_heavy_dependency(tmp_path):
     fake_run(tmp_path)
 
     # Only `esm` is checked: hydra-core registers a pytest11 plugin that imports
@@ -369,21 +647,38 @@ def test_a_fake_run_imports_no_heavy_dependency(tmp_path, monkeypatch):
     assert "esm" not in sys.modules
 
 
-def test_skip_preflight_bypasses_the_probe_in_real_mode(tmp_path, monkeypatch):
+def test_preflight_refuses_a_real_run_before_any_adapter_is_built(tmp_path, monkeypatch):
+    monkeypatch.setattr(driver_module, "run_preflight", failing_preflight)
+
+    def forbidden():
+        raise AssertionError("no adapter may be built when preflight has failed")
+
+    with pytest.raises(RuntimeError, match="preflight: NOT ready"):
+        fake_run(
+            tmp_path,
+            adapters="real",
+            builders=fake_builders(generator=forbidden, designer=forbidden, folder=forbidden),
+        )
+
+
+def test_a_passing_preflight_is_recorded(tmp_path, monkeypatch):
+    monkeypatch.setattr(driver_module, "run_preflight", ok_preflight)
+
+    report = fake_run(tmp_path, adapters="real")
+
+    assert report["adapters"]["mode"] == "real"
+    assert report["preflight"] == {"ran": True, "ok": True, "passed_checks": 1}
+
+
+def test_skip_preflight_is_distinguishable_from_a_fake_run(tmp_path, monkeypatch):
     def no_preflight(*args, **kwargs):
         raise AssertionError("preflight must not run when it is skipped")
 
     monkeypatch.setattr(driver_module, "run_preflight", no_preflight)
-    monkeypatch.setattr(
-        driver_module,
-        "_real_builders",
-        lambda **kwargs: {"generator": lambda: fake_backbone_generator,
-                          "designer": lambda: fake_designer, "folder": lambda: fake_folder},
-    )
 
     report = fake_run(tmp_path, adapters="real", skip_preflight=True)
 
-    assert report["preflight"] == {"ran": False}
+    assert report["preflight"] == {"ran": False, "skipped": True}
 
 
 @pytest.mark.parametrize(
@@ -412,9 +707,41 @@ def test_the_designs_step_does_not_need_the_pinned_paths(tmp_path):
     assert report["ledger"]["designs_accepted"] == 6
 
 
-def test_the_designs_step_refuses_a_missing_manifest(tmp_path):
-    with pytest.raises(RuntimeError, match="backbone manifest"):
-        fake_run(tmp_path, step="designs")
+# ----------------------------------------------------------------- the rendering
+
+
+def test_the_report_names_the_fake_adapters_prominently(tmp_path):
+    report = fake_run(tmp_path)
+
+    rendered = format_run_report(report)
+    assert "FAKE ADAPTERS" in rendered
+    assert rendered.splitlines()[0].startswith("scaffold run: P1")
+
+
+def test_the_rendering_of_a_backbones_only_run_says_there_are_no_designs(tmp_path):
+    rendered = format_run_report(fake_run(tmp_path, step="backbones"))
+
+    assert "designs: none" in rendered
+
+
+def test_the_rendering_names_a_step_that_went_over_budget(tmp_path):
+    report = fake_run(tmp_path)
+    # Only a run's *last* step can overrun and still produce a report: any earlier
+    # overrun aborts at the next boundary, which is what the budget is for.
+    report["deadlines"]["overran"] = ["export"]
+
+    assert "over budget: export" in format_run_report(report)
+
+
+def test_the_rendering_of_a_failed_run_says_so(tmp_path):
+    def build_designer():
+        raise RuntimeError("ProteinMPNN is not staged here")
+
+    with pytest.raises(RuntimeError):
+        fake_run(tmp_path, builders=fake_builders(designer=build_designer))
+
+    report = json.loads((tmp_path / "out" / "P1.run.json").read_text())
+    assert "FAILED" in format_run_report(report)
 
 
 @pytest.mark.integration

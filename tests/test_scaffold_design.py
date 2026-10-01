@@ -293,6 +293,26 @@ def test_proteinmpnn_designer_names_proteinmpnn_and_the_budget_on_a_timeout(
         designer("ATOM\n", {"A": [1]}, 1, 0)
 
 
+def test_proteinmpnn_designer_keeps_the_output_of_a_timed_out_call(tmp_path, monkeypatch):
+    # Whatever the tool managed to say before the budget ran out is the only
+    # evidence of why it wedged, so it must survive, as it does for a bad exit.
+    import subprocess
+
+    from antigenify_surface.scaffold import design as design_module
+    from antigenify_surface.scaffold.design import proteinmpnn_designer
+
+    def fake_run(command, **kwargs):
+        raise subprocess.TimeoutExpired(
+            command, kwargs["timeout"], output="loading model", stderr="CUDA out of memory"
+        )
+
+    monkeypatch.setattr(design_module.subprocess, "run", fake_run)
+    designer = proteinmpnn_designer(mpnn_dir=staged_mpnn_dir(tmp_path), timeout=1.0)
+
+    with pytest.raises(RuntimeError, match="CUDA out of memory"):
+        designer("ATOM\n", {"A": [1]}, 1, 0)
+
+
 def test_design_sequences_rejects_a_row_without_a_sequence(layout):
     # A real designer row that omits 'sequence' must fail with a named error at the
     # boundary, like the other adapter boundaries, not a bare KeyError.

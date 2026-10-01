@@ -178,6 +178,8 @@ def proteinmpnn_designer(
     job walltime. Because the design step is a real subprocess, this is the one
     stage of the scaffold path where a budget can actually be enforced rather than
     only recorded: the in-process backbone and refold calls cannot be interrupted.
+    On expiry `subprocess.run` kills the direct child only, so any further processes
+    ProteinMPNN started itself are left to the scheduler to reap.
     """
 
     root = require(Path(mpnn_dir) if mpnn_dir else PROTEINMPNN_ROOT)
@@ -221,8 +223,15 @@ def proteinmpnn_designer(
                     command, capture_output=True, text=True, timeout=timeout
                 )
             except subprocess.TimeoutExpired as error:
+                # Keep whatever it managed to emit, as the non-zero-exit branch
+                # below does: on a wedged call that output is the only evidence of
+                # why. TimeoutExpired carries bytes unless the call was in text mode.
+                captured = error.stderr or error.output or b""
+                if isinstance(captured, bytes):
+                    captured = captured.decode(errors="replace")
                 raise RuntimeError(
-                    f"ProteinMPNN timed out after {timeout}s: {script}"
+                    f"ProteinMPNN timed out after {timeout}s: {script}: "
+                    f"{captured.strip()[-2000:]}"
                 ) from error
             if result.returncode != 0:
                 raise RuntimeError(
