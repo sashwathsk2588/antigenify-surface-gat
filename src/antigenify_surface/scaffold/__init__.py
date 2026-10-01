@@ -12,11 +12,14 @@ from .export import export_patient_designs
 from .geometry import aligned_rmsd, ca_coordinates
 from .layout import layout_summary, load_epitope_pool, plan_layout, top_epitopes
 from .pipeline import accepted_designs, run_scaffold_generation
+from .preflight import Finding, PreflightReport, run_preflight
 from .provenance import freeze_scaffold_inputs
 from .refold import refold
 from .validate import epitope_preservation, evaluate_design, flanks_preserved
 
 __all__ = [
+    "Finding",
+    "PreflightReport",
     "ScaffoldConfig",
     "accepted_designs",
     "aligned_rmsd",
@@ -34,6 +37,7 @@ __all__ = [
     "load_epitope_pool",
     "plan_layout",
     "refold",
+    "run_preflight",
     "run_scaffold_generation",
     "stamp_fixed_sequence",
     "top_epitopes",
