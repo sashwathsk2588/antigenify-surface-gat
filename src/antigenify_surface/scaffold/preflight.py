@@ -8,12 +8,16 @@ checked by path, and the GPU is looked for through `nvidia-smi`. It runs on a CP
 laptop, where it simply reports the GPU path as unavailable. The probe only reports;
 it never installs, downloads, or stages anything.
 
-Deliberately not probed: torch, numpy, and pandas (nor scipy and Bio, which are
-declared project dependencies too). They are import-time prerequisites of the
-`antigenify_surface` package itself (`schema.py`, `geometry.py`, and the M2
-`neoantigen` package hard-import them), so their absence already fails fast as
-Python's own ImportError before this module can run; a check here could only ever
-pass. Do not re-add them to `_REQUIRED_MODULES`.
+Deliberately not probed: torch, numpy, and pandas. They are import-time
+prerequisites of the `antigenify_surface` package itself (`schema.py`, `geometry.py`,
+and the M2 `neoantigen` package hard-import them), so their absence already fails
+fast as Python's own ImportError before this module can run; a check here could only
+ever pass. Do not re-add them to `_REQUIRED_MODULES`.
+
+Probed despite being declared project dependencies: scipy and Bio (biopython). Unlike
+the three above, the scaffold path never imports them, so a missing one would pass
+every other check and then fail inside the vendored snapshot on the first backbone
+call. A reinstall of the project's own dependencies provides them.
 
 Operator notes (the Phase 3 runbook is their permanent home):
 - On the cluster, torch must be a CUDA-enabled build matching the node's CUDA
@@ -34,6 +38,7 @@ import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from . import vendored
 from .vendored import require
@@ -50,11 +55,16 @@ _SE3_ENV = (
     "(the 'scaffold' pip extra alone does not provide it)"
 )
 
+# scipy and Bio are declared in pyproject.toml, so reinstalling the project provides them.
+_PROJECT_DEPS = "a declared project dependency; reinstall the project (pip install -e .)"
+
 # Top-level modules the real path imports, with the fix for each. torch, numpy and
-# pandas are omitted on purpose (see the module docstring), as are scipy and Bio,
-# which are declared project dependencies. The vendored snapshot's own `openfold`,
-# `data`, `model`, ... packages are checked by path, not here. The tail of the list
-# is what `experiments.inference_se3_diffusion` reaches transitively (metrics.py,
+# pandas are omitted on purpose: the package itself hard-imports them, so a check
+# could never fire (see the module docstring). scipy and Bio are the opposite case,
+# declared dependencies the package never imports, so they are probed. The vendored
+# snapshot's own `openfold`, `data`, `model`, ... packages are checked by path, not
+# here. The mdtraj/tmtools/sklearn/wandb tail is what
+# `experiments.inference_se3_diffusion` reaches transitively (metrics.py,
 # train_se3_diffusion.py, pdb_data_loader.py). Hardcoded for now: the Phase 3
 # environment.yml is meant to become the single source of truth this list derives from.
 _REQUIRED_MODULES: tuple[tuple[str, str], ...] = (
@@ -68,6 +78,8 @@ _REQUIRED_MODULES: tuple[tuple[str, str], ...] = (
     ("tmtools", _SE3_ENV),
     ("sklearn", f"scikit-learn provides it; {_SE3_ENV}"),
     ("wandb", _SE3_ENV),
+    ("scipy", f"scipy is {_PROJECT_DEPS}"),
+    ("Bio", f"biopython provides it and is {_PROJECT_DEPS}"),
 )
 
 _SNAPSHOT_FIX = (
@@ -105,7 +117,8 @@ class PreflightReport:
         if self.ok:
             return f"preflight: ready ({len(self.passed_checks)} checks passed)"
         lines = [
-            f"preflight: NOT ready ({len(self.findings)} problems, "
+            f"preflight: NOT ready ({len(self.findings)} "
+            f"{'problem' if len(self.findings) == 1 else 'problems'}, "
             f"{len(self.passed_checks)} checks passed)"
         ]
         for finding in self.findings:
@@ -145,11 +158,11 @@ def gpu_visible() -> bool:
 
 
 def _check_path(
-    path: Path, check: str, remediation: str, *, kind: str | None = None
+    path: Path, check: str, remediation: str, *, kind: Literal["file", "dir"]
 ) -> Finding | None:
     """Return a finding when `path` is absent, or is not the `kind` expected.
 
-    Existence reuses `vendored.require`'s message; `kind` ("file" or "dir") also
+    Existence reuses `vendored.require`'s message; `kind` also
     catches a mis-staged path of the wrong type, which `require` alone would accept.
     """
 
@@ -191,15 +204,18 @@ def _check_proteinmpnn(mpnn_root: Path) -> Finding | None:
     missing_dir = _check_path(mpnn_root, check, remediation, kind="dir")
     if missing_dir is not None:
         return missing_dir
-    details = [
-        finding.detail
-        for finding in (
-            _check_path(mpnn_root / _MPNN_SCRIPT, check, remediation, kind="file"),
-            _check_path(mpnn_root / _MPNN_CHECKPOINT, check, remediation, kind="file"),
-        )
-        if finding is not None
+    problems = [
+        (path, finding)
+        for path in (mpnn_root / _MPNN_SCRIPT, mpnn_root / _MPNN_CHECKPOINT)
+        if (finding := _check_path(path, check, remediation, kind="file")) is not None
     ]
-    return Finding(check, "; ".join(details), remediation) if details else None
+    if len(problems) == 1:
+        return problems[0][1]  # keep `require`'s own message for the single-path case
+    if problems:
+        # Both files: name the paths themselves rather than repeating the boilerplate.
+        paths = ", ".join(str(path) for path, _ in problems)
+        return Finding(check, f"missing or mis-staged ProteinMPNN files: {paths}", remediation)
+    return None
 
 
 def _check_pool(pool_path: Path) -> Finding | None:

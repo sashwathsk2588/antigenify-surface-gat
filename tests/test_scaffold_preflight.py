@@ -394,6 +394,20 @@ def test_nvidia_smi_listing_a_gpu_is_visible(monkeypatch):
     assert preflight_module.gpu_visible() is True
 
 
+def test_nvidia_smi_is_run_as_list_with_a_timeout(monkeypatch):
+    seen = {}
+
+    def run(argv, **kwargs):
+        seen["argv"] = argv
+        seen["timeout"] = kwargs.get("timeout")
+        return FakeCompleted(0, "GPU 0: NVIDIA A100 (UUID: GPU-abc)\n")
+
+    stub_nvidia_smi(monkeypatch, run)
+    preflight_module.gpu_visible()
+    assert seen["argv"] == ["nvidia-smi", "-L"]
+    assert seen["timeout"] == 10
+
+
 def test_nvidia_smi_reporting_no_devices_is_not_visible(monkeypatch):
     stub_nvidia_smi(
         monkeypatch, lambda *a, **k: FakeCompleted(0, "No devices were found\n")
@@ -440,8 +454,12 @@ def test_proteinmpnn_names_every_missing_file_in_one_finding(tmp_path):
         None, se3_root=root, module_finder=finder_with(ALL_MODULES), gpu_probe=always_gpu
     )
     (finding,) = report.findings
-    assert "protein_mpnn_run.py" in finding.detail
-    assert "v_48_020.pt" in finding.detail
+    mpnn = root / "ProteinMPNN"
+    assert str(mpnn / "protein_mpnn_run.py") in finding.detail
+    assert str(mpnn / "vanilla_model_weights" / "v_48_020.pt") in finding.detail
+    # Grouped detail lists the paths, not one copy of require's boilerplate per path.
+    assert finding.detail.count("vendored tool path not found") == 0
+    assert len(finding.detail) < 400
 
 
 def test_a_directory_staged_where_the_weights_file_belongs_is_named_as_such(tmp_path):
@@ -485,7 +503,7 @@ def test_check_helpers_return_a_finding_or_none_on_their_own(tmp_path):
     present = tmp_path / "f"
     present.write_text("")
     assert preflight_module._check_path(present, "x", "fix", kind="file") is None
-    missing = preflight_module._check_path(tmp_path / "gone", "x", "fix")
+    missing = preflight_module._check_path(tmp_path / "gone", "x", "fix", kind="file")
     assert missing is not None and missing.remediation == "fix"
     assert preflight_module._check_module("a", "fix", lambda name: object()) is None
     absent = preflight_module._check_module("a", "fix", lambda name: None)
@@ -498,3 +516,23 @@ def test_the_se3_only_modules_the_backbone_reaches_are_probed():
     assert {"mdtraj", "tmtools", "sklearn", "wandb"} <= ALL_MODULES
     remediation = dict(preflight_module._REQUIRED_MODULES)["sklearn"]
     assert "scikit-learn" in remediation
+
+
+def test_format_pluralizes_a_single_problem():
+    one = PreflightReport(passed_checks=(), findings=(Finding("gpu", "d", "r"),))
+    two = PreflightReport(
+        passed_checks=(), findings=(Finding("gpu", "d", "r"), Finding("x", "d", "r"))
+    )
+    assert "1 problem," in one.format()
+    assert "1 problems" not in one.format()
+    assert "2 problems," in two.format()
+
+
+def test_scipy_and_biopython_are_probed_with_installable_names():
+    # Declared project dependencies the package itself never imports, so a missing
+    # one would otherwise pass preflight and fail inside the snapshot.
+    remediations = dict(preflight_module._REQUIRED_MODULES)
+    assert {"scipy", "Bio"} <= ALL_MODULES
+    assert "biopython" in remediations["Bio"]
+    assert "scipy" in remediations["scipy"]
+    assert not {"torch", "numpy", "pandas"} & ALL_MODULES
