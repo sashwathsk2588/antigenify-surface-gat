@@ -193,8 +193,8 @@ def test_a_fake_run_completes_and_writes_the_run_report(tmp_path):
     assert "provenance" not in report["ledger"]
     assert report["provenance"]["epitope_pool"]["patient_id"] == "P1"
     assert [record["name"] for record in report["steps"]] == [
-        "load_pool", "freeze_inputs", "generate_backbones", "build_adapters",
-        "scaffold_generation", "export",
+        "load_pool", "freeze_inputs", "build_designer", "generate_backbones",
+        "build_folder", "scaffold_generation", "export",
     ]
     assert all(record["status"] == "ok" for record in report["steps"])
     assert all(record["wall_seconds"] >= 0 for record in report["steps"])
@@ -502,6 +502,47 @@ def test_the_folder_is_not_built_until_the_last_backbone_is_generated(tmp_path):
     )
 
 
+def test_the_designer_is_built_before_any_backbone_is_generated(tmp_path):
+    # The designer loads no model, so building it first makes a mis-staged
+    # ProteinMPNN cost nothing; the folder (the ESMFold load) still comes last.
+    events = []
+
+    def recording_generator(length, samples, seed):
+        events.append("generate")
+        return fake_backbone_generator(length, samples, seed)
+
+    def build_designer():
+        events.append("build_designer")
+        return fake_designer
+
+    def build_folder():
+        events.append("build_folder")
+        return fake_folder
+
+    fake_run(
+        tmp_path,
+        builders=fake_builders(
+            generator=lambda: recording_generator, designer=build_designer, folder=build_folder
+        ),
+    )
+
+    assert events == ["build_designer", "generate", "build_folder"]
+
+
+def test_a_designer_that_cannot_be_built_fails_before_any_backbone_is_generated(tmp_path):
+    def build_generator():
+        raise AssertionError("a mis-staged designer must fail before generation starts")
+
+    def build_designer():
+        raise RuntimeError("ProteinMPNN is not staged here")
+
+    with pytest.raises(RuntimeError, match="not staged"):
+        fake_run(
+            tmp_path,
+            builders=fake_builders(generator=build_generator, designer=build_designer),
+        )
+
+
 def test_a_folder_that_cannot_be_built_fails_the_run_not_every_design(tmp_path):
     # The failure mode this guards: fair-esm missing, a blocked hub download or a
     # CUDA OOM at model load must not be recorded as six undesignable designs.
@@ -590,6 +631,28 @@ def test_a_step_that_overruns_as_the_last_step_is_recorded_not_aborted():
     assert log.records == [{"name": "only", "wall_seconds": 10.0, "status": "ok"}]
 
 
+def test_an_overrun_of_the_last_step_reaches_the_written_report(tmp_path):
+    # Wiring test: `_StepLog.overran` -> the report dict -> the file on disk -> the
+    # rendering. Only a run's *last* step can overrun and still produce a report (any
+    # earlier overrun aborts at the next boundary), so the jump is the final clock read,
+    # which is the end of the export step.
+    counted = []
+    fake_run(tmp_path, "counted", clock=lambda: counted.append(None) or 0.0)
+    total_reads = len(counted)
+    reads = 0
+
+    def jump_on_the_last_read():
+        nonlocal reads
+        reads += 1
+        return 100.0 if reads == total_reads else 0.0
+
+    fake_run(tmp_path, "scripted", step_deadline=5.0, clock=jump_on_the_last_read)
+
+    written = json.loads((tmp_path / "scripted" / "P1.run.json").read_text())
+    assert written["deadlines"]["overran"] == ["export"]
+    assert "over budget: export" in format_run_report(written)
+
+
 def test_a_failed_run_leaves_a_report_with_its_partial_timings(tmp_path):
     def build_designer():
         raise RuntimeError("ProteinMPNN is not staged here")
@@ -601,8 +664,10 @@ def test_a_failed_run_leaves_a_report_with_its_partial_timings(tmp_path):
     assert report["status"] == "failed"
     assert report["error"]["type"] == "RuntimeError"
     assert "not staged" in report["error"]["message"]
+    # The designer is built before generation, so a mis-staged one leaves no
+    # generate_backbones step behind it: nothing GPU-expensive had been done.
     assert [record["name"] for record in report["steps"]] == [
-        "load_pool", "freeze_inputs", "generate_backbones",
+        "load_pool", "freeze_inputs",
     ]
 
 

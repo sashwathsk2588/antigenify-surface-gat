@@ -17,10 +17,11 @@ project does not do, or by stubbing `esm.pretrained.esmfold_v1` around the `Samp
 construction, which has to be validated on a GPU node.
 
 A single-process `step="all"` run gets the same separation without the manifest: the
-driver generates the backbones itself, drops the generator, and only then builds the
-designer and folder, replaying the backbones into the pipeline through its ordinary
-generator seam. Adapters are therefore always constructed by the driver and never
-inside the pipeline's per-design loop, which is what keeps an adapter that cannot be
+driver builds the designer (which loads no model, only validates paths, so a
+mis-staged ProteinMPNN fails before any GPU time is spent), generates the backbones
+itself, drops the generator, and only then builds the folder, replaying the backbones
+into the pipeline through its ordinary generator seam. Adapters are therefore always
+constructed by the driver and never inside the pipeline's per-design loop, which is what keeps an adapter that cannot be
 built -- no fair-esm, a blocked hub download, an out-of-memory model load -- a loud
 environment failure instead of a run that quietly reports nothing as designable.
 
@@ -38,6 +39,7 @@ import json
 import os
 import subprocess
 import time
+import uuid
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
@@ -155,17 +157,25 @@ def _write_json(path: Path, document: dict[str, Any]) -> None:
 
     The handoff manifest is read by a second process, possibly a second scheduler
     job; a partial write there is the one failure that would be read as data. A
-    write that dies part way leaves its scratch file behind, which nothing reads and
-    the next write to the same path replaces.
+    write that dies part way has its scratch file removed on the way out; one that is
+    killed outright leaves it behind, where nothing reads it.
     """
 
     path.parent.mkdir(parents=True, exist_ok=True)
     # allow_nan=False: every number written here is finite by construction, so a NaN
     # is a bug worth failing on rather than a literal a strict JSON reader rejects.
     text = json.dumps(document, indent=2, sort_keys=True, allow_nan=False) + "\n"
-    scratch = path.with_name(path.name + ".tmp")
-    scratch.write_text(text)
-    os.replace(scratch, path)
+    # A per-call suffix: two writers of the same path (two scheduler jobs pointed at
+    # one output directory, or two threads) must not interleave into one scratch file.
+    # The pid alone would not separate threads, so a random token is added to it.
+    scratch = path.with_name(f"{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+    try:
+        scratch.write_text(text)
+        os.replace(scratch, path)
+    except BaseException:
+        with suppress(OSError):
+            scratch.unlink()
+        raise
 
 
 def _read_json(path: Path, fix: str) -> dict[str, Any]:
@@ -675,6 +685,15 @@ def _run_designs_step(
 ) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
     """Design, refold, validate and export; return (designs, ledger, outputs)."""
 
+    # Every adapter is constructed here, by the driver, and never inside the
+    # pipeline's per-design loop -- which is what keeps a model that will not load a
+    # loud failure instead of a batch of refold failures that read as a null result.
+    #
+    # The designer is built first: it loads no model, it only validates the
+    # ProteinMPNN paths, so building it ahead of backbone generation means a
+    # mis-staged ProteinMPNN fails in a second rather than after a full generation run.
+    with log.step("build_designer"):
+        designer = builders.designer()
     if backbones is None:
         with log.step("generate_backbones"):
             layout = _plan(epitopes, config)
@@ -684,13 +703,10 @@ def _run_designs_step(
                 config.backbone_seed,
                 builders.generator(),
             )
-    # Every adapter is constructed here, by the driver, and never inside the
-    # pipeline's per-design loop -- which is what keeps a model that will not load a
-    # loud failure instead of a batch of refold failures that read as a null result.
-    # The generator, and the FrameDiff sampler it built, are out of scope by now, so
-    # the two ESMFold models are never resident at the same time.
-    with log.step("build_adapters"):
-        designer = builders.designer()
+    # The folder must stay after generation: it is the ESMFold load. The generator,
+    # and the FrameDiff sampler it built, are out of scope by now, so the two ESMFold
+    # models are never resident at the same time.
+    with log.step("build_folder"):
         folder = builders.folder()
 
     pdb_dir = out_path / "pdb"
@@ -710,8 +726,12 @@ def _run_designs_step(
         # Not a scientific result. Every design failing to refold means the folder
         # never worked, and reporting that as 0/N accepted would read as "these
         # backbones are not designable" when nothing was ever folded.
+        # The default covers a folder that raised `ValueError("")`: the refold boundary
+        # passes an empty message through unchanged, and a bare StopIteration here
+        # would replace this guard's own message.
         first = next(
-            design["refold_error"] for design in designs if design.get("refold_error")
+            (design["refold_error"] for design in designs if design.get("refold_error")),
+            "<no message recorded>",
         )
         raise RuntimeError(
             f"every refold failed ({len(designs)} designs); this is an adapter or "
@@ -858,9 +878,9 @@ def run_driver(
 
     `step` selects how much of the run this invocation does:
 
-    - `"all"`: the whole funnel in one process. The driver generates the backbones,
-      drops the generator, then builds the designer and folder, so the two ESMFold
-      models are never resident together.
+    - `"all"`: the whole funnel in one process. The driver builds the designer (no
+      model, only a path check), generates the backbones, drops the generator, then
+      builds the folder, so the two ESMFold models are never resident together.
     - `"backbones"`: generate and freeze only, writing `<out_dir>/backbones/
       <patient>.backbones.json` and the backbone PDBs beside it. No designer or
       folder is built, so no ESMFold is loaded in this process.
@@ -973,6 +993,11 @@ def run_driver(
                 )
 
         if step == "backbones":
+            # Not reachable as None: every step in `_FREEZING_STEPS` assigned it in
+            # the `freeze_inputs` block above. This narrows the type for the checker
+            # and fails loudly, rather than writing a manifest with no provenance, if
+            # that invariant is ever broken by a restructure.
+            assert provenance is not None, "backbones step reached without frozen inputs"
             outputs = _run_backbones_step(
                 patient_id=patient_id,
                 epitopes=epitopes,
@@ -996,6 +1021,9 @@ def run_driver(
                     allow_code_version_mismatch=allow_code_version_mismatch,
                     log=log,
                 )
+            # Not reachable as None: "all" froze it above and "designs" took it from the
+            # handoff. Same guard as the backbones branch.
+            assert provenance is not None, "designs step reached without provenance"
             designs, ledger, outputs = _run_designs_step(
                 patient_id=patient_id,
                 epitopes=epitopes,
@@ -1012,7 +1040,7 @@ def run_driver(
         # A run that dies after hours of GPU time should leave more than a traceback
         # in a scheduler log: the same report, marked failed, with the timings of the
         # steps that did complete. A failure to write it must not replace the error.
-        with suppress(OSError):
+        with suppress(Exception):
             emit("failed", error)
         raise
 
