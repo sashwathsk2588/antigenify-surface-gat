@@ -92,9 +92,9 @@ def framediff_generator(
             sys.path.pop(0)
         raise RuntimeError(
             "the vendored FrameDiff stack is required for backbone generation; it "
-            "needs the vendored se3_diffusion environment "
-            "(vendor/se3_diffusion/se3.yml — GPUtil, openfold, biotite, tree, "
-            "pandas), not just the 'scaffold' pip extra"
+            "needs the environment from environment.yml (GPUtil, biotite, dm-tree, "
+            "mdtraj and others; see docs/scaffold-hpc-runbook.md), not just the "
+            "'scaffold' pip extra"
         ) from error
 
     # inference.yaml declares `defaults: [base]`, which only hydra resolves, so

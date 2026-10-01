@@ -320,11 +320,6 @@ One entry per problem, each with its own fix line. What each class means:
   `CUDA_VISIBLE_DEVICES`, so a mask naming a device that does not exist still reads as
   "GPU visible" (only the empty and `-1` masks are honoured).
 - **ESMFold's cache** (2.2) and anything about the weights' contents.
-- **Stale remediation text.** Some `fix:` lines, for example for `tree`, `biotite`,
-  `GPUtil`, `mdtraj`, `tmtools`, `sklearn` and `wandb`, say to build the environment from
-  `vendor/se3_diffusion/se3.yml`, and the FrameDiff import error says the same. That
-  advice predates `environment.yml` and cannot work for this project (1.6). Use
-  `environment.yml`.
 
 ---
 
@@ -445,29 +440,38 @@ entry: a second copy would shadow or diverge from the one the snapshot is pinned
 Instead, `scaffold/vendored.py: ensure_importable` prepends the snapshot root to
 `sys.path`.
 
-By reading the code, **the only caller of `ensure_importable` is `framediff_generator`**
-(`backbone.py`). fair-esm's ESMFold imports `openfold.*` at module scope
-(`from openfold.data.data_transforms import ...` and so on in `esm/esmfold/v1/`). So:
+fair-esm's ESMFold imports `openfold.*` at module scope (`esm/esmfold/v1/`), so
+`esm.pretrained.esmfold_v1()` needs that path to be set. A `designs` process never
+builds the backbone generator, which used to be the only caller of `ensure_importable`.
+So `esmfold_folder` now calls it itself, immediately before `esmfold_v1()` and after
+`esm` and `torch` have been imported. You do not need to set `PYTHONPATH` or create any
+shim for this; do not add one.
 
-- `backbones` and `all` processes are fine: the generator is built before the folder,
-  and `ensure_importable` has run by then.
-- A **`designs` process never builds the generator**, so nothing puts openfold on the
-  path. Expect `esm.pretrained.esmfold_v1()` to fail with `ModuleNotFoundError: No
-  module named 'openfold'`. This has not been run on a GPU. The gated driver test (6)
-  runs both steps in one pytest process, so by the time its designs step runs
-  `ensure_importable` has already been called, and the test does not exercise this case.
+What the code does, by reading it (the fix is covered by GPU-free tests that use a
+stand-in `esm`, and has **not** been run against the real fair-esm or on a GPU):
 
-Make openfold importable for the designs job. Do not put the whole snapshot root on
-`PYTHONPATH`: it contains top-level packages named `data`, `model`, `config`, `analysis`
-and `experiments` that would shadow any same-named module. Expose only `openfold`:
+- If fair-esm or torch is missing, it raises the same "install the 'scaffold' extra"
+  error as before, without touching `sys.path`.
+- If `vendor/se3_diffusion/` is absent, it raises the "vendored tool path not found"
+  error from `vendored.require`, not a bare `ModuleNotFoundError`.
+- If `esmfold_v1()` then fails on an `ImportError`, the snapshot root is removed from
+  `sys.path` again (when this call added it) and a `RuntimeError` names the missing
+  module and points back here.
+- On success the snapshot root stays on `sys.path` for the life of the process, as it
+  does after the backbone generator is built. The snapshot has top-level `data`,
+  `model`, `config`, `analysis` and `experiments` packages, so in a process that goes on
+  to import other things with those names, they can be shadowed. ESMFold may also
+  import further `openfold` submodules lazily at inference, so the path is not removed
+  after loading.
 
-    mkdir -p "$WORK/shim" && ln -sfn "$REPO/vendor/se3_diffusion/openfold" "$WORK/shim/openfold"
-    export PYTHONPATH="$WORK/shim${PYTHONPATH:+:$PYTHONPATH}"
-
-and then run the designs job. It is harmless in the other steps, so you can set it
-everywhere. If the designs job gets past `esmfold_v1()` without it, drop the shim; the
-by-reading analysis was wrong. Tell the maintainer either way (the proper fix is code,
-in `esmfold_folder`, not an operator workaround).
+If a `designs` job fails at the refold with `ModuleNotFoundError: No module named
+'openfold'` or with the "ESMFold could not be loaded" error, check in this order: that
+`vendor/se3_diffusion/openfold/` exists (preflight `vendored-openfold`, section 3); that
+the failing module named in the message is one `environment.yml` provides (a missing
+`deepspeed`, `ml_collections` or `absl` looks the same from outside). If neither explains
+it, report it: it would mean this fix is incomplete. The gated driver test (6) runs both steps in
+one pytest process, where the path is already set by the backbones step, so it cannot
+confirm the designs-only case on its own; the first real `designs` job is that check.
 
 ### 4.4 Preflight is whole-stack, even for `step="designs"`
 
@@ -589,7 +593,7 @@ Two tests exercise the real stack. Both skip unless `RUN_SCAFFOLD=1`:
   out-of-memory on a small card, that is an environment finding, not a test bug.
 - `test_the_driver_two_step_run_with_the_real_vendored_stack` runs `backbones` then
   `designs` through `run_driver`, in **one** pytest process (so it does not exercise the
-  openfold path issue in 4.3).
+  designs-only openfold path of 4.3).
 
 Once armed, they **fail loudly and never skip**: a missing snapshot, weights, or
 ProteinMPNN is a `pytest.fail`, an adapter that cannot be built is a `pytest.fail`
@@ -673,7 +677,8 @@ the process's working directory regardless of `cache_dir`.
 
 ### 7.4 CPU-only torch, whole-stack preflight, openfold in a designs process
 
-See 1.3, 4.4 and 4.3. In each case nothing fails loudly at the cause.
+See 1.3, 4.4 and 4.3. The first two do not fail loudly at the cause. The third is now
+handled in code (4.3) but not yet confirmed on a GPU.
 
 ---
 

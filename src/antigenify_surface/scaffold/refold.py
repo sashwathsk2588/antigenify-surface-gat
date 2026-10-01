@@ -12,10 +12,12 @@ gated integration test.
 from __future__ import annotations
 
 import math
+import sys
 from typing import Any, Callable
 
 import numpy as np
 
+from . import vendored
 from .geometry import aligned_rmsd, ca_coordinates
 
 Folder = Callable[[str], dict[str, Any]]
@@ -93,6 +95,11 @@ def esmfold_folder(gpu_id: int | None = None, cache_dir: Any = None) -> Folder:
     `cache_dir` sets the process-global torch hub dir; the vendored Sampler also
     sets it (to its own config default), so if both adapters run in one process
     point them at the same path to avoid one silently redirecting the other's cache.
+
+    fair-esm's ESMFold imports `openfold` at module scope, and `openfold` is not an
+    installed package: only the vendored snapshot carries it. So this adapter puts the
+    snapshot on `sys.path` itself instead of relying on the backbone adapter having
+    done so, which a refold-only process never builds. This is not verified on a GPU.
     """
 
     try:
@@ -110,7 +117,29 @@ def esmfold_folder(gpu_id: int | None = None, cache_dir: Any = None) -> Folder:
         device = f"cuda:{gpu_id}" if gpu_id is not None else "cuda:0"
     else:
         device = "cpu"
-    model = esm.pretrained.esmfold_v1().eval().to(device)
+
+    # esm and torch are imported above, before sys.path is touched, so the snapshot
+    # can never shadow them. ensure_importable only now, right before the one call
+    # that needs `openfold`. It prepends a root holding top-level `data`, `model`,
+    # `config`, `analysis` and `experiments` packages, which could shadow same-named
+    # third-party modules; that trade-off is unavoidable because openfold exists only
+    # there, and the vendored sampler already runs ESMFold under the same sys.path.
+    # It raises a clear RuntimeError when the snapshot is absent.
+    already_on_path = str(vendored.SE3_ROOT) in sys.path
+    root = vendored.ensure_importable()
+    try:
+        model = esm.pretrained.esmfold_v1().eval().to(device)
+    except ImportError as error:
+        # A failed load must not leave the snapshot shadowing names for the rest of
+        # the process (only if this call is what added it).
+        if not already_on_path and str(root) in sys.path:
+            sys.path.remove(str(root))
+        raise RuntimeError(
+            "ESMFold could not be loaded: a module it needs is missing "
+            f"({error}). It needs the project environment (environment.yml) plus "
+            "the vendored `openfold` under vendor/se3_diffusion; see "
+            "docs/scaffold-hpc-runbook.md"
+        ) from error
 
     def fold(sequence: str) -> dict[str, Any]:
         with torch.no_grad():

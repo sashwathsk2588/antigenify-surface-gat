@@ -51,8 +51,8 @@ _SCAFFOLD_EXTRA = (
     "install the 'scaffold' extra in the HPC environment (pip install -e '.[scaffold]')"
 )
 _SE3_ENV = (
-    "create the vendored se3_diffusion environment from vendor/se3_diffusion/se3.yml "
-    "(the 'scaffold' pip extra alone does not provide it)"
+    "create the environment from environment.yml (conda env create -f environment.yml; "
+    "see docs/scaffold-hpc-runbook.md); the 'scaffold' pip extra alone does not provide it"
 )
 
 # scipy and Bio are declared in pyproject.toml, so reinstalling the project provides them.

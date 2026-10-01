@@ -203,7 +203,7 @@ def test_missing_python_modules_are_each_named_with_an_install_fix(tmp_path):
     assert checks(report) == {"python-module:esm", "python-module:GPUtil"}
     by_check = {finding.check: finding for finding in report.findings}
     assert "fair-esm" in by_check["python-module:esm"].remediation
-    assert "se3.yml" in by_check["python-module:GPUtil"].remediation
+    assert "environment.yml" in by_check["python-module:GPUtil"].remediation
 
 
 def test_a_finder_that_raises_counts_as_missing_rather_than_crashing(tmp_path):

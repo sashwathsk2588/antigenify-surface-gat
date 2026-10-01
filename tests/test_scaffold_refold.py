@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 
 from antigenify_surface.scaffold.fakes import fake_backbone_pdb, fake_folder, noisy_folder
@@ -123,3 +125,137 @@ def test_refold_converts_a_non_value_error_from_the_folder():
 
     with pytest.raises(ValueError, match="RuntimeError"):
         refold("G" * 10, backbone_ca, oom_folder)
+
+
+# --- esmfold_folder must put the vendored `openfold` on sys.path itself ----------
+#
+# fair-esm's ESMFold imports `openfold` at module scope, and `openfold` exists only
+# inside the vendored snapshot. A refold-only (`step="designs"`) process never builds
+# the backbone generator, so esmfold_folder has to make it importable on its own.
+
+
+def _fake_esm_and_torch(monkeypatch, on_load):
+    """Install GPU-free stand-ins for esm and torch; `on_load` runs in esmfold_v1."""
+
+    import types
+
+    class FakeModel:
+        def eval(self):
+            return self
+
+        def to(self, device):
+            return self
+
+    def esmfold_v1():
+        on_load()
+        return FakeModel()
+
+    esm = types.ModuleType("esm")
+    esm.pretrained = types.SimpleNamespace(esmfold_v1=esmfold_v1)
+    torch = types.ModuleType("torch")
+    torch.hub = types.SimpleNamespace(set_dir=lambda path: None)
+    torch.cuda = types.SimpleNamespace(is_available=lambda: False)
+    torch.no_grad = lambda: None
+    monkeypatch.setitem(sys.modules, "esm", esm)
+    monkeypatch.setitem(sys.modules, "torch", torch)
+
+
+def _stage_snapshot(tmp_path, monkeypatch, with_openfold=True):
+    from antigenify_surface.scaffold import vendored
+
+    root = tmp_path / "se3_diffusion"
+    root.mkdir()
+    if with_openfold:
+        (root / "openfold").mkdir()
+        (root / "openfold" / "__init__.py").write_text("")
+    monkeypatch.setattr(vendored, "SE3_ROOT", root)
+    # Restore sys.path and the module cache whatever the code under test does.
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.delitem(sys.modules, "openfold", raising=False)
+    return root
+
+
+def test_esmfold_folder_makes_the_vendored_openfold_importable_before_loading(
+    tmp_path, monkeypatch
+):
+    from antigenify_surface.scaffold.refold import esmfold_folder
+
+    root = _stage_snapshot(tmp_path, monkeypatch)
+    seen = {}
+
+    def on_load():
+        # What fair-esm's ESMFold does at module scope. Fails with
+        # ModuleNotFoundError unless the snapshot is already on sys.path.
+        import openfold
+
+        seen["file"] = openfold.__file__
+
+    _fake_esm_and_torch(monkeypatch, on_load)
+
+    folder = esmfold_folder()
+
+    assert callable(folder)
+    assert seen["file"].startswith(str(root))
+
+
+def test_esmfold_folder_reports_a_missing_snapshot_clearly_and_leaves_sys_path(
+    tmp_path, monkeypatch
+):
+    from antigenify_surface.scaffold import vendored
+    from antigenify_surface.scaffold.refold import esmfold_folder
+
+    monkeypatch.setattr(vendored, "SE3_ROOT", tmp_path / "absent")
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    before = list(sys.path)
+    loaded = []
+    _fake_esm_and_torch(monkeypatch, lambda: loaded.append(True))
+
+    with pytest.raises(RuntimeError, match="vendored tool path not found"):
+        esmfold_folder()
+
+    assert loaded == []
+    assert sys.path == before
+
+
+def test_esmfold_folder_does_not_touch_sys_path_when_fair_esm_is_missing(
+    tmp_path, monkeypatch
+):
+    import builtins
+
+    from antigenify_surface.scaffold.refold import esmfold_folder
+
+    root = _stage_snapshot(tmp_path, monkeypatch)
+    before = list(sys.path)
+    real_import = builtins.__import__
+
+    def blocked_import(name, *args, **kwargs):
+        if name == "esm":
+            raise ImportError("no module named esm")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", blocked_import)
+    with pytest.raises(RuntimeError, match="scaffold"):
+        esmfold_folder()
+
+    assert str(root) not in sys.path
+    assert sys.path == before
+
+
+def test_esmfold_folder_removes_the_snapshot_from_sys_path_when_the_load_fails(
+    tmp_path, monkeypatch
+):
+    from antigenify_surface.scaffold.refold import esmfold_folder
+
+    root = _stage_snapshot(tmp_path, monkeypatch, with_openfold=False)
+    before = list(sys.path)
+
+    def on_load():
+        import openfold  # noqa: F401  (absent from this snapshot)
+
+    _fake_esm_and_torch(monkeypatch, on_load)
+
+    with pytest.raises(RuntimeError, match="ESMFold could not be loaded"):
+        esmfold_folder()
+
+    assert str(root) not in sys.path
+    assert sys.path == before
