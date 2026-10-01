@@ -1,5 +1,8 @@
 import json
+import os
+import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -11,9 +14,7 @@ from antigenify_surface.scaffold.preflight import (
     run_preflight,
 )
 
-ALL_MODULES = {
-    "torch", "esm", "numpy", "omegaconf", "hydra", "tree", "pandas", "biotite", "GPUtil",
-}
+ALL_MODULES = {name for name, _ in preflight_module._REQUIRED_MODULES}
 
 
 def stage_snapshot(root, weights=True, mpnn=True, mpnn_script=True, openfold=True):
@@ -75,11 +76,39 @@ def test_an_empty_environment_reports_every_missing_item_without_raising(tmp_pat
     )
     assert not report.ok
     assert report.passed == ()
-    expected = {
-        "vendored-snapshot", "framediff-weights", "vendored-openfold", "proteinmpnn",
-        "gpu", "epitope-pool",
-    } | {f"python-module:{name}" for name in ALL_MODULES}
+    # An absent snapshot root is one root cause: its weights, openfold, and
+    # ProteinMPNN are not reported separately.
+    expected = {"vendored-snapshot", "gpu", "epitope-pool"} | {
+        f"python-module:{name}" for name in ALL_MODULES
+    }
     assert checks(report) == expected
+
+
+def test_overrides_are_still_checked_when_the_snapshot_root_is_absent(tmp_path):
+    report = run_preflight(
+        None,
+        se3_root=tmp_path / "nothing",
+        weights_path=tmp_path / "w.pth",
+        mpnn_dir=tmp_path / "mpnn",
+        module_finder=finder_with(ALL_MODULES),
+        gpu_probe=always_gpu,
+    )
+    assert checks(report) == {"vendored-snapshot", "framediff-weights", "proteinmpnn"}
+
+
+def test_default_locations_follow_the_vendored_constants(tmp_path, monkeypatch):
+    # Rename-proofing: a snapshot laid out by vendored's own constants is accepted.
+    root = tmp_path / "se3"
+    monkeypatch.setattr(preflight_module.vendored, "SE3_ROOT", root)
+    monkeypatch.setattr(preflight_module.vendored, "DEFAULT_WEIGHTS", root / "w" / "x.pth")
+    monkeypatch.setattr(preflight_module.vendored, "PROTEINMPNN_ROOT", root / "mpnn")
+    (root / "w").mkdir(parents=True)
+    (root / "w" / "x.pth").write_bytes(b"w")
+    (root / "openfold").mkdir()
+    (root / "mpnn").mkdir()
+    (root / "mpnn" / "protein_mpnn_run.py").write_text("")
+    report = run_preflight(None, module_finder=finder_with(ALL_MODULES), gpu_probe=always_gpu)
+    assert report.ok
 
 
 def test_every_finding_carries_detail_and_a_remediation(tmp_path):
@@ -288,3 +317,32 @@ def test_no_nvidia_smi_means_no_gpu(monkeypatch):
     monkeypatch.delenv("CUDA_VISIBLE_DEVICES", raising=False)
     monkeypatch.setattr(preflight_module.shutil, "which", lambda name: None)
     assert preflight_module.gpu_visible() is False
+
+
+def test_real_default_finder_reports_an_absent_module_as_absent():
+    assert preflight_module._module_available("definitely_not_a_real_module_xyz") is None
+
+
+def test_every_probed_module_can_be_reported_missing_by_the_real_defaults():
+    # Regression guard for probing a module the package itself hard-imports: such a
+    # check can never fire, because import fails before the probe runs. Block every
+    # probed module in a fresh interpreter, import the probe, and run it with the
+    # real default finder; each module must be reported, and nothing may raise.
+    source = Path(__file__).resolve().parents[1] / "src"
+    names = sorted(ALL_MODULES)
+    script = (
+        "import json, sys\n"
+        f"for name in {names!r}:\n"
+        "    sys.modules[name] = None\n"
+        "from antigenify_surface.scaffold.preflight import run_preflight\n"
+        "report = run_preflight()\n"
+        "print(json.dumps(sorted(f.check for f in report.findings)))\n"
+    )
+    env = {**os.environ, "PYTHONPATH": str(source)}
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, env=env, timeout=120
+    )
+    assert result.returncode == 0, result.stderr
+    reported = json.loads(result.stdout.strip().splitlines()[-1])
+    for name in names:
+        assert f"python-module:{name}" in reported

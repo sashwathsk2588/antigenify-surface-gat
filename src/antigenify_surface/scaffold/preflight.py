@@ -7,6 +7,21 @@ located with `find_spec` (which does not execute them), the vendored snapshot is
 checked by path, and the GPU is looked for through `nvidia-smi`. It runs on a CPU-only
 laptop, where it simply reports the GPU path as unavailable. The probe only reports;
 it never installs, downloads, or stages anything.
+
+Deliberately not probed: torch, numpy, and pandas. They are import-time prerequisites
+of the `antigenify_surface` package itself (`schema.py`, `geometry.py`, and the M2
+`neoantigen` package hard-import them), so their absence already fails fast as
+Python's own ImportError before this module can run; a check here could only ever
+pass. Do not re-add them to `_REQUIRED_MODULES`.
+
+Operator notes (the Phase 3 runbook is their permanent home):
+- On the cluster, torch must be a CUDA-enabled build matching the node's CUDA
+  version. A CPU-only wheel installs fine but cannot use the GPU.
+- Caveat: `gpu_visible` only asks the driver (`nvidia-smi`). It cannot see a CPU-only
+  torch wheel on a GPU node, because `torch.cuda.is_available()` would require
+  importing torch, which this probe must not do. Such a machine passes every check
+  here and still fails at runtime, so confirm the torch build when setting up the
+  environment.
 """
 
 from __future__ import annotations
@@ -20,7 +35,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import vendored
-from .layout import load_epitope_pool
 from .vendored import require
 
 ModuleFinder = Callable[[str], object | None]
@@ -32,16 +46,14 @@ _SE3_ENV = (
     "(the 'scaffold' pip extra alone does not provide it)"
 )
 
-# Top-level modules the real path imports, with the fix for each. The vendored
+# Top-level modules the real path imports, with the fix for each. torch, numpy and
+# pandas are omitted on purpose (see the module docstring). The vendored
 # snapshot's own `openfold`, `data`, `model`, ... packages are checked by path, not here.
 _REQUIRED_MODULES: tuple[tuple[str, str], ...] = (
-    ("torch", "install a CUDA-enabled PyTorch build matching the cluster's CUDA version"),
     ("esm", f"fair-esm provides it; {_SCAFFOLD_EXTRA}"),
     ("omegaconf", _SCAFFOLD_EXTRA),
     ("hydra", f"hydra-core provides it; {_SCAFFOLD_EXTRA}"),
-    ("numpy", _SE3_ENV),
     ("tree", f"dm-tree provides it; {_SE3_ENV}"),
-    ("pandas", _SE3_ENV),
     ("biotite", _SE3_ENV),
     ("GPUtil", _SE3_ENV),
 )
@@ -94,7 +106,11 @@ def _module_available(name: str) -> object | None:
 
 
 def gpu_visible() -> bool:
-    """True when `nvidia-smi` lists at least one GPU this process may use."""
+    """True when `nvidia-smi` lists at least one GPU this process may use.
+
+    This is a driver-level check; it cannot tell a CUDA torch build from a CPU-only
+    one (see the module docstring).
+    """
 
     if os.environ.get("CUDA_VISIBLE_DEVICES") in ("", "-1"):
         return False
@@ -139,6 +155,8 @@ def _check_modules(finder: ModuleFinder, found: list[str], problems: list[Findin
 
 
 def _check_pool(pool_path: Path, found: list[str], problems: list[Finding]) -> None:
+    from .layout import load_epitope_pool  # deferred: pulls in the M2 package
+
     check = "epitope-pool"
     remediation = "re-export the pool with the M2 neoantigen selection step for this patient"
     if not pool_path.exists():
@@ -173,36 +191,51 @@ def run_preflight(
     builders' own arguments do; `module_finder` and `gpu_probe` are seams for tests.
     """
 
+    # Defaults derive from vendored's constants, re-rooted under `se3_root` when given.
     root = Path(se3_root) if se3_root is not None else vendored.SE3_ROOT
     weights = Path(weights_path) if weights_path is not None else (
-        root / "weights" / "best_weights.pth"
+        root / vendored.DEFAULT_WEIGHTS.relative_to(vendored.SE3_ROOT)
     )
-    mpnn_root = Path(mpnn_dir) if mpnn_dir is not None else root / "ProteinMPNN"
+    mpnn_root = Path(mpnn_dir) if mpnn_dir is not None else (
+        root / vendored.PROTEINMPNN_ROOT.relative_to(vendored.SE3_ROOT)
+    )
 
     found: list[str] = []
     problems: list[Finding] = []
 
-    _check_path(root, "vendored-snapshot", _SNAPSHOT_FIX, found, problems)
-    _check_path(
-        weights,
-        "framediff-weights",
-        "stage best_weights.pth in the snapshot's weights/ directory, or pass "
-        "weights_path to the backbone builder",
+    # The snapshot's weights, openfold, and ProteinMPNN all live inside its root, so
+    # when the root is absent that is one root cause, reported once. An explicit
+    # override pointing elsewhere is still checked on its own.
+    root_present = _check_path(
+        root,
+        "vendored-snapshot",
+        f"{_SNAPSHOT_FIX}; its weights, openfold, and ProteinMPNN are checked once it exists",
         found,
         problems,
     )
-    _check_path(root / "openfold", "vendored-openfold", _SNAPSHOT_FIX, found, problems)
-    # One check: the directory must exist, and the script the designer shells out to
-    # must be inside it. Naming the deepest missing path keeps the detail precise.
-    mpnn_target = mpnn_root / "protein_mpnn_run.py" if mpnn_root.exists() else mpnn_root
-    _check_path(
-        mpnn_target,
-        "proteinmpnn",
-        "stage the vendored ProteinMPNN (with protein_mpnn_run.py) under the snapshot, "
-        "or pass mpnn_dir to the designer",
-        found,
-        problems,
-    )
+    if root_present or weights_path is not None:
+        _check_path(
+            weights,
+            "framediff-weights",
+            "stage best_weights.pth in the snapshot's weights/ directory, or pass "
+            "weights_path to the backbone builder",
+            found,
+            problems,
+        )
+    if root_present:
+        _check_path(root / "openfold", "vendored-openfold", _SNAPSHOT_FIX, found, problems)
+    if root_present or mpnn_dir is not None:
+        # One check: the directory must exist, and the script the designer shells out
+        # to must be inside it. Naming the deepest missing path keeps the detail precise.
+        mpnn_target = mpnn_root / "protein_mpnn_run.py" if mpnn_root.exists() else mpnn_root
+        _check_path(
+            mpnn_target,
+            "proteinmpnn",
+            "stage the vendored ProteinMPNN (with protein_mpnn_run.py) under the snapshot, "
+            "or pass mpnn_dir to the designer",
+            found,
+            problems,
+        )
 
     _check_modules(module_finder, found, problems)
 
