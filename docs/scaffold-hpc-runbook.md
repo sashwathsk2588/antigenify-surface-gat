@@ -10,7 +10,7 @@ go wrong, and how to read what comes out.
 Nothing in this runbook has been executed on a GPU. The development machine is an 8 GB
 laptop with no CUDA. What is established, and what is not:
 
-| Established (laptop, 490 tests, fake adapters) | Not established (needs the cluster) |
+| Established (laptop, GPU-free test suite, fake adapters) | Not established (needs the cluster) |
 |---|---|
 | The driver, handoff manifest, report, and preflight logic behave as documented | `environment.yml` creates a working environment |
 | The two-step handoff replays backbones faithfully | The vendored FrameDiff/openfold, on torch 2.x, imports and runs |
@@ -89,13 +89,29 @@ compiles CUDA code.
 
 This is the "runbook section 1" referred to in `environment.yml`.
 
-The trap: a CPU-only torch installs without a single error, passes every preflight
-check, and cannot use the GPU. Preflight cannot see it. `preflight.gpu_visible()` only
-runs `nvidia-smi -L`, a driver-level check, because asking `torch.cuda.is_available()`
-would mean importing torch and the probe must not import heavy tools. Then
-`esmfold_folder` quietly places ESMFold on the CPU, and FrameDiff's sampler, which also
-chooses its device from `torch.cuda.is_available()`, runs on the CPU too. Nothing fails;
-it is just unusably slow, or runs out of host memory.
+The trap: a CPU-only torch installs without a single error and passes every module
+check. Left alone, `esmfold_folder` quietly places ESMFold on the CPU, and FrameDiff's
+sampler, which also chooses its device from `torch.cuda.is_available()`, runs on the CPU
+too. Nothing fails; it is just unusably slow, or runs out of host memory.
+
+Preflight now has a check for this, `torch-cuda`, which asks the torch installed in the
+active environment whether `torch.cuda.is_available()`. It is distinct from the `gpu`
+check, which asks the driver (`nvidia-smi -L`) whether the node has a device at all.
+Read them together:
+
+| `gpu` | `torch-cuda` | Meaning |
+|---|---|---|
+| passes | passes | Node has a device and torch reports it usable |
+| fails | fails | Not a GPU allocation (or the device is masked): fix the node first |
+| passes | fails | The node is fine; the torch wheel is CPU-only, does not match the driver, or `CUDA_VISIBLE_DEVICES` hides the card. Recreate the environment with the right `pytorch-cuda` line (1.2) |
+| fails | passes | Unusual: `nvidia-smi` is absent or unreadable here while torch still sees a device; check the node's tooling |
+
+A `torch-cuda` pass proves only that torch reports a usable device in that process. It
+does not prove that kernels run on it (a build that omits the card's architecture still
+reports available), that there is enough memory, or that deepspeed works. A
+`torch-cuda` finding whose detail begins "could not determine" means the probe itself
+raised (a broken CUDA runtime can), so the answer is unconfirmed rather than "no". The
+manual checks below are still worth doing once, because they show the build string.
 
 After activating the environment, check torch yourself:
 
@@ -119,14 +135,15 @@ driver/toolkit mismatch (revisit 1.2) or a `CUDA_VISIBLE_DEVICES` that hides the
 
 ### 1.4 Import smoke test (also do this once)
 
-Preflight confirms that 12 modules are findable; it does not import anything and it does
-not probe seven modules the real path needs (see section 8.2). Import the real chain
-once, which loads no weights and needs no GPU:
+Preflight confirms that 19 modules are findable; it locates them without importing
+them, so it cannot tell that a module is findable but broken (a wrong version, a missing
+shared library). Import the real chain once, which loads no weights and needs no GPU:
 
     python - <<'EOF'
     import sys
     sys.path.insert(0, "vendor/se3_diffusion")
     import torch, esm, deepspeed, einops, ml_collections, absl, openmm, pdbfixer, pydantic
+    from simtk.openmm import app
     from experiments.inference_se3_diffusion import Sampler
     import esm.esmfold.v1.esmfold
     print("imports ok; torch", torch.__version__, "cuda", torch.version.cuda)
@@ -284,17 +301,18 @@ never installs or downloads anything, and never raises on a missing item.
 
 Ready:
 
-    preflight: ready (18 checks passed)
+    preflight: ready (26 checks passed)
 
-With a pool given, a fully ready stack passes 18 checks: vendored snapshot, FrameDiff
-weights, vendored openfold, ProteinMPNN, 12 Python modules, the GPU, and the pool (17
-without a pool). By reading the code, preflight cannot report "ready" with fewer; if
-checks are added later this number moves, so treat it as a sanity check and not a
-constant.
+With a pool given, a fully ready stack passes 26 checks: vendored snapshot, FrameDiff
+weights, vendored openfold, ProteinMPNN (4), 19 Python modules, the driver-level GPU
+check, the torch CUDA check (2), and the pool (1); 25 without a pool. The driver runs
+preflight with the pool, so a driver run reports 26. These counts come from running the
+probe against a fully staged stand-in snapshot. If checks are added later the numbers
+move, so treat them as a sanity check and not a constant.
 
 Not ready:
 
-    preflight: NOT ready (2 problems, 16 checks passed)
+    preflight: NOT ready (2 problems, 24 checks passed)
     - <check>: <what is wrong>
         fix: <what to do>
 
@@ -308,14 +326,20 @@ One entry per problem, each with its own fix line. What each class means:
 | `proteinmpnn` | The directory, `protein_mpnn_run.py`, or `vanilla_model_weights/v_48_020.pt` is missing; all missing files are named in one entry | Restage, or pass `mpnn_dir` |
 | `python-module:<name>` | A module is not findable in the active environment | Activate `antigenify-scaffold`; if you did, the environment is incomplete, so recreate it rather than `pip install` ad hoc |
 | `gpu` | `nvidia-smi -L` lists no device, or `CUDA_VISIBLE_DEVICES` is empty or `-1` | Run inside a GPU allocation |
+| `torch-cuda` | `torch.cuda.is_available()` is False (CPU-only wheel, driver mismatch, or a masked device), or the probe raised and the answer is unconfirmed | Read it together with `gpu` (1.3); recreate the environment with the right `pytorch-cuda` line (1.2) |
 | `epitope-pool` | The pool is missing, not a valid M2 export, or has no epitopes | Re-export it from M2 for this patient |
 
 ### 3.2 What preflight cannot tell you
 
-- **CPU-only torch.** Passes everything. See 1.3.
-- **Seven modules the real path imports are not probed:** `absl`, `deepspeed`, `einops`,
-  `ml_collections`, `openmm` (and the legacy `simtk` it provides), `pdbfixer`, and
-  `pydantic`. A preflight "ready" does not mean they import. The 1.4 smoke test does.
+- **Whether a findable module imports.** Modules are located with `find_spec`, not
+  imported, so a module that is present but broken (wrong version, missing shared
+  library, an API mismatch) passes. The one named risk is `pydantic`, which is
+  deliberately not probed: nothing in the snapshot or `esm` imports it directly, deepspeed
+  0.8.0 pulls it in, and the real danger is pydantic 2 against deepspeed's 1.x API,
+  which no presence check can see. The 1.4 smoke test does.
+- **Whether CUDA kernels actually run.** `torch-cuda` confirms torch reports a device,
+  not that its kernels work on it, that it has enough memory, or that the other tools
+  cope with it.
 - **A hidden or non-existent device index.** `nvidia-smi -L` ignores
   `CUDA_VISIBLE_DEVICES`, so a mask naming a device that does not exist still reads as
   "GPU visible" (only the empty and `-1` masks are honoured).
@@ -396,7 +420,7 @@ What and why:
   self-consistency loop that would use it. On a tight single GPU, that dead model would
   sit in memory next to the ESMFold that `esmfold_folder` loads for the real refold.
 - `step="backbones"` builds only the backbone generator, writes a
-  `scaffold-backbones-v1` manifest plus the backbone PDBs, and builds no designer and no
+  `scaffold-backbones-v2` manifest plus the backbone PDBs, and builds no designer and no
   folder. `step="designs"` replays that manifest and never constructs a `Sampler`.
   Run as separate processes, the process that refolds never contained one.
 - **Be accurate about what this buys.** It does not remove the dead load. The `backbones`
@@ -415,9 +439,20 @@ Outputs:
     out/pdb/<patient>/                          the backbones scRMSD was measured against
     out/<patient>.run.json                      run report of job 2
 
-The manifest records backbone hashes, the config, the pool hash, `num_t`, the frozen
-provenance, and a `code_version` (7.2). The designs step re-hashes every backbone and every
-pinned input before using them, and refuses on any mismatch.
+The manifest records backbone hashes, the config, the pool hash, `num_t`, the adapter
+mode (`fake` or `real`), the frozen provenance, and a `code_version` (7.2). The designs
+step re-hashes every backbone and every pinned input before using them, and refuses on
+any mismatch.
+
+The adapter mode is checked in both directions with no override: a `designs` step run
+with `adapters="real"` refuses a manifest written by `adapters="fake"` (synthetic
+backbones would otherwise be scored by a real ProteinMPNN and ESMFold run and reported
+as real), and the reverse. The case to watch for is a smoke-test manifest left in
+`out/` while the real `backbones` job fails or is skipped, for instance under a SLURM
+`afterany` dependency. The refusal tells you to re-run the `backbones` step with the same
+adapters. The manifest schema is `scaffold-backbones-v2`: a manifest from the previous
+version (which has no adapter mode) is refused as a schema mismatch, and the fix is the
+same re-run.
 
 ### 4.2 Single process (`step="all"`)
 
@@ -460,15 +495,17 @@ stand-in `esm`, and has **not** been run against the real fair-esm or on a GPU):
 - On success the snapshot root stays on `sys.path` for the life of the process, as it
   does after the backbone generator is built. The snapshot has top-level `data`,
   `model`, `config`, `analysis` and `experiments` packages, so in a process that goes on
-  to import other things with those names, they can be shadowed. ESMFold may also
-  import further `openfold` submodules lazily at inference, so the path is not removed
-  after loading.
+  to import other things with those names, they can be shadowed. It is not removed after
+  loading because a static trace of `esm/esmfold` found every `openfold` import at module
+  scope, so none is expected later; that is a reading of fair-esm 2.0.0's source, not
+  something observed on a GPU, and the path is left in place as cheap insurance.
 
 If a `designs` job fails at the refold with `ModuleNotFoundError: No module named
 'openfold'` or with the "ESMFold could not be loaded" error, check in this order: that
 `vendor/se3_diffusion/openfold/` exists (preflight `vendored-openfold`, section 3); that
 the failing module named in the message is one `environment.yml` provides (a missing
-`deepspeed`, `ml_collections` or `absl` looks the same from outside). If neither explains
+`deepspeed`, `ml_collections` or `absl` looks the same from outside; preflight now
+probes all three, so a `designs` job that passed preflight is not missing them). If neither explains
 it, report it: it would mean this fix is incomplete. The gated driver test (6) runs both steps in
 one pytest process, where the path is already set by the backbones step, so it cannot
 confirm the designs-only case on its own; the first real `designs` job is that check.
@@ -677,8 +714,10 @@ the process's working directory regardless of `cache_dir`.
 
 ### 7.4 CPU-only torch, whole-stack preflight, openfold in a designs process
 
-See 1.3, 4.4 and 4.3. The first two do not fail loudly at the cause. The third is now
-handled in code (4.3) but not yet confirmed on a GPU.
+See 1.3, 4.4 and 4.3. CPU-only torch is now reported by the `torch-cuda` preflight check
+(1.3), though a run started with `skip_preflight=True` bypasses it. Whole-stack preflight
+refuses a designs job on a partially staged copy (4.4). The openfold path is handled in
+code (4.3) but not yet confirmed on a GPU.
 
 ---
 
@@ -736,13 +775,18 @@ line together when editing either.
 
 Current state, checked mechanically against the tags:
 
-- Every one of the 12 modules preflight probes is provided by a line in
-  `environment.yml`.
-- The reverse is not true: seven modules that the real path imports are tagged in the
-  file but not probed by preflight: `absl`, `deepspeed`, `einops`, `ml_collections`,
-  `openmm`, `pdbfixer`, `pydantic`. `torch`, `numpy`, `pandas` are omitted on purpose (the
-  package hard-imports them; see the preflight docstring), and `pytest`, `trimesh`,
-  `rtree`, `torch_geometric` are project/test dependencies.
+- Every one of the 19 modules preflight probes is provided by a line in
+  `environment.yml`. `simtk` is the one with no tag of its own: it is the legacy namespace
+  that the `openmm=8.0.0` line provides, and it is probed separately because it is a
+  separate import (it is what breaks if OpenMM is upgraded past its compatibility shim).
+- The reverse: modules tagged in the file but not probed by preflight are `pydantic`
+  (deliberately; see 3.2), `torch`, `numpy`, `pandas` (omitted on purpose, the package
+  hard-imports them; see the preflight docstring), and `pytest`, `trimesh`, `rtree`,
+  `torch_geometric` (project and test dependencies).
+- The absl / openmm / simtk / pdbfixer group looks unused because M3a never calls
+  relaxation, but it is imported: `analysis/metrics.py` imports
+  `openfold.np.relax.amber_minimize`, and `openfold/np/relax/__init__.py` imports every
+  module in its directory. Do not drop it as dead weight.
 
 ### 8.3 Preflight's fresh-interpreter regression test
 

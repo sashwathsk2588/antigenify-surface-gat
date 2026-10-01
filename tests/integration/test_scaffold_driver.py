@@ -329,6 +329,48 @@ def test_a_changed_code_version_can_be_overridden_deliberately(tmp_path):
     assert report["ledger"]["designs_accepted"] == 6
 
 
+def test_the_backbones_manifest_records_which_adapters_made_it(tmp_path):
+    fake_run(tmp_path, step="backbones")
+
+    assert json.loads(manifest_path(tmp_path).read_text())["adapter_mode"] == "fake"
+
+
+def test_synthetic_backbones_cannot_be_consumed_by_a_real_designs_step(tmp_path):
+    # A leftover smoke-test manifest in out/ must not be scored by a run labelled real.
+    fake_run(tmp_path, step="backbones", adapters="fake")
+
+    with pytest.raises(ValueError, match="'real' adapters.*'fake' adapters"):
+        fake_run(tmp_path, step="designs", adapters="real", skip_preflight=True)
+    run_report = json.loads((tmp_path / "out" / "P1.run.json").read_text())
+    assert run_report["status"] == "failed"
+    assert run_report["yield"] is None  # nothing was designed or scored
+
+
+def test_real_backbones_cannot_be_consumed_by_a_fake_designs_step(tmp_path):
+    fake_run(tmp_path, step="backbones", adapters="real", skip_preflight=True)
+
+    with pytest.raises(ValueError, match="'fake' adapters.*'real' adapters"):
+        fake_run(tmp_path, step="designs", adapters="fake")
+
+
+def test_matching_adapter_modes_hand_off_normally(tmp_path):
+    fake_run(tmp_path, step="backbones", adapters="real", skip_preflight=True)
+
+    report = fake_run(tmp_path, step="designs", adapters="real", skip_preflight=True)
+
+    assert report["status"] == "ok"
+
+
+def test_a_manifest_without_an_adapter_mode_is_refused_by_name(tmp_path):
+    fake_run(tmp_path, step="backbones")
+    document = json.loads(manifest_path(tmp_path).read_text())
+    del document["adapter_mode"]
+    manifest_path(tmp_path).write_text(json.dumps(document))
+
+    with pytest.raises(RuntimeError, match="adapter_mode"):
+        fake_run(tmp_path, step="designs")
+
+
 def test_a_changed_pinned_input_is_refused_before_the_designs_step_runs(tmp_path):
     fake_run(tmp_path, step="backbones")
     # The designs step is the one that actually runs ProteinMPNN, so it re-hashes

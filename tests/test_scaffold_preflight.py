@@ -11,8 +11,8 @@ from antigenify_surface.scaffold import preflight as preflight_module
 from antigenify_surface.scaffold.preflight import (
     Finding,
     PreflightReport,
-    run_preflight,
 )
+from antigenify_surface.scaffold.preflight import run_preflight as _run_preflight
 
 ALL_MODULES = {name for name, _ in preflight_module._REQUIRED_MODULES}
 
@@ -58,6 +58,17 @@ def never_gpu():
     return False
 
 
+def run_preflight(*args, **kwargs):
+    """The real probe, with torch assumed CUDA-capable unless a test says otherwise.
+
+    The default torch probe asks the torch installed on this machine, which on a
+    laptop is CPU-only; tests of every other check must not depend on that.
+    """
+
+    kwargs.setdefault("torch_cuda_probe", always_gpu)
+    return _run_preflight(*args, **kwargs)
+
+
 def checks(report):
     return {finding.check for finding in report.findings}
 
@@ -79,12 +90,13 @@ def test_an_empty_environment_reports_every_missing_item_without_raising(tmp_pat
         se3_root=tmp_path / "nothing",
         module_finder=finder_with(set()),
         gpu_probe=never_gpu,
+        torch_cuda_probe=never_gpu,
     )
     assert not report.ok
     assert report.passed_checks == ()
     # An absent snapshot root is one root cause: its weights, openfold, and
     # ProteinMPNN are not reported separately.
-    expected = {"vendored-snapshot", "gpu", "epitope-pool"} | {
+    expected = {"vendored-snapshot", "gpu", "torch-cuda", "epitope-pool"} | {
         f"python-module:{name}" for name in ALL_MODULES
     }
     assert checks(report) == expected
@@ -235,6 +247,62 @@ def test_a_gpu_probe_that_raises_counts_as_no_gpu(tmp_path):
         None, se3_root=root, module_finder=finder_with(ALL_MODULES), gpu_probe=broken
     )
     assert checks(report) == {"gpu"}
+
+
+def test_a_cpu_only_torch_is_a_finding_even_when_the_driver_sees_a_gpu(tmp_path):
+    # The `gpu` check asks nvidia-smi; a CPU-only wheel on a GPU node passes it and
+    # still cannot use the device. The two findings together say node versus wheel.
+    root = stage_snapshot(tmp_path / "se3")
+    report = run_preflight(
+        None,
+        se3_root=root,
+        module_finder=finder_with(ALL_MODULES),
+        gpu_probe=always_gpu,
+        torch_cuda_probe=never_gpu,
+    )
+    assert checks(report) == {"torch-cuda"}
+    assert "gpu" in report.passed_checks
+    finding = report.findings[0]
+    assert "pytorch-cuda" in finding.remediation
+    assert "environment.yml" in finding.remediation
+    assert "scaffold-hpc-runbook" in finding.remediation
+
+
+def test_a_torch_cuda_probe_that_raises_is_reported_as_unconfirmed(tmp_path):
+    root = stage_snapshot(tmp_path / "se3")
+
+    def broken():
+        raise RuntimeError("CUDA driver initialization failed")
+
+    report = run_preflight(
+        None,
+        se3_root=root,
+        module_finder=finder_with(ALL_MODULES),
+        gpu_probe=always_gpu,
+        torch_cuda_probe=broken,
+    )
+    assert checks(report) == {"torch-cuda"}
+    finding = report.findings[0]
+    assert "could not determine" in finding.detail
+    assert "CUDA driver initialization failed" in finding.detail
+    assert finding.remediation.strip()
+
+
+def test_torch_cuda_and_gpu_fail_independently(tmp_path):
+    root = stage_snapshot(tmp_path / "se3")
+    report = run_preflight(
+        None,
+        se3_root=root,
+        module_finder=finder_with(ALL_MODULES),
+        gpu_probe=never_gpu,
+        torch_cuda_probe=always_gpu,
+    )
+    assert checks(report) == {"gpu"}
+    assert "torch-cuda" in report.passed_checks
+
+
+def test_the_default_torch_probe_answers_without_raising():
+    assert isinstance(preflight_module.torch_cuda_available(), bool)
 
 
 def test_pool_path_none_skips_the_pool_check(tmp_path):
@@ -516,6 +584,18 @@ def test_the_se3_only_modules_the_backbone_reaches_are_probed():
     assert {"mdtraj", "tmtools", "sklearn", "wandb"} <= ALL_MODULES
     remediation = dict(preflight_module._REQUIRED_MODULES)["sklearn"]
     assert "scikit-learn" in remediation
+
+
+def test_the_relax_tail_and_esmfold_imports_are_probed():
+    # Reached at module scope, so importing is enough to fail even though M3a never
+    # calls relaxation: openfold/np/relax/__init__.py glob-imports its directory and
+    # analysis/metrics.py imports amber_minimize. simtk stays separate from openmm.
+    assert {
+        "absl", "openmm", "simtk", "pdbfixer", "ml_collections", "einops", "deepspeed"
+    } <= ALL_MODULES
+    assert "pydantic" not in ALL_MODULES  # pulled in and declared by deepspeed itself
+    for name in ("absl", "openmm", "simtk", "pdbfixer", "ml_collections", "einops", "deepspeed"):
+        assert "environment.yml" in dict(preflight_module._REQUIRED_MODULES)[name]
 
 
 def test_format_pluralizes_a_single_problem():

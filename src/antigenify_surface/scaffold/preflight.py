@@ -4,9 +4,10 @@ Reports what the FrameDiff / ProteinMPNN / ESMFold run needs and does not have, 
 a missing weights file or dependency surfaces up front with its fix instead of
 twenty minutes into an adapter. Nothing here imports the heavy tools: modules are
 located with `find_spec` (which does not execute them), the vendored snapshot is
-checked by path, and the GPU is looked for through `nvidia-smi`. It runs on a CPU-only
-laptop, where it simply reports the GPU path as unavailable. The probe only reports;
-it never installs, downloads, or stages anything.
+checked by path, and the GPU is looked for through `nvidia-smi` and through torch
+(see the last paragraph). It runs on a CPU-only laptop, where it simply reports the
+GPU path as unavailable. The probe only reports; it never installs, downloads, or
+stages anything.
 
 Deliberately not probed: torch, numpy, and pandas. They are import-time
 prerequisites of the `antigenify_surface` package itself (`schema.py`, `geometry.py`,
@@ -19,14 +20,20 @@ the three above, the scaffold path never imports them, so a missing one would pa
 every other check and then fail inside the vendored snapshot on the first backbone
 call. A reinstall of the project's own dependencies provides them.
 
-Operator notes (the Phase 3 runbook is their permanent home):
-- On the cluster, torch must be a CUDA-enabled build matching the node's CUDA
-  version. A CPU-only wheel installs fine but cannot use the GPU.
-- Caveat: `gpu_visible` only asks the driver (`nvidia-smi`). It cannot see a CPU-only
-  torch wheel on a GPU node, because `torch.cuda.is_available()` would require
-  importing torch, which this probe must not do. Such a machine passes every check
-  here and still fails at runtime, so confirm the torch build when setting up the
-  environment.
+Two GPU checks, answering different questions. `gpu` asks the driver (`nvidia-smi -L`):
+does this node have an allocated device? `torch-cuda` asks torch
+(`torch.cuda.is_available()`): can the torch installed here use one? A CPU-only torch
+wheel installs cleanly, passes every module check, and then silently runs on the CPU;
+only `torch-cuda` catches it. Read together: `gpu` failing is a node problem (request a
+GPU allocation); `gpu` passing with `torch-cuda` failing is a wheel, driver-match, or
+`CUDA_VISIBLE_DEVICES` problem. Referencing torch here costs no import: the
+`antigenify_surface` package already imports it at module scope (`schema.py`), so it is
+in `sys.modules` before this module can run. `torch-cuda` therefore does not break the
+no-heavy-imports rule above; torch is the only heavy module it touches, and it touches
+it only inside `torch_cuda_available`. What a pass proves is narrow: torch reports a
+usable CUDA device in this process. It does not prove that kernels run on that device
+(a build whose architectures omit the GPU still reports available), that it has enough
+memory, or that deepspeed or the other tools work against it.
 """
 
 from __future__ import annotations
@@ -46,6 +53,7 @@ from .vendored import require
 # None means "not found", as `importlib.util.find_spec` returns it.
 ModuleFinder = Callable[[str], object]
 GpuProbe = Callable[[], bool]
+TorchCudaProbe = Callable[[], bool]
 
 _SCAFFOLD_EXTRA = (
     "install the 'scaffold' extra in the HPC environment (pip install -e '.[scaffold]')"
@@ -65,8 +73,30 @@ _PROJECT_DEPS = "a declared project dependency; reinstall the project (pip insta
 # snapshot's own `openfold`, `data`, `model`, ... packages are checked by path, not
 # here. The mdtraj/tmtools/sklearn/wandb tail is what
 # `experiments.inference_se3_diffusion` reaches transitively (metrics.py,
-# train_se3_diffusion.py, pdb_data_loader.py). Hardcoded for now: the Phase 3
-# environment.yml is meant to become the single source of truth this list derives from.
+# train_se3_diffusion.py, pdb_data_loader.py).
+#
+# The absl/openmm/simtk/pdbfixer tail is the relax code, and it is NOT dead weight:
+# it looks unused because M3a never calls relaxation, but importing it is enough to
+# fail. `analysis/metrics.py` does `from openfold.np.relax import amber_minimize`, and
+# `openfold/np/relax/__init__.py` glob-imports every module in its directory
+# (amber_minimize.py: absl, openmm; cleanup.py: pdbfixer, and the legacy `simtk.openmm`
+# namespace; utils.py: openmm). Do not delete these as unused. `simtk` stays its own
+# entry, not folded into `openmm`: it is a separate import, and the one that breaks
+# when OpenMM is upgraded past its compatibility shim (hence environment.yml's
+# openmm=8.0.0 pin). ml_collections is reached from both paths (openfold/config.py,
+# openfold/utils/loss.py); einops from ESMFold (esm/esmfold/v1/misc.py); deepspeed from
+# ESMFold through openfold/model/primitives.py and utils/checkpointing.py, both
+# unconditionally.
+#
+# pydantic is deliberately NOT here. Neither the snapshot nor `esm` imports it
+# directly; deepspeed 0.8.0 declares and pulls it in, so pip guarantees it whenever
+# deepspeed is present. The real pydantic risk is a v1-versus-v2 API mismatch, which
+# `find_spec` cannot detect (environment.yml pins 1.10.4 for that reason).
+#
+# Rule for additions: never probe a module the `antigenify_surface` package itself
+# hard-imports, since its absence fails before this probe can run (checked for every
+# entry below). Hardcoded for now: environment.yml is meant to become the single
+# source of truth this list derives from, with its `# import:` tags as the join key.
 _REQUIRED_MODULES: tuple[tuple[str, str], ...] = (
     ("esm", f"fair-esm provides it; {_SCAFFOLD_EXTRA}"),
     ("omegaconf", _SCAFFOLD_EXTRA),
@@ -78,6 +108,13 @@ _REQUIRED_MODULES: tuple[tuple[str, str], ...] = (
     ("tmtools", _SE3_ENV),
     ("sklearn", f"scikit-learn provides it; {_SE3_ENV}"),
     ("wandb", _SE3_ENV),
+    ("absl", f"absl-py provides it; {_SE3_ENV}"),
+    ("openmm", _SE3_ENV),
+    ("simtk", f"the legacy OpenMM namespace; keep openmm=8.0.0 from environment.yml; {_SE3_ENV}"),
+    ("pdbfixer", _SE3_ENV),
+    ("ml_collections", f"ml-collections provides it; {_SE3_ENV}"),
+    ("einops", _SE3_ENV),
+    ("deepspeed", _SE3_ENV),
     ("scipy", f"scipy is {_PROJECT_DEPS}"),
     ("Bio", f"biopython provides it and is {_PROJECT_DEPS}"),
 )
@@ -155,6 +192,20 @@ def gpu_visible() -> bool:
     # `-L` prints one "GPU <n>: <name> (UUID: ...)" line per device and, on a node
     # with no allocation, "No devices were found"; that string match is the contract.
     return result.returncode == 0 and "GPU" in result.stdout
+
+
+def torch_cuda_available() -> bool:
+    """True when torch in this process reports a usable CUDA device.
+
+    Unlike `gpu_visible`, this honours `CUDA_VISIBLE_DEVICES` and distinguishes a CUDA
+    torch build from a CPU-only one. The import is free: the package already imported
+    torch (see the module docstring). May raise (a broken CUDA runtime can); the
+    caller turns that into a finding.
+    """
+
+    import torch
+
+    return bool(torch.cuda.is_available())
 
 
 def _check_path(
@@ -254,13 +305,14 @@ def run_preflight(
     mpnn_dir: Path | None = None,
     module_finder: ModuleFinder = _module_available,
     gpu_probe: GpuProbe = gpu_visible,
+    torch_cuda_probe: TorchCudaProbe = torch_cuda_available,
 ) -> PreflightReport:
     """Probe the environment for the real scaffold path and report every gap.
 
     Never raises on a missing item and never imports a heavy tool. `pool_path` is
     optional; when given it must be a loadable M2 pool export. `se3_root`,
     `weights_path`, and `mpnn_dir` override the vendored defaults the same way the
-    builders' own arguments do; `module_finder` and `gpu_probe` are seams for tests.
+    builders' own arguments do; `module_finder`, `gpu_probe`, and `torch_cuda_probe` are seams for tests.
     """
 
     # Defaults derive from vendored's constants, re-rooted under `se3_root` when given.
@@ -335,6 +387,30 @@ def run_preflight(
         ),
     )
 
+    torch_cuda_error: Exception | None = None
+    try:
+        torch_cuda = torch_cuda_probe()
+    except Exception as error:  # cannot confirm CUDA from torch: report it, never crash
+        torch_cuda = False
+        torch_cuda_error = error
+    record(
+        "torch-cuda",
+        None
+        if torch_cuda
+        else Finding(
+            "torch-cuda",
+            "could not determine whether torch can use CUDA: "
+            f"{type(torch_cuda_error).__name__}: {torch_cuda_error}"
+            if torch_cuda_error is not None
+            else "torch.cuda.is_available() is False: torch cannot use a CUDA device",
+            "if the 'gpu' check passed, the installed torch is a CPU-only wheel or does "
+            "not match the node's driver: reinstall a CUDA build, i.e. the pytorch-cuda "
+            "line of environment.yml matched to the node's `nvidia-smi` CUDA version "
+            "(docs/scaffold-hpc-runbook.md, section 1.3); if 'gpu' failed too, fix the "
+            "node first. Also check CUDA_VISIBLE_DEVICES is not hiding the device",
+        ),
+    )
+
     if pool_path is not None:
         record("epitope-pool", _check_pool(Path(pool_path)))
 
@@ -346,4 +422,5 @@ __all__ = [
     "PreflightReport",
     "gpu_visible",
     "run_preflight",
+    "torch_cuda_available",
 ]

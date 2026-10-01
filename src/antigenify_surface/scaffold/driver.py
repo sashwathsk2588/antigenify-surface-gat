@@ -63,7 +63,7 @@ from .refold import Folder, esmfold_folder
 from .vendored import REPO_ROOT
 
 RUN_SCHEMA_VERSION = "scaffold-run-v1"
-BACKBONE_SCHEMA_VERSION = "scaffold-backbones-v1"
+BACKBONE_SCHEMA_VERSION = "scaffold-backbones-v2"
 
 ADAPTER_MODES = ("fake", "real")
 STEPS = ("all", "backbones", "designs")
@@ -444,6 +444,7 @@ def _write_backbone_manifest(
     config: ScaffoldConfig,
     pool_sha256: str,
     num_t: int,
+    adapter_mode: str,
     provenance: dict[str, Any],
     backbones: list[dict[str, Any]],
 ) -> dict[str, str]:
@@ -478,6 +479,10 @@ def _write_backbone_manifest(
             "samples": len(rows),
             "backbone_seed": config.backbone_seed,
             "num_t": num_t,
+            # Which kind of adapters made these backbones. The designs step refuses a
+            # different kind, so synthetic backbones can never be scored by a run
+            # labelled real (or the reverse).
+            "adapter_mode": adapter_mode,
             "config": config.as_dict(),
             "pool_sha256": pool_sha256,
             "code_version": _code_version(),
@@ -495,6 +500,7 @@ def _load_backbone_manifest(
     patient_id: str,
     config: ScaffoldConfig,
     pool_sha256: str,
+    adapter_mode: str,
     *,
     allow_code_version_mismatch: bool,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -518,6 +524,17 @@ def _load_backbone_manifest(
     if _required(document, "patient_id", path, fix) != patient_id:
         raise ValueError(
             f"backbone manifest is for patient {document['patient_id']!r}, not {patient_id!r}"
+        )
+    # Synthetic backbones are nonsense geometry; a real ProteinMPNN + ESMFold pass
+    # scored against them would report `real adapters ... ok` on a meaningless result.
+    # Refused in both directions and with no override: a mixed run is never intended,
+    # and an operator who really wants one can re-run the backbones step.
+    if _required(document, "adapter_mode", path, fix) != adapter_mode:
+        raise ValueError(
+            f"this step is running with {adapter_mode!r} adapters but the backbone "
+            f"manifest was written by a run with {document['adapter_mode']!r} adapters; "
+            "backbones from one kind of adapter cannot be designed and refolded by the "
+            f"other, so {fix} with the same adapters"
         )
     # The two steps must describe the same run. The pool hash, the config and the
     # code determine the layout and the sampling, so a change in any of them means
@@ -604,6 +621,7 @@ def _load_handoff(
     patient_id: str,
     config: ScaffoldConfig,
     pool_sha256: str,
+    adapter_mode: str,
     num_t: int | None,
     allow_code_version_mismatch: bool,
     log: _StepLog,
@@ -616,6 +634,7 @@ def _load_handoff(
             patient_id,
             config,
             pool_sha256,
+            adapter_mode,
             allow_code_version_mismatch=allow_code_version_mismatch,
         )
         provenance = manifest["provenance"]
@@ -642,6 +661,7 @@ def _run_backbones_step(
     builders: AdapterBuilders,
     manifest_path: Path,
     num_t: int,
+    adapter_mode: str,
     log: _StepLog,
 ) -> dict[str, Any]:
     """Generate this patient's backbones and write the handoff; build nothing else."""
@@ -666,6 +686,7 @@ def _run_backbones_step(
             config,
             pool_sha256,
             num_t,
+            adapter_mode,
             provenance,
             backbones,
         )
@@ -1007,6 +1028,7 @@ def run_driver(
                 builders=chosen,
                 manifest_path=manifest_path,
                 num_t=resolved_num_t,
+                adapter_mode=adapters,
                 log=log,
             )
         else:
@@ -1017,6 +1039,7 @@ def run_driver(
                     patient_id=patient_id,
                     config=config,
                     pool_sha256=pool_sha256,
+                    adapter_mode=adapters,
                     num_t=num_t,
                     allow_code_version_mismatch=allow_code_version_mismatch,
                     log=log,
