@@ -165,3 +165,16 @@ def test_a_hetatm_calcium_ion_is_not_counted_as_a_residue(tmp_path):
     loaded = load_subunit(_spec_from_lines(tmp_path, lines, "A"))
     assert loaded.sequence == "AG"
     assert loaded.residue_count == 2
+
+
+def test_a_multi_model_structure_is_refused_naming_the_path(tmp_path):
+    # A FrameDiff trajectory file has one MODEL per frame. Filtering to ATOM
+    # records would otherwise drop the MODEL markers and load 2x residues as if
+    # it were one structure, defeating the downstream multi-MODEL guard.
+    spec = _spec(tmp_path, residues="AGS", interface=(0,))
+    block = _pdb("AGS")
+    spec.structure_path.write_text(
+        f"MODEL        1\n{block}ENDMDL\nMODEL        2\n{block}ENDMDL\n"
+    )
+    with pytest.raises(ValueError, match="subunit.pdb.*single-state"):
+        load_subunit(spec)

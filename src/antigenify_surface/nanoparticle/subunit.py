@@ -20,6 +20,8 @@ class LoadedSubunit:
     """A validated subunit: its sequence, geometry, interface and operators."""
 
     sequence: str
+    # Chain-filtered ATOM records only, not the file as read: MODEL/TER/REMARK
+    # and HETATM lines are gone, so this is not a faithful copy to write back.
     pdb_text: str
     residue_count: int
     interface_positions: tuple[int, ...]
@@ -64,7 +66,17 @@ def _chain_atom_text(pdb_text: str, chain: str, path: Path) -> str:
     dropped so a calcium ion (atom name "CA") is never read as a residue.
     """
 
-    atoms = [line for line in pdb_text.splitlines() if line[:6].strip() == "ATOM"]
+    lines = pdb_text.splitlines()
+    # Checked on the original text: the ATOM filter below discards MODEL/ENDMDL,
+    # which would let a trajectory load as one structure of concatenated length
+    # and also blind the later ca_coordinates guard. Refuse rather than pick a
+    # frame, since choosing one silently is the same class of error.
+    if sum(1 for line in lines if line[:6].strip() == "MODEL") > 1:
+        raise ValueError(
+            f"subunit structure {path} holds multiple MODEL records; a "
+            "single-state structure is required, not a trajectory"
+        )
+    atoms = [line for line in lines if line[:6].strip() == "ATOM"]
     kept = [line for line in atoms if line[21:22] == chain]
     if atoms and not kept:
         found = ", ".join(sorted({line[21:22] for line in atoms}))
