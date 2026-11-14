@@ -28,7 +28,8 @@ Unit tests need no GPU and no vendored tools:
 
     python -m pytest tests/test_scaffold_*.py tests/integration/test_scaffold_pipeline.py
 
-The real stack runs on the HPC cluster with the `scaffold` extra installed:
+The real stack runs on a GPU pod (see the Runpod runbook) with the `scaffold` extra
+installed:
 
     RUN_SCAFFOLD=1 python -m pytest tests/integration/test_scaffold_pipeline.py -q
 

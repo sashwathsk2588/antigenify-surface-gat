@@ -1,42 +1,110 @@
-# M3a on the HPC cluster: operator runbook
+# M3a on a Runpod GPU pod: operator runbook
 
-For someone on a GPU node who did not write this code. It extends the "Running it"
+For someone on a GPU pod who did not write this code. It extends the "Running it"
 section of `docs/scaffold.md` and does not repeat it: that file says what M3a is, this
-one says how to get the real FrameDiff + ProteinMPNN + ESMFold path to run, what will
-go wrong, and how to read what comes out.
+one says how to get the real FrameDiff + ProteinMPNN + ESMFold path to run on Runpod,
+what will go wrong, and how to read what comes out.
+
+(The filename still says "hpc" because `environment.yml`, the source and a test link to
+it by that name. There is no cluster and no scheduler in this runbook.)
 
 ## Status: read this first
 
-Nothing in this runbook has been executed on a GPU. The development machine is an 8 GB
-laptop with no CUDA. What is established, and what is not:
+**The environment is unvalidated.** The dependency set has been *import-checked* on one
+A40 and one image; the pipeline has not been run at all. By the rule in 1.5, the
+environment stays unvalidated until sections 1.3 and 1.4 and the gated tests in section 6
+have passed on a GPU node. The section 6 tests have not been run, and ESMFold weights
+were never downloaded.
 
-| Established (laptop, GPU-free test suite, fake adapters) | Not established (needs the cluster) |
+**Provenance of every figure below.** They come from the header of `environment.yml`,
+which records a run on 2026-11-10. **No log, `conda list`, `pip freeze` or lock file from
+that run is committed**, and the original output is gone; it is to be regenerated on a
+future pod session. So the numbers below (80 s, driver 595.91.07, torch 2.5.1.post303,
+the cu118 build string, the deepspeed sweep results) are *recorded from an uncommitted
+run and provisional*. A reader cannot check them from this repository; nothing here has
+been reproduced.
+
+Two different things have different evidence behind them. Do not let the first stand in
+for the second.
+
+| Recorded (provisional, unlogged) | Not established |
 |---|---|
-| The driver, handoff manifest, report, and preflight logic behave as documented | `environment.yml` creates a working environment |
-| The two-step handoff replays backbones faithfully | The vendored FrameDiff/openfold, on torch 2.x, imports and runs |
-| Preflight turns missing paths and modules into findings | ESMFold loads and refolds |
-| | Any scRMSD or yield number, and how long a run takes |
+| **Dependency set import-checked on a Runpod A40** (2026-11-10): `mamba env create -f environment.yml` exited 0 in 80 s; torch resolved to 2.5.1.post303 with `torch.cuda.is_available() == True` and the A40 visible; all 26 tagged modules import, plus the vendored openfold (`get_checkpoint_fn()` resolves to `torch.utils.checkpoint`); the deepspeed version sweep (1.6); openfold's real LayerNorm and softmax ran at fp32 on the card | **The pipeline.** ESMFold weights were never downloaded. No fold, no diffusion and no design was run. |
+| | **That the FINAL `environment.yml` creates an environment cleanly from scratch. This is the main open item.** The "exited 0 in 80 s" most likely describes the file *before* its four edits (deepspeed, pydantic, `setuptools<81`, the `pytorch-cuda` comment): the setuptools ceiling went in before the import sweep, and a ten-version deepspeed sweep implies hand-installs. The snapshot's deepspeed 0.8.0 would still have *installed*, since it fails at import (`from torch._six import inf`), not at install, so an install success says nothing about the new pins. The next pod session is meant to close this. |
+| Driver, handoff manifest, report and preflight logic behave as documented (GPU-free test suite, fake adapters, run on a laptop) | That FrameDiff, the vendored openfold and ESMFold *produce correct output* on torch 2.x (the "main unvalidated bet", 1.6) |
+| The two-step handoff replays backbones faithfully (same GPU-free suite) | `from experiments.inference_se3_diffusion import Sampler` and `import esm.esmfold.v1.esmfold` succeeding: the import-check record says the tagged modules and openfold imported, not that these two chains did. Run 1.4 |
+| | Any scRMSD or yield number. None exists anywhere in this repository. |
+| | How long a backbones, designs or refold step takes, how much GPU memory it needs, and what a run costs. **No such measurement exists.** The only recorded duration is the 80 s environment creation (unlogged, likely for the pre-edit file). |
 
-`environment.yml` is **derived and unvalidated**. The first `conda env create` on the
-cluster is the validation run. When it works, or when you have to change something,
-write down what changed in the header of `environment.yml`.
+The import-check record covers one A40 in EU-SE-1 with driver 595.91.07 (host CUDA
+13.2), started from the image `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404`, and is
+unlogged (above). A different GPU, driver or image is not covered by that record.
 
-Where this runbook says "by reading the code" it means exactly that: a claim derived from
-the source at the commit this file was written against, not something observed running.
-Those claims are marked.
+How claims are marked in this runbook:
+
+- **"by reading the code"** or **(derived)**: read from the source at the commit this file
+  was written against, not observed running.
+- **[recorded, A40, unlogged]**: stated in the `environment.yml` header as observed on
+  the 2026-11-10 A40 run; no log of that run is committed, so provisional and not
+  reproduced.
+- **[Runpod, unverified here]**: a statement about how Runpod works that is not recorded
+  anywhere in this repository. Confirm it against current Runpod documentation before
+  relying on it.
+- **TODO(runpod)**: a Runpod specific (console wording, price, availability) deliberately
+  left blank because it could not be sourced. They are collected in 8.4.
 
 ---
 
 ## 0. The ten-minute map
 
-1. Create the environment (section 1), verify torch is a CUDA build (1.3).
-2. Make sure the inputs are in place (section 2).
-3. Run preflight on a GPU node (section 3). Fix every finding.
-4. Run `step="backbones"`, then `step="designs"`, as two submissions (section 4).
-5. Read `<out>/<patient>.run.json` (section 5).
-6. Optionally arm the gated integration tests (section 6).
+1. Start a pod from the recorded image, with a persistent network volume (0.1).
+2. Create the environment (section 1), verify torch is a CUDA build (1.3).
+3. Make sure the inputs are in place (section 2).
+4. Run preflight on the pod (section 3). Fix every finding.
+5. Run `step="backbones"`, then `step="designs"`, one after the other (section 4).
+6. Read `<out>/<patient>.run.json` (section 5), and copy `out/` off the pod before you
+   terminate it (0.1).
+7. Optionally arm the gated integration tests (section 6).
 
 Section 7 lists the known traps in one place. Section 8 is for whoever maintains this.
+
+### 0.1 The Runpod model, and what the operator does instead of "submit a job"
+
+Runpod gives you a **pod**: a container with a GPU attached that you log into and run
+commands in. There is no queue and no scheduler. [Runpod, unverified here]
+
+- **Start from a container image.** The one the dependency set was import-checked on is
+  `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404` [recorded, A40, unlogged]. That image carries
+  its own torch (the tag says 2.8.0, above this project's `<2.6` ceiling; read from the
+  tag, not inspected). The environment in section 1 is a separate conda environment; see
+  trap 7.5.
+- **Two kinds of disk.** The container disk is ephemeral; a **network volume** persists
+  independently of any pod. Treat everything outside the volume as lost when the pod is
+  stopped or terminated. [Runpod, unverified here; TODO(runpod): confirm exactly what
+  survives stop versus terminate, and the volume's mount path.] Put `$WORK` (the working
+  directory of 2.2), the ESMFold cache, and `out/` on the volume.
+- **Lifecycle: create, stop, resume, terminate.** A **stopped pod still bills for its
+  disk**; only terminating it ends all charges. If you want nothing billing, terminate,
+  after copying results off. [Runpod, unverified here; TODO(runpod): current disk rates.]
+- **Billing is by the hour while the pod runs.** [Runpod, unverified here]
+  TODO(runpod): the A40's current hourly price and datacenter availability. Neither is in
+  this repository. Any time or cost estimate for M3a would be invented; see 4.6.
+- **Connecting.** SSH with your public key registered on the account, or the web
+  terminal. TODO(runpod): exact console steps and wording. Use `tmux` or `nohup` for
+  anything long, so a dropped connection does not kill the run (general practice; the
+  repo does not record what the image ships, check `tmux -V`).
+- **Getting files in.** Put the repository on the pod with `git clone`, not a bare copy
+  (7.2 and 2.1 both depend on it). TODO(runpod): whether the pod can reach the repository
+  host without credentials is not recorded; the import-check run's reach of the conda
+  channels is the only recorded outbound access. The M2 pool JSON has to be transferred
+  separately.
+- **Getting files out.** `scp`/`rsync` over SSH, or Runpod's own transfer tooling.
+  TODO(runpod): confirm the transfer command before the first real run. The files to
+  keep are listed in 4.1.
+- **What the operator does instead of "submit two jobs".** Run `python run_m3a.py
+  backbones`, wait for it to exit, then run `python run_m3a.py designs`, in the same pod
+  or any pod that sees the same `out/` directory (4.1). Because the driver exits non-zero
+  on failure (4.5), chaining them with `&&` is a safe gate (derived, by reading the code).
 
 ---
 
@@ -44,18 +112,31 @@ Section 7 lists the known traps in one place. Section 8 is for whoever maintains
 
 ### 1.1 Create it
 
-From the repository root, on a node that can reach conda channels:
+The import-check run used Miniforge and mamba. The exact installer commands used were not
+recorded, so the install below is the standard Miniforge procedure, **not** a replay of
+what was run:
 
-    conda env create -f environment.yml
+    # TODO(runpod): confirm CPU architecture and installer URL on your pod first
+    curl -fLO https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+    bash Miniforge3-Linux-x86_64.sh -b -p "$WORK/miniforge3"      # on the persistent volume
+    . "$WORK/miniforge3/etc/profile.d/conda.sh"
+
+Then, from the repository root:
+
+    mamba env create -f environment.yml                 # 80 s/exit 0 was the PRE-EDIT pins; see Status
     conda activate antigenify-scaffold
     pip install -e . --no-deps
     pip check
 
+(The import-check record says `pip check` reported no broken requirements on the recorded
+environment (which predates the final file, status section); it does not say the project itself was installed into it, so
+`pip install -e . --no-deps` is documented procedure, not observed.)
+
 The order is deliberate (answers the `pip install -e .` note in `environment.yml`):
 
-- `conda env create` first, because conda owns `torch`, `pytorch-cuda`, `numpy`,
-  `openmm` and the rest of the native stack. The `pip:` block inside the file then
-  adds fair-esm, deepspeed and friends on top.
+- `mamba env create` first, because conda owns `pytorch`, `numpy`, `openmm` and the rest
+  of the native stack. The `pip:` block inside the file then adds fair-esm, deepspeed and
+  friends on top.
 - The project is installed last and with `--no-deps`. `environment.yml` already lists
   every dependency the project declares in `pyproject.toml` (`numpy`, `scipy`,
   `torch`, `torch-geometric`, `trimesh`, `rtree`, `pandas`, `biopython`), so there is
@@ -68,43 +149,64 @@ The order is deliberate (answers the `pip install -e .` note in `environment.yml
   by pip, not by conda's solver, so version conflicts between conda- and pip-installed
   packages only show up here.
 
-### 1.2 Choose the CUDA build: `pytorch-cuda`
+Putting Miniforge and the environment on the volume means a replaced pod does not pay
+the solve again, and every pod uses the *same* environment. The solve was only 80 s
+[recorded, A40, unlogged], so time is not the main reason. Environment size on disk was not
+measured.
 
-`environment.yml` ships with `pytorch-cuda=12.1`. **That is a guess about your cluster.**
-Match it to the node:
+### 1.2 The CUDA build: `pytorch-cuda` does not choose it
+
+The old advice here was to match `pytorch-cuda` to `nvidia-smi`. **That is withdrawn.**
+Measured on the A40 run [recorded, A40, unlogged]:
+
+- `pytorch-cuda=12.1` is an inert 7 kB metapackage. It does **not** select torch's CUDA
+  build.
+- The solver took `pytorch` from conda-forge as `2.5.1=cuda118_py311hb9b6578_303`, a
+  CUDA 11.8 build (`torch.version.cuda` reported 11.8, not 12.1).
+- It also pulled ~370 MB of CUDA 12.1 runtime libraries that nothing uses.
+- It still works: a cu118 torch runs on any driver >= 11.8, and driver 595.91.07 is far
+  above that. This is wasted space and a misleading pin, not a broken environment.
+
+So: **do not edit `pytorch-cuda` expecting it to change the torch build.** What matters
+for the recorded cu118 build is that the pod's driver supports at least CUDA 11.8:
 
     nvidia-smi
 
-The header line `CUDA Version: NN.N` is the **maximum** the installed driver supports,
-not what is installed. Pick the newest of `11.8`, `12.1`, `12.4` that is less than or
-equal to it, and edit that one line of `environment.yml` before creating the
-environment. (`vendor/se3_diffusion/se3.yml` has 11.6, for which no PyTorch 2.x build
-exists, so it cannot be used as-is.)
+The header line `CUDA Version: NN.N` is the **maximum** the installed driver supports.
+On Runpod the driver comes with the host machine, not with your image, so a different
+datacenter or host may differ from the recorded one. TODO(runpod): which hosts and
+datacenters have a driver >= 11.8 is not recorded.
 
-Create the environment on a machine whose view of CUDA matches the compute nodes if you
-can; a login node without a GPU is fine for `conda env create`, since nothing here
-compiles CUDA code.
+Steering the build properly (a conda-forge build string such as `pytorch=*=cuda12*`, or
+strict channel priority) is an **open item** left deliberately unchanged in
+`environment.yml`: it changes which nodes the environment targets, and was not to be
+decided from one A40. `vendor/se3_diffusion/se3.yml` has CUDA 11.6, for which no PyTorch
+2.x build exists, so it cannot be used as-is.
 
-### 1.3 Verify that torch is a CUDA build (do this, every time)
+### 1.3 Verify that torch is a CUDA build (every time)
 
-This is the "runbook section 1" referred to in `environment.yml`.
+This is the "runbook section 1" referred to in `environment.yml`. On the recorded A40
+run this trap was recorded as **cleared**: `torch.cuda.is_available()` was `True` with the A40
+visible. It is still the first thing to check on any new pod, host or image, because the
+cause (a CPU-only build) installs without a single error.
 
-The trap: a CPU-only torch installs without a single error and passes every module
-check. Left alone, `esmfold_folder` quietly places ESMFold on the CPU, and FrameDiff's
-sampler, which also chooses its device from `torch.cuda.is_available()`, runs on the CPU
-too. Nothing fails; it is just unusably slow, or runs out of host memory.
+The trap: a CPU-only torch passes every module check. Left alone, `esmfold_folder`
+quietly places ESMFold on the CPU, and FrameDiff's sampler, which also chooses its
+device from `torch.cuda.is_available()`, runs on the CPU too. Nothing fails; it is just
+unusably slow, or runs out of host memory. (On Runpod you would be paying GPU rates for
+CPU work.)
 
-Preflight now has a check for this, `torch-cuda`, which asks the torch installed in the
+Preflight has a check for this, `torch-cuda`, which asks the torch installed in the
 active environment whether `torch.cuda.is_available()`. It is distinct from the `gpu`
-check, which asks the driver (`nvidia-smi -L`) whether the node has a device at all.
+check, which asks the driver (`nvidia-smi -L`) whether the pod has a device at all.
 Read them together:
 
 | `gpu` | `torch-cuda` | Meaning |
 |---|---|---|
-| passes | passes | Node has a device and torch reports it usable |
-| fails | fails | Not a GPU allocation (or the device is masked): fix the node first |
-| passes | fails | The node is fine; the torch wheel is CPU-only, does not match the driver, or `CUDA_VISIBLE_DEVICES` hides the card. Recreate the environment with the right `pytorch-cuda` line (1.2) |
-| fails | passes | Unusual: `nvidia-smi` is absent or unreadable here while torch still sees a device; check the node's tooling |
+| passes | passes | Pod has a device and torch reports it usable |
+| fails | fails | Not a GPU pod (or the device is masked): fix the pod first |
+| passes | fails | The pod is fine; the torch build is CPU-only, does not match the driver, `CUDA_VISIBLE_DEVICES` hides the card, or the wrong `python` is active (7.5). Recreate the environment (1.1) |
+| fails | passes | Unusual: `nvidia-smi` is absent or unreadable here while torch still sees a device; check the pod's tooling |
 
 A `torch-cuda` pass proves only that torch reports a usable device in that process. It
 does not prove that kernels run on it (a build that omits the card's architecture still
@@ -113,77 +215,91 @@ reports available), that there is enough memory, or that deepspeed works. A
 raised (a broken CUDA runtime can), so the answer is unconfirmed rather than "no". The
 manual checks below are still worth doing once, because they show the build string.
 
-After activating the environment, check torch yourself:
+After activating the environment:
 
+    which python        # must be inside the antigenify-scaffold environment (7.5)
     python -c "import torch; print(torch.__version__, '| built for CUDA', torch.version.cuda)"
     conda list '^pytorch'
 
-- Good: a version like `2.4.1`, `built for CUDA 12.1`, and a `pytorch` build string
-  containing `cuda12.1` (conda), not `cpu`.
+- Good: `torch.version.cuda` is not `None`, the version is inside `>=2.2,<2.6`, and the
+  conda `pytorch` build string contains `cuda` (the recorded run: `2.5.1.post303`, a
+  `cuda118` build, `torch.version.cuda` 11.8). **`built for CUDA 11.8` is expected and
+  fine**; it is not a mismatch with `pytorch-cuda=12.1` (1.2).
 - Bad: `built for CUDA None`, or a `+cpu` suffix, or a conda build string containing
-  `cpu`. This can be diagnosed anywhere, including a login node. Fix by recreating the
-  environment with the correct `pytorch-cuda` line (1.2); do not try to patch it in
-  place with pip.
+  `cpu`. Fix by recreating the environment; do not try to patch it in place with pip.
 
-Then, **inside a GPU allocation**, confirm the card is actually usable:
+Then confirm the card is actually usable:
 
     python -c "import torch; print(torch.cuda.is_available(), torch.cuda.device_count(), torch.cuda.get_device_name(0))"
 
-`True 1 <card name>` is what you want. `False` on a GPU node with a CUDA build means a
-driver/toolkit mismatch (revisit 1.2) or a `CUDA_VISIBLE_DEVICES` that hides the card.
-`False` on a login node is normal.
+`True 1 <card name>` is what you want (the recorded run saw the A40). `False` on a GPU
+pod with a CUDA build means a driver mismatch or a `CUDA_VISIBLE_DEVICES` that hides the
+card.
 
-### 1.4 Import smoke test (also do this once)
+### 1.4 Import smoke test (also do this once per environment)
 
 Preflight confirms that 19 modules are findable; it locates them without importing
-them, so it cannot tell that a module is findable but broken (a wrong version, a missing
-shared library). Import the real chain once, which loads no weights and needs no GPU:
+them, so it cannot tell that a module is findable but broken. The import-check run did
+import all 26 tagged modules and the vendored openfold [recorded, A40, unlogged], but the two
+longer chains below (`Sampler` and ESMFold's module) are **not recorded as run**. Run
+this once; it loads no weights:
 
     python - <<'EOF'
     import sys
     sys.path.insert(0, "vendor/se3_diffusion")
     import torch, esm, deepspeed, einops, ml_collections, absl, openmm, pdbfixer, pydantic
+    import pkg_resources, mdtraj, wandb   # setuptools<81 exists for exactly these three
     from simtk.openmm import app
     from experiments.inference_se3_diffusion import Sampler
     import esm.esmfold.v1.esmfold
     print("imports ok; torch", torch.__version__, "cuda", torch.version.cuda)
     EOF
 
-Run it from the repository root. Whatever fails here is the first real finding about
+Run it from the repository root. Whatever fails here is a new finding about
 `environment.yml`; see 1.6 before changing any pin.
 
-### 1.5 A solve is not a run
+### 1.5 A solve is not a run, and an import check is not validation
 
-`environment.yml`'s header says: "If a conda solve was done off-cluster, the runbook says
-so; a solve is not a run." Here is what that means.
+The rule, which governs this whole runbook: a solve or an import check is recorded as
+exactly that, never as validation. **Until the steps in sections 1.3 and 1.4 and the
+gated tests in section 6 have passed on a GPU node, treat the environment as
+unvalidated.** (`environment.yml`'s header now says the same: dependency set
+import-checked, pipeline not validated, and to treat the environment as unvalidated
+until they pass.)
 
-A dry-run solve (`conda env create -f environment.yml --dry-run`, if your conda supports
-it; on a Mac set `CONDA_SUBDIR=linux-64` first) proves one thing: the version
-constraints on the conda side can be satisfied together. It does **not** prove:
+At the time of writing a creation was attempted on one A40 on 2026-11-10 (not merely a
+dry-run solve), but it is unlogged and likely predates the final file (status section).
+Treat what follows as provisional. What it reported, and what remains open:
 
-- that the `pip:` block resolves. Conda's solver does not resolve pip dependencies; the
-  `fair-esm`, `omegaconf`, `hydra-core`, `GPUtil`, `tmtools`, `scikit-learn`, `wandb`,
-  `ml-collections`, `deepspeed`, `pydantic`, `torch-geometric`, `trimesh` and `rtree`
-  entries are only exercised for real at install time;
-- that anything imports (section 1.4);
-- that the vendored FrameDiff/openfold code, written against torch 1.13, runs on torch
-  2.x (1.6);
-- that the CUDA build matches the node's driver (1.2, 1.3);
-- that FrameDiff produces backbones, that ESMFold loads, or that ProteinMPNN runs.
+| Shown [recorded, A40, unlogged] | Still not shown |
+|---|---|
+| The conda and pip sides resolved together; `pip check` clean (for the pre-edit file) | That the **final** file does so from scratch; that `Sampler` / ESMFold's module import (1.4) |
+| The cu118 torch sees the A40 | That any CUDA kernel in FrameDiff, ProteinMPNN or ESMFold runs correctly |
+| deepspeed 0.14.4 imports on torch 2.5.1; openfold falls back to `torch.utils.checkpoint` | That vendored FrameDiff/openfold, written against torch 1.13, *behave* correctly on torch 2.x (1.6) |
+| openfold's LayerNorm and softmax run at fp32 on the A40 | Memory use, speed, or that ESMFold loads and refolds |
 
-**No solve has been done for this file at the time of writing.** If one is done later,
-record it in the header of `environment.yml` as a solve, not as validation. Until the
-steps in sections 1.3 and 1.4 and the gated tests in section 6 have passed on a GPU
-node, treat the environment as unvalidated.
+Further limits on the claim:
+
+- It ran on one GPU model, driver and image. A different pod is a new datum.
+- The `setuptools<81` ceiling was installed *before* the import sweep, so the run shows
+  80.10.2 works; it did not separately show that the newer setuptools (84.2.1, which the
+  solver would otherwise pick) fails. Treat the ceiling as cheap insurance, not a
+  measured breakage point (this is `environment.yml`'s own caveat).
+- If you change `environment.yml` and re-create, that is a new run, not a repeat of the
+  earlier one. Record it in the file's header (8.2), as import-checked or as a solve
+  unless the 1.5 bar above is met. On the next pod session, **commit the evidence**
+  (`conda list --export`, `pip freeze`, `nvidia-smi`, the create log), so the figures in
+  this runbook stop being unauditable.
 
 ### 1.6 The torch 1.13 bet, and what to do if it loses
 
 `environment.yml` runs a stack pinned in 2022-23 against torch 1.13.1 (FrameDiff, the
-vendored openfold, fair-esm's ESMFold, deepspeed 0.8.0) on `pytorch>=2.2,<2.6`. The
-project itself needs Python >= 3.11 and torch >= 2.2, so the snapshot's own
-`se3.yml` (Python 3.9, torch 1.13.1, numpy 1.22.4) cannot host it. This is the main
-unvalidated bet in the file, and the header says: do **not** respond to a failure by
-editing pins blindly. Procedure:
+vendored openfold, fair-esm's ESMFold) on `pytorch>=2.2,<2.6`. The project itself needs
+Python >= 3.11 and torch >= 2.2, so the snapshot's own `se3.yml` (Python 3.9, torch
+1.13.1, numpy 1.22.4) cannot host it. The *import* half of this bet has been tested and
+passed on the A40 (deepspeed was the casualty, and is resolved below). The *behaviour*
+half has not: no diffusion, fold or design was run. The header says: do **not** respond
+to a failure by editing pins blindly. Procedure:
 
 1. **Freeze the evidence before changing anything.** Keep the full traceback, `conda list
    --export > env-as-created.txt`, `pip freeze`, and `nvidia-smi`. Do the experiments in a
@@ -191,22 +307,27 @@ editing pins blindly. Procedure:
 
        conda create --name antigenify-scaffold-try --clone antigenify-scaffold
 
+   (Cloning is standard conda and was not exercised in the import-check run. Copy the
+   evidence off the pod before terminating it.)
+
 2. **Locate the failure by layer**, using 1.4 as the probe. The usual suspects, in the
    order they would fire:
 
    | Where it fails | Likely cause | Smallest thing to try |
    |---|---|---|
-   | `conda env create` itself (solver conflict) | a `[chosen]` or `[se3]` pin that collides | the solver message names the packages; relax only those, one at a time. Tags in the file say which pins are inherited vs chosen |
-   | `import deepspeed` | deepspeed 0.8.0 against torch 2.x | the snapshot uses deepspeed in exactly two places, `deepspeed.checkpointing.is_configured()` and `deepspeed.utils.is_initialized()` (`openfold/utils/checkpointing.py`, `openfold/model/primitives.py`). Any deepspeed that imports and has those two attributes is enough; try a newer wheel installed with `DS_BUILD_OPS=0` so no CUDA ops are compiled. Change `pydantic` with it if the new deepspeed wants pydantic 2. Not tried |
+   | `mamba env create` itself (solver conflict) | a `[chosen]` or `[se3]` pin that collides | the solver message names the packages; relax only those, one at a time. Tags in the file say which pins are inherited vs chosen |
+   | `import deepspeed` | deepspeed version against torch 2.5 | **Answered on the A40 [recorded, A40, unlogged].** Swept 0.10.3, 0.12.6, 0.13.1-0.13.5, 0.14.4, 0.15.4 and 0.16.5 against torch 2.5.1: `<= 0.13.5` fails with `ImportError: cannot import name 'log' from torch.distributed.elastic.agent.server.api` (removed in torch 2.5); `>= 0.14.4` imports cleanly, 0.14.4 being the earliest that does. The file pins `deepspeed==0.14.4`. The snapshot's `0.8.0` cannot work at all (`from torch._six import inf`; `torch._six` is gone in torch 2.0+). **Not tested:** any other torch version, so if step 3 steps torch down to 2.2, the deepspeed pin is unchecked against it |
    | `import openmm`/`simtk` in the `Sampler` import chain | OpenMM release dropped the legacy `simtk` namespace | keep `openmm=8.0.0`; that pin exists for this reason |
+   | `import pkg_resources` (mdtraj, wandb) | newer setuptools no longer ships it | keep `setuptools<81` [recorded, A40, unlogged] |
    | `torch.load` rejecting a checkpoint | torch >= 2.6 flips `weights_only` to true | keep the `<2.6` ceiling |
    | numpy ABI errors at import | a package built against numpy 2 | keep `numpy<2` |
-   | a runtime error inside `Sampler.sample`, openfold, or ESMFold's `infer_pdb` | genuine torch 2.x behaviour change in code written for 1.13 | go to step 3 |
+   | a runtime error inside `Sampler.sample`, openfold, or ESMFold's `infer_pdb` | genuine torch 2.x behaviour change in code written for 1.13 | go to step 3 (but first read 7.6 if the error mentions `deepspeed.utils`) |
 
 3. **If the failure is in the vendored code's behaviour on torch 2.x**, the one remaining
    pin-level move is to step the torch ceiling down to the project's own floor,
-   `pytorch=2.2` (with the `pytorch-cuda` that has a 2.2 build), the nearest version to
-   1.13 that the project allows. Try that once, in the clone.
+   `pytorch=2.2`, the nearest version to 1.13 that the project allows. Try that once, in
+   the clone, and expect to redo the deepspeed question (the sweep was against 2.5.1
+   only).
 
 4. **If that fails too, stop.** There is no supported way to run the project in the
    Python 3.9 / torch 1.13 environment: the driver is a Python >= 3.11 package. Getting
@@ -222,7 +343,7 @@ editing pins blindly. Procedure:
 
 ## 2. Stage the inputs
 
-The real run needs five things on disk. Check them before spending a GPU allocation; the
+The real run needs five things on disk. Check them before the GPU meter is running; the
 preflight in section 3 checks all but the ESMFold cache.
 
 | Input | Default location | Notes |
@@ -239,15 +360,16 @@ The FrameDiff and ProteinMPNN weights are committed to the repository even thoug
 `.gitignore` lists `*.pth` and `*.pt`. A normal `git clone` or checkout carries them.
 Anything that copies the tree while honouring `.gitignore` will silently drop them (a
 common `rsync` filter, some deployment tools, a "copy only untracked-clean files"
-script). If preflight reports `framediff-weights` or `proteinmpnn` as missing on a node
-where the checkout "looks complete", this is the first thing to suspect.
+script). If preflight reports `framediff-weights` or `proteinmpnn` as missing on a pod
+where the checkout "looks complete", this is the first thing to suspect. It is a reason
+to put the repository on the pod with `git clone` rather than copying a tree.
 
-### 2.2 ESMFold's weights and the network trap
+### 2.2 ESMFold's weights, the cache location, and `$WORK`
 
 ESMFold is the only input that is not in the repository. fair-esm downloads it on first
-use into `<hub dir>/checkpoints/`, and compute nodes frequently have no outbound
-network. By reading fair-esm 2.0.0's source, loading `esm.pretrained.esmfold_v1()` fetches
-three files (several GB in total; sizes not measured here):
+use into `<hub dir>/checkpoints/`. By reading fair-esm 2.0.0's source, loading
+`esm.pretrained.esmfold_v1()` fetches three files (several GB in total; **sizes not
+measured**):
 
     https://dl.fbaipublicfiles.com/fair-esm/models/esmfold_3B_v1.pt
     https://dl.fbaipublicfiles.com/fair-esm/models/esm2_t36_3B_UR50D.pt
@@ -255,6 +377,13 @@ three files (several GB in total; sizes not measured here):
 
 (The ESM-2 files are needed because the ESMFold constructor builds its ESM-2 trunk
 before the ESMFold state dict is loaded over it.)
+
+The A40 run reached the conda channels from the pod, so a pod is not known to lack
+outbound network the way a cluster compute node often does. That does **not** show these
+three URLs are reachable, and the download has never been attempted. Pre-staging is still
+worth doing on Runpod, for a different reason: a download inside a run is metered pod
+time, and a cache on the **container disk** is lost with the pod. Put the cache on the
+persistent volume so it is fetched once.
 
 **Which hub directory?** There are two writers of the process-global torch hub directory,
 and they disagree:
@@ -266,24 +395,24 @@ and they disagree:
   And the `backbones` step does load ESMFold (the dead load; section 7.3), so it needs
   these files in `./.cache/torch/checkpoints/` too, or network access.
 
-The simple way to make both agree: launch every submission from the same working
-directory `$WORK`, and pass `cache_dir=$WORK/.cache/torch`. One staged cache then serves
-both steps. Stage it from a node with network (a login node, usually) before submitting:
+The simple way to make both agree: run every step from the same working directory
+`$WORK` (on the persistent volume), and pass `cache_dir=$WORK/.cache/torch`. One staged
+cache then serves both steps:
 
     mkdir -p "$WORK/.cache/torch/checkpoints" && cd "$WORK/.cache/torch/checkpoints"
     curl -fLO https://dl.fbaipublicfiles.com/fair-esm/models/esmfold_3B_v1.pt
     curl -fLO https://dl.fbaipublicfiles.com/fair-esm/models/esm2_t36_3B_UR50D.pt
     curl -fLO https://dl.fbaipublicfiles.com/fair-esm/regression/esm2_t36_3B_UR50D-contact-regression.pt
 
-Do not commit `$WORK/.cache`. If a job still tries to download, the file names it wants
+Do not commit `$WORK/.cache`. If a run still tries to download, the file names it wants
 differ from what is in `<cache>/checkpoints/`; compare them with the three above.
 
 ---
 
 ## 3. Preflight
 
-Run it first, on the node type you will compute on (the GPU check is meaningless on a
-login node):
+Run it first, on the pod you will compute on, with the environment active (the GPU check
+is meaningless on a pod without a GPU):
 
     python - <<'EOF'
     from pathlib import Path
@@ -294,8 +423,9 @@ login node):
     EOF
 
 The real driver runs the same probe by itself and refuses to start on any finding, so
-this is for catching problems before queueing. Preflight never imports a heavy tool,
-never installs or downloads anything, and never raises on a missing item.
+this is for catching problems before the GPU-metered work starts. Preflight never
+imports a heavy tool, never installs or downloads anything, and never raises on a
+missing item.
 
 ### 3.1 Reading `.format()`
 
@@ -307,8 +437,11 @@ With a pool given, a fully ready stack passes 26 checks: vendored snapshot, Fram
 weights, vendored openfold, ProteinMPNN (4), 19 Python modules, the driver-level GPU
 check, the torch CUDA check (2), and the pool (1); 25 without a pool. The driver runs
 preflight with the pool, so a driver run reports 26. These counts come from running the
-probe against a fully staged stand-in snapshot. If checks are added later the numbers
-move, so treat them as a sanity check and not a constant.
+probe against a fully staged stand-in snapshot, on a laptop, and were **not re-derived
+when this runbook was retargeted at Runpod**. If checks have been added since, the
+numbers move, so treat them as a sanity check and not a constant. (This "26" is
+preflight's count of checks; it is unrelated to the 26 *tagged modules* in the
+import-check record.)
 
 Not ready:
 
@@ -324,9 +457,9 @@ One entry per problem, each with its own fix line. What each class means:
 | `framediff-weights` | `best_weights.pth` missing, or a directory where a file is expected | 2.1; or pass `weights_path` |
 | `vendored-openfold` | `vendor/se3_diffusion/openfold/` missing | Restage the snapshot. It is vendored, not installed (4.3) |
 | `proteinmpnn` | The directory, `protein_mpnn_run.py`, or `vanilla_model_weights/v_48_020.pt` is missing; all missing files are named in one entry | Restage, or pass `mpnn_dir` |
-| `python-module:<name>` | A module is not findable in the active environment | Activate `antigenify-scaffold`; if you did, the environment is incomplete, so recreate it rather than `pip install` ad hoc |
-| `gpu` | `nvidia-smi -L` lists no device, or `CUDA_VISIBLE_DEVICES` is empty or `-1` | Run inside a GPU allocation |
-| `torch-cuda` | `torch.cuda.is_available()` is False (CPU-only wheel, driver mismatch, or a masked device), or the probe raised and the answer is unconfirmed | Read it together with `gpu` (1.3); recreate the environment with the right `pytorch-cuda` line (1.2) |
+| `python-module:<name>` | A module is not findable in the active environment | Activate `antigenify-scaffold` (7.5); if you did, the environment is incomplete, so recreate it rather than `pip install` ad hoc |
+| `gpu` | `nvidia-smi -L` lists no device, or `CUDA_VISIBLE_DEVICES` is empty or `-1` | Use a GPU pod |
+| `torch-cuda` | `torch.cuda.is_available()` is False (CPU-only build, driver mismatch, or a masked device), or the probe raised and the answer is unconfirmed | Read it together with `gpu` (1.3) |
 | `epitope-pool` | The pool is missing, not a valid M2 export, or has no epitopes | Re-export it from M2 for this patient |
 
 ### 3.2 What preflight cannot tell you
@@ -335,8 +468,9 @@ One entry per problem, each with its own fix line. What each class means:
   imported, so a module that is present but broken (wrong version, missing shared
   library, an API mismatch) passes. The one named risk is `pydantic`, which is
   deliberately not probed: nothing in the snapshot or `esm` imports it directly, deepspeed
-  0.8.0 pulls it in, and the real danger is pydantic 2 against deepspeed's 1.x API,
-  which no presence check can see. The 1.4 smoke test does.
+  pulls it in, and per `environment.yml` deepspeed needs the pydantic 1.x API here
+  (pydantic 2 breaks it). No presence check can see that. The 1.4 smoke test and the
+  `pip check` in 1.1 are where it would show.
 - **Whether CUDA kernels actually run.** `torch-cuda` confirms torch reports a device,
   not that its kernels work on it, that it has enough memory, or that the other tools
   cope with it.
@@ -344,6 +478,8 @@ One entry per problem, each with its own fix line. What each class means:
   `CUDA_VISIBLE_DEVICES`, so a mask naming a device that does not exist still reads as
   "GPU visible" (only the empty and `-1` masks are honoured).
 - **ESMFold's cache** (2.2) and anything about the weights' contents.
+- **A bf16/fp16/autocast code path** (7.6). That is a runtime hazard no preflight probe
+  looks for.
 
 ---
 
@@ -386,6 +522,9 @@ about parameter names: they are `run_driver`'s own.
     )
     print(format_run_report(report))
 
+(`mpnn_timeout=900` is an arbitrary figure, not a measured one: no ProteinMPNN call has
+been timed. See 7.1 for why you should still set some bound.)
+
 Parameters, in the terms that matter to an operator:
 
 | Parameter | Use |
@@ -395,7 +534,7 @@ Parameters, in the terms that matter to an operator:
 | `paths`, `versions` | Name the files to hash into provenance. Required for `backbones` and `all`; not needed for `designs`, which reuses the backbones step's record after re-hashing every file it pins |
 | `weights_path`, `mpnn_dir` | Override the vendored defaults |
 | `cache_dir` | Torch hub cache for the refolding model (2.2) |
-| `gpu_id` | Set it explicitly. Under a scheduler that gives you one visible device, `0`. If left unset, FrameDiff's sampler picks a card with GPUtil, which reads `nvidia-smi` and does not respect `CUDA_VISIBLE_DEVICES`, so it can name a device your process cannot see |
+| `gpu_id` | Set it explicitly. On a single-GPU pod the card is device `0`. If left unset, FrameDiff's sampler picks a card with GPUtil, which reads `nvidia-smi` and does not respect `CUDA_VISIBLE_DEVICES`, so it can name a device your process cannot see. Multi-GPU pods have not been tried |
 | `num_t` | FrameDiff diffusion timesteps, default 500. It changes the backbones materially, so it is recorded in the manifest and report. The designs step takes the manifest's value and refuses a contradicting one |
 | `mpnn_timeout` | Seconds per ProteinMPNN subprocess. The only enforced timeout (7.1). Default `None` means no limit |
 | `step_deadline`, `run_deadline` | Budgets checked at step boundaries only (7.1) |
@@ -406,14 +545,22 @@ One patient per invocation. Both steps of a patient must use the same pool file,
 config, and the same `out_dir`; the designs step refuses a manifest whose pool hash or
 config differ.
 
-### 4.1 The two-submission workflow (this is the separate-process workaround)
+### 4.1 The two-step workflow (this is the separate-process workaround)
 
-Submit the steps as two separate jobs, in this order:
+Runpod has no scheduler, so there is nothing to submit and no job dependency to declare.
+The operator runs the two steps in order, each as its own process, in a terminal that
+survives disconnection (0.1):
 
-    cd "$WORK" && REPO=... POOL=... python run_m3a.py backbones     # job 1
-    cd "$WORK" && REPO=... POOL=... python run_m3a.py designs       # job 2, after job 1 finishes
+    cd "$WORK" && REPO=... POOL=... python run_m3a.py backbones     # process 1
+    cd "$WORK" && REPO=... POOL=... python run_m3a.py designs       # process 2, after 1 exits 0
 
-What and why:
+or chained, so process 2 only starts if process 1 succeeded (the driver re-raises on
+failure, 4.5, so a failed step exits non-zero; derived, by reading the code):
+
+    cd "$WORK" && export REPO=... POOL=... && \
+      python run_m3a.py backbones && python run_m3a.py designs
+
+The split is a property of the pipeline, not of any scheduler. What and why:
 
 - FrameDiff's vendored `Sampler.__init__` unconditionally loads its own ESMFold model
   (`experiments/inference_se3_diffusion.py` line 125), although M3a never calls the
@@ -424,20 +571,23 @@ What and why:
   folder. `step="designs"` replays that manifest and never constructs a `Sampler`.
   Run as separate processes, the process that refolds never contained one.
 - **Be accurate about what this buys.** It does not remove the dead load. The `backbones`
-  job still loads an unused ESMFold (and needs its weights: 2.2). It only stops the dead
-  model and the real one from coexisting in one process. Removing the load itself would
-  need modifying the snapshot, which this project does not do, or stubbing
+  process still loads an unused ESMFold (and needs its weights: 2.2). It only stops the
+  dead model and the real one from coexisting in one process. Removing the load itself
+  would need modifying the snapshot, which this project does not do, or stubbing
   `esm.pretrained.esmfold_v1` around the `Sampler` construction, which has to be
-  validated on a GPU node.
+  validated on a GPU.
+- Because the handoff is the manifest on disk, the two steps can be split across a stop
+  and resume of one pod, or across pods that share the volume, provided `out/` is on the
+  volume. That follows from how the manifest works (derived); it has not been done.
 
-Outputs:
+Outputs (copy the whole `out/` off the pod before terminating it):
 
-    out/backbones/<patient>.backbones.json      the handoff manifest (job 1)
+    out/backbones/<patient>.backbones.json      the handoff manifest (step 1)
     out/backbones/<patient>/<backbone_id>.pdb   the backbones it lists
-    out/<patient>.backbones-run.json            run report of job 1
-    out/<patient>.designs.json                  every design, accepted or not (job 2)
+    out/<patient>.backbones-run.json            run report of step 1
+    out/<patient>.designs.json                  every design, accepted or not (step 2)
     out/pdb/<patient>/                          the backbones scRMSD was measured against
-    out/<patient>.run.json                      run report of job 2
+    out/<patient>.run.json                      run report of step 2
 
 The manifest records backbone hashes, the config, the pool hash, `num_t`, the adapter
 mode (`fake` or `real`), the frozen provenance, and a `code_version` (7.2). The designs
@@ -448,8 +598,9 @@ The adapter mode is checked in both directions with no override: a `designs` ste
 with `adapters="real"` refuses a manifest written by `adapters="fake"` (synthetic
 backbones would otherwise be scored by a real ProteinMPNN and ESMFold run and reported
 as real), and the reverse. The case to watch for is a smoke-test manifest left in
-`out/` while the real `backbones` job fails or is skipped, for instance under a SLURM
-`afterany` dependency. The refusal tells you to re-run the `backbones` step with the same
+`out/` while the real `backbones` step fails or is never run: for instance running
+`designs` by hand after a failed `backbones`, or reusing an `out/` on the volume from an
+earlier experiment. The refusal tells you to re-run the `backbones` step with the same
 adapters. The manifest schema is `scaffold-backbones-v2`: a manifest from the previous
 version (which has no adapter mode) is refused as a schema mismatch, and the fix is the
 same re-run.
@@ -461,8 +612,9 @@ designer first (it loads no model, only checks paths, so a mis-staged ProteinMPN
 a second), generates the backbones, drops the generator, and only then builds the
 folder, so the two ESMFold models are not resident together by construction. That the
 dropped model's GPU memory is actually released has not been confirmed on a GPU. If the
-card is tight or you see out-of-memory at the refold, fall back to the two-submission
-workflow in 4.1.
+card is tight or you see out-of-memory at the refold, fall back to the two-step
+workflow in 4.1. (The A40's memory is not recorded in this repository, and no memory use
+of any M3a step has been measured.)
 
 ### 4.3 Designs-only processes and the vendored `openfold`
 
@@ -500,28 +652,29 @@ stand-in `esm`, and has **not** been run against the real fair-esm or on a GPU):
   scope, so none is expected later; that is a reading of fair-esm 2.0.0's source, not
   something observed on a GPU, and the path is left in place as cheap insurance.
 
-If a `designs` job fails at the refold with `ModuleNotFoundError: No module named
+If a `designs` process fails at the refold with `ModuleNotFoundError: No module named
 'openfold'` or with the "ESMFold could not be loaded" error, check in this order: that
 `vendor/se3_diffusion/openfold/` exists (preflight `vendored-openfold`, section 3); that
 the failing module named in the message is one `environment.yml` provides (a missing
-`deepspeed`, `ml_collections` or `absl` looks the same from outside; preflight now
-probes all three, so a `designs` job that passed preflight is not missing them). If neither explains
-it, report it: it would mean this fix is incomplete. The gated driver test (6) runs both steps in
-one pytest process, where the path is already set by the backbones step, so it cannot
-confirm the designs-only case on its own; the first real `designs` job is that check.
+`deepspeed`, `ml_collections` or `absl` looks the same from outside; preflight probes
+all three, so a `designs` process that passed preflight is not missing them). If neither
+explains it, report it: it would mean this fix is incomplete. The gated driver test (6)
+runs both steps in one pytest process, where the path is already set by the backbones
+step, so it cannot confirm the designs-only case on its own; the first real `designs`
+process is that check.
 
 ### 4.4 Preflight is whole-stack, even for `step="designs"`
 
 With `adapters="real"`, the driver runs the full preflight regardless of step. A
-designs-only job is therefore refused if the FrameDiff weights are not present, even though
-it never loads them. Because the weights are tracked in the repository (2.1), a normal
-checkout passes; the friction appears when the designs job runs from a partially staged
-copy.
+designs-only process is therefore refused if the FrameDiff weights are not present, even
+though it never loads them. Because the weights are tracked in the repository (2.1), a
+normal checkout passes; the friction appears when the designs step runs from a partially
+staged copy.
 
 The escape hatch is `skip_preflight=True`, which skips **every** check, not only the
 weights, including the module checks and the GPU check. Do it deliberately:
 
-1. Run preflight standalone on the designs node (section 3).
+1. Run preflight standalone on the pod (section 3).
 2. Confirm the only findings are the ones you expect (`framediff-weights`, and
    `vendored-snapshot` consequences if you staged ProteinMPNN elsewhere).
 3. Then add `skip_preflight=True` to the designs run only. The report records
@@ -531,11 +684,22 @@ weights, including the module checks and the GPU check. Do it deliberately:
 ### 4.5 When a run fails
 
 The driver does not swallow failures: it writes the same report with `"status": "failed"`
-and the error, then re-raises, so the scheduler sees a non-zero exit. The timings of
+and the error, then re-raises, so the process exits non-zero. The timings of
 steps that completed are in the report; the failed step is absent. If every refold fails
 the driver raises `every refold failed ... this is an adapter or environment failure, not a
 designability outcome`. That is deliberately not reported as 0 accepted: nothing was
-folded, so nothing was learned about the backbones.
+folded, so nothing was learned about the backbones. A failed run leaves the pod running
+and billing (7.1); stop or terminate it once you have copied out the evidence.
+
+### 4.6 Cost: what is and is not known
+
+The pod bills while it runs (0.1). This runbook has **no** run-time, memory or cost
+estimate for any M3a step, because none was ever measured: the import-check run did no
+fold, diffusion or design. The only recorded duration is `mamba env create` at 80 s (unlogged) on
+the A40. Do not plan a budget from this document. Time your first `backbones` and
+`designs` runs, record the figures (with the pod type, `num_t`, config and number of
+backbones) next to the run report, and only then extrapolate. TODO(runpod): the A40's
+hourly price.
 
 ---
 
@@ -607,6 +771,7 @@ What a number does and does not license:
 
 - There is no baseline for what a "good" yield is, and the gated tests deliberately print
   the yield and do not assert on it. A two-sequence smoke run cannot establish a yield.
+  No yield from a real run exists in this repository.
 - Yields are comparable only between runs with the same config, the same `num_t`, the
   same threshold, and the same code. The report carries all of them.
 - A low yield is ambiguous by itself. It can mean strict threshold, backbones that
@@ -641,24 +806,24 @@ stack; check that the summary says `passed`, not `skipped`.
 Overrides: `ANTIGENIFY_FRAMEDIFF_WEIGHTS` points at a different FrameDiff weights file.
 The ESMFold cache in these tests is a pytest temporary directory (`cache_dir=tmp_path /
 "torch_hub"`), and the tests offer no way to point it at your staged
-`$WORK/.cache/torch`. On a node without network access they will therefore fail at the
-ESMFold load even though your staging is fine. That is a limitation of the tests, not of
-the staging; run them on a node with outbound network, or treat the real driver run
-(section 4) as the check.
+`$WORK/.cache/torch`. They therefore need to fetch the ESMFold files on every run (never
+attempted, size unmeasured), on a metered pod, even though your staging is fine. That is
+a limitation of the tests, not of the staging; the cheaper check is the real driver run
+(section 4).
 
 What they assert are software guarantees only (the funnel ran, ProteinMPNN honoured
 every fixed position, so no epitope was altered). They do not assert, and cannot
-establish, a yield or anything biological.
+establish, a yield or anything biological. They have not yet been run on a GPU.
 
 ---
 
 ## 7. Known traps, in one place
 
-### 7.1 Only ProteinMPNN's timeout is enforced
+### 7.1 Only ProteinMPNN's timeout is enforced, and there is no walltime
 
 - `mpnn_timeout` reaches a real `subprocess.run(timeout=...)` and does bound each
   ProteinMPNN call. On expiry only the direct child is killed; anything it spawned is
-  left for the scheduler.
+  left running.
 - `step_deadline` and `run_deadline` are **not** enforced timeouts. They are checked
   only at step boundaries, before entering the next step. They cannot interrupt a
   running step: the steps are in-process Python calls, signals fire only on the main
@@ -666,33 +831,38 @@ establish, a yield or anything biological.
   killed. The effect is that a run refuses to start work it has no time left to
   finish. A step that overruns as the last step of a run is recorded
   (`deadlines.overran`) and the run still reports `ok`.
-- **The real bound on a run is your scheduler's walltime.** Size the job request with
-  that in mind; do not read a deadline setting as a guarantee.
-- `mpnn_timeout=None` (the default) means an unbounded ProteinMPNN call, left to the
-  job walltime.
+- **On Runpod nothing else bounds a run.** A cluster scheduler's walltime would have
+  killed a hung job; a pod has no job concept and keeps billing while a hung process
+  holds the GPU. [Runpod, unverified here: that there is no automatic stop.] The
+  operator is the walltime: check progress, and stop or terminate the pod yourself. Do
+  not read a deadline setting as a guarantee.
+- `mpnn_timeout=None` (the default) means an unbounded ProteinMPNN call, which on a
+  pod means unbounded billing. Set a value.
 
 ### 7.2 The code-version guard can be silently inert
 
 The handoff manifest records `code_version` (package version and git commit) and the
 designs step refuses a manifest written by different code, because a `git pull` between
-the two submissions could change layout planning without changing the scaffold length.
+the two steps could change layout planning without changing the scaffold length.
 The run report records the same `code_version`.
 
 The guard does nothing if both sides record `unknown`. The git commit comes from running
 `git rev-parse HEAD` in the repository root; it is `"unknown"` when the deployed tree has
-no `.git` (a tarball or `rsync`ed copy), when `git` is not on the compute node's `PATH`,
-or when git refuses the directory (the "dubious ownership" error on a shared
-filesystem). The package version is always the constant `0.1.0` once installed (`unknown`
-when not installed), so it does not distinguish commits; **the commit is what carries
-the guard**. Then both steps record the same value and the guard compares equal no matter
-what changed.
+no `.git` (a tarball or `rsync`ed copy), when `git` is not on the pod's `PATH`, or when
+git refuses the directory (the "dubious ownership" error, which arises when the checkout
+is owned by a different user than the one running; whether a Runpod volume produces this
+is not recorded). The package version is always the constant `0.1.0` once installed
+(`unknown` when not installed), so it does not distinguish commits; **the commit is what
+carries the guard**. Then both steps record the same value and the guard compares equal
+no matter what changed.
 
 To avoid it:
 
 - Deploy as a git checkout, not a copy.
-- Make sure `git` is on `PATH` in the job (`module load git` or equivalent) and the
-  directory is trusted (`git config --global --add safe.directory "$REPO"`).
-- Check before submitting, and again in the report:
+- Make sure `git` is on `PATH` (`git --version`; whether the image ships it is not
+  recorded) and the directory is trusted (`git config --global --add safe.directory
+  "$REPO"`).
+- Check before running, and again in the report:
 
       git -C "$REPO" rev-parse HEAD
       python -c "import json,sys; print(json.load(open(sys.argv[1]))['code_version'])" out/<patient>.backbones-run.json
@@ -714,10 +884,40 @@ the process's working directory regardless of `cache_dir`.
 
 ### 7.4 CPU-only torch, whole-stack preflight, openfold in a designs process
 
-See 1.3, 4.4 and 4.3. CPU-only torch is now reported by the `torch-cuda` preflight check
-(1.3), though a run started with `skip_preflight=True` bypasses it. Whole-stack preflight
-refuses a designs job on a partially staged copy (4.4). The openfold path is handled in
-code (4.3) but not yet confirmed on a GPU.
+See 1.3, 4.4 and 4.3. CPU-only torch is reported by the `torch-cuda` preflight check
+(1.3), though a run started with `skip_preflight=True` bypasses it. It was not hit on
+the recorded A40 run. Whole-stack preflight refuses a designs step on a partially
+staged copy (4.4). The openfold path is handled in code (4.3) but not yet confirmed on a
+GPU.
+
+### 7.5 The image's own torch is not the environment's torch
+
+The recorded image's tag says torch 2.8.0 (read from the tag; the image's contents were
+not inspected). If `python` resolves to the image's interpreter instead of the
+`antigenify-scaffold` environment, you are on a torch above the `<2.6` ceiling, where
+`torch.load` defaults to `weights_only=True` and may reject the pickled FrameDiff and
+ESMFold checkpoints (the reasoning recorded in `environment.yml`, not observed).
+`torch-cuda` would still pass. Check `which python` in every new shell (1.3); a new SSH
+or web-terminal session does not necessarily inherit an activated environment
+(general shell behaviour, not observed on a pod).
+
+### 7.6 The bf16 / fp16 / autocast landmine (deepspeed)
+
+[recorded, A40, unlogged, measured] No deepspeed version that imports on torch 2.5 still has
+`deepspeed.utils.is_initialized`. The vendored `openfold/model/primitives.py` calls it at
+lines 182 and 209, behind `d is torch.bfloat16 and not deepspeed.utils.is_initialized()`.
+Python's `and` short-circuits, so at fp32 the missing attribute is never reached
+(confirmed: fp32 ran, bf16 raised `AttributeError`).
+
+The scaffold path survives only because it is fp32: `refold.py:131` builds ESMFold with
+`.eval().to(device)` and no `.half()`, and nothing under
+`src/antigenify_surface/scaffold/` mentions bfloat16, float16, `.half()` or autocast
+(per the `environment.yml` header). **If anything introduces bf16, fp16 or autocast on
+that path, it will break at runtime with an `AttributeError` inside openfold, and
+neither the environment check nor preflight will warn you.** That includes a "speed-up"
+that halves the model to fit a smaller or cheaper GPU. Do not make that change without
+first dealing with these two call sites, which are in `vendor/` and must not be edited
+(report it instead).
 
 ---
 
@@ -754,9 +954,12 @@ The roots are the `openfold` modules named in `esm/esmfold/v1/*.py`
 `openfold/model/primitives.py` and `openfold/utils/checkpointing.py`) and
 `ml_collections`. fair-esm's own source also imports `einops` and `omegaconf`.
 
-Two things the trace does not see and that were carried over from `se3.yml` instead:
-`pydantic==1.10.4` (a deepspeed 0.8.0 requirement, not a direct import), and the
-exact versions, which are the snapshot's own where they do not collide with the project.
+Two things the trace does not see: `pydantic` (a deepspeed requirement, not a direct
+import; now `>=1.10.27,<2`, changed from the snapshot's `==1.10.4` because deepspeed
+0.14.4 resolves pydantic to 1.10.27 [recorded, A40, unlogged]), and `setuptools<81` (for
+`pkg_resources`, imported by mdtraj and wandb; added by the import-check run). The
+remaining exact versions are the snapshot's own where they do not collide with the
+project. The deepspeed pin is `0.14.4`, not the snapshot's `0.8.0`.
 
 To redo it, rerun the same walk against the snapshot and diff the third-party set
 against the `# import:` tags in `environment.yml`. fair-esm's `esmfold` extra also lists
@@ -771,9 +974,13 @@ use those as the roots.
 drift apart silently. Every dependency line in `environment.yml` that provides an
 importable module carries a `# import: <module>` tag to make the refactor (preflight
 reading the file) mechanical. **That refactor has not been done.** Keep the tag and its
-line together when editing either.
+line together when editing either. Record any import-check run or pin change in the
+`environment.yml` header, in the style of the 2026-11-10 entry: hardware, driver, image,
+what was run and, as importantly, what was not.
 
-Current state, checked mechanically against the tags:
+Current state, checked mechanically against the tags when this section was first
+written (before the Runpod retarget; `preflight.py` has since been edited, so re-check
+before relying on these numbers):
 
 - Every one of the 19 modules preflight probes is provided by a line in
   `environment.yml`. `simtk` is the one with no tag of its own: it is the legacy namespace
@@ -782,7 +989,8 @@ Current state, checked mechanically against the tags:
 - The reverse: modules tagged in the file but not probed by preflight are `pydantic`
   (deliberately; see 3.2), `torch`, `numpy`, `pandas` (omitted on purpose, the package
   hard-imports them; see the preflight docstring), and `pytest`, `trimesh`, `rtree`,
-  `torch_geometric` (project and test dependencies).
+  `torch_geometric` (project and test dependencies). The `pkg_resources` tag (on
+  `setuptools<81`) postdates that check; whether preflight probes it was not re-checked.
 - The absl / openmm / simtk / pdbfixer group looks unused because M3a never calls
   relaxation, but it is imported: `analysis/metrics.py` imports
   `openfold.np.relax.amber_minimize`, and `openfold/np/relax/__init__.py` imports every
@@ -795,3 +1003,12 @@ preflight's fresh-interpreter regression test
 (`test_every_probed_module_can_be_reported_missing_by_the_real_defaults` in
 `tests/test_scaffold_preflight.py`) fails with an import error; the rule for what to do
 is in the module docstring of `src/antigenify_surface/scaffold/preflight.py`.
+
+### 8.4 Open Runpod TODOs, collected
+
+Every `TODO(runpod)` above, so a maintainer can close them against current Runpod
+documentation: console steps and wording for creating a pod and attaching a volume; what
+survives stop versus terminate, and the volume mount path; current disk and A40 hourly
+rates; datacenter and host availability and driver versions; CPU architecture and the
+Miniforge installer for the pod; outbound access to the repository host and to
+`dl.fbaipublicfiles.com`; the file-transfer command to use; multi-GPU pod behaviour.
