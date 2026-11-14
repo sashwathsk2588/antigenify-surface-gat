@@ -266,6 +266,11 @@ def test_a_cpu_only_torch_is_a_finding_even_when_the_driver_sees_a_gpu(tmp_path)
     assert "pytorch-cuda" in finding.remediation
     assert "environment.yml" in finding.remediation
     assert "scaffold-hpc-runbook" in finding.remediation
+    # The remediation names pytorch-cuda only to warn that the pin is inert. The
+    # 2026-11-10 A40 run measured torch resolving to a cu118 build while pytorch-cuda
+    # said 12.1, so the old advice -- match that pin to `nvidia-smi` and re-create --
+    # costs pod time and changes nothing. Guard against it coming back.
+    assert "nvidia-smi" not in finding.remediation
 
 
 def test_a_torch_cuda_probe_that_raises_is_reported_as_unconfirmed(tmp_path):

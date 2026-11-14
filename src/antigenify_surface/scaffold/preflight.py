@@ -89,9 +89,13 @@ _PROJECT_DEPS = "a declared project dependency; reinstall the project (pip insta
 # unconditionally.
 #
 # pydantic is deliberately NOT here. Neither the snapshot nor `esm` imports it
-# directly; deepspeed 0.8.0 declares and pulls it in, so pip guarantees it whenever
-# deepspeed is present. The real pydantic risk is a v1-versus-v2 API mismatch, which
-# `find_spec` cannot detect (environment.yml pins 1.10.4 for that reason).
+# directly; deepspeed declares and pulls it in, so pip guarantees it whenever
+# deepspeed is present. environment.yml pins >=1.10.27,<2, but that ceiling is NOT
+# known to be load-bearing: deepspeed 0.14.4 declares a bare `pydantic` and ships
+# deepspeed/pydantic_v1.py, which falls back to `pydantic.v1`, so it works under
+# pydantic 2 as well. The pin records what the 2026-11-10 sweep ran against, not a
+# measured incompatibility; see the pydantic entry in environment.yml before relying
+# on it either way.
 #
 # Rule for additions: never probe a module the `antigenify_surface` package itself
 # hard-imports, since its absence fails before this probe can run (checked for every
@@ -403,11 +407,13 @@ def run_preflight(
             f"{type(torch_cuda_error).__name__}: {torch_cuda_error}"
             if torch_cuda_error is not None
             else "torch.cuda.is_available() is False: torch cannot use a CUDA device",
-            "if the 'gpu' check passed, the installed torch is a CPU-only wheel or does "
-            "not match the node's driver: reinstall a CUDA build, i.e. the pytorch-cuda "
-            "line of environment.yml matched to the node's `nvidia-smi` CUDA version "
-            "(docs/scaffold-hpc-runbook.md, section 1.3); if 'gpu' failed too, fix the "
-            "node first. Also check CUDA_VISIBLE_DEVICES is not hiding the device",
+            "if the 'gpu' check passed, the installed torch is a CPU-only build: you "
+            "need a CUDA build of torch itself. Editing the pytorch-cuda line of "
+            "environment.yml will NOT achieve that -- that pin is inert and does not "
+            "select the torch CUDA build; the lever is the build string conda resolves "
+            "for pytorch (e.g. pytorch=*=cuda12*) or channel priority "
+            "(docs/scaffold-hpc-runbook.md, sections 1.2-1.3); if 'gpu' failed too, fix "
+            "the node first. Also check CUDA_VISIBLE_DEVICES is not hiding the device",
         ),
     )
 

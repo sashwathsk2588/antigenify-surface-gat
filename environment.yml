@@ -1,11 +1,39 @@
 # Environment for the M3a REAL scaffold path (FrameDiff + ProteinMPNN + ESMFold) on a
 # GPU node.  Operator procedure: docs/scaffold-hpc-runbook.md.
 #
-# STATUS: UNVALIDATED.  Nothing in this file has been created or run in a CUDA
-# environment; the development machine has no GPU.  Treat the first
-# `conda env create` on the cluster as the validation run, and record what changed
-# here when it does.  (If a conda solve was done off-cluster, the runbook says so;
-# a solve is not a run.)
+# STATUS: DEPENDENCY SET IMPORT-CHECKED 2026-11-10 on a Runpod A40 (EU-SE-1, driver
+# 595.91.07, host CUDA 13.2), image runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404,
+# via Miniforge + mamba.  Resolved torch 2.5.1.post303 with torch.cuda.is_available()
+# == True and the A40 visible, so the CPU-only-torch trap did not occur in this solve.
+# The tagged modules import, plus the vendored openfold (get_checkpoint_fn() ->
+# torch.utils.checkpoint).
+#
+# NOT VALIDATED, by this file's own standard.  docs/scaffold-hpc-runbook.md 1.5 says to
+# record a solve as a solve and not as validation, and to treat the environment as
+# unvalidated until sections 1.3 and 1.4 and the section 6 gated tests have passed on a
+# GPU node.  They have not: no ESMFold weights were downloaded, and no fold, no
+# diffusion and no design was run.  Nothing here establishes that FrameDiff/ESMFold
+# produce correct output on torch 2.x (the "main unvalidated bet" below is still open).
+#
+# TWO DIFFERENT ENVIRONMENT STATES ARE RECORDED BELOW; do not read them as one run.
+#   (a) CREATED BY SOLVE: `mamba env create -f environment.yml` exited 0 in 80 s against
+#       the PRE-EDIT pins (deepspeed==0.8.0, pydantic==1.10.4, no setuptools ceiling).
+#       Note 0.8.0 installs cleanly and fails only at import, so that exit 0 says
+#       nothing about whether it works.
+#   (b) IMPORT-SWEPT AFTER IN-PLACE CHANGES: the ceiling and the deepspeed sweep were
+#       installed by hand into that env, and the import results come from that end state.
+#   => The pin set now in this file has NEVER been fed to a clean `mamba env create`.
+#      Doing that is the first job of the next pod session.  Until then, an operator
+#      running section 1 is performing the first-ever create of this combination.
+#
+# EVIDENCE IS NOT IN THE REPOSITORY.  No log, `conda list`, `pip freeze` or lock file
+# from the run was kept, so every figure above is provisional and unauditable from the
+# repo.  Regenerate an artifact alongside the clean create in (a).
+#
+# Three pins changed, plus one corrected comment, each marked [import-checked
+# 2026-11-10] below: deepspeed 0.8.0 -> 0.14.4, pydantic ==1.10.4 -> >=1.10.27,<2,
+# setuptools<81 added.  The pytorch-cuda pin is UNCHANGED; only its comment was
+# corrected, to say what the pin actually does (nothing).
 #
 # ----------------------------------------------------------------------------------
 # Where the pins come from.  Each line is tagged:
@@ -68,18 +96,40 @@ dependencies:
   - python=3.11            # [chosen] pyproject requires-python >=3.11; se3.yml has 3.9.16
 
   # ---- torch, CUDA build ------------------------------------------------------
-  # The GPU build is selected by `pytorch-cuda`.  A CPU-only torch installs without any
-  # error and passes every preflight check, then cannot use the GPU (and
-  # esmfold_folder silently falls back to the CPU).  See runbook section 1.
+  # The GPU build is NOT selected by `pytorch-cuda` -- see the WARNING on that pin below;
+  # it is picked by the build string conda resolves for `pytorch` itself.  A CPU-only
+  # torch installs without any error and passes every preflight check, then cannot use
+  # the GPU (and esmfold_folder silently falls back to the CPU).  See runbook section 1.
   - pytorch>=2.2,<2.6      # import: torch  [project] floor >=2.2 (pyproject).  [chosen]
-                           # ceiling <2.6: (a) the conda `pytorch` channel stops at 2.5.x;
+                           # ceiling <2.6: (a) the conda `pytorch` channel stops at 2.5.x
+                           # -- but note this is NOT what bound the 2026-11-10 solve,
+                           # which resolved from conda-forge, where 2.6+ does exist, so
+                           # (b) is the reason actually carrying this ceiling;
                            # (b) torch 2.6 made torch.load default to weights_only=True,
                            # which can reject the pickled FrameDiff / ESMFold checkpoints
                            # that these 2022-23 tools load.  se3.yml has 1.13.1.
-  - pytorch-cuda=12.1      # [chosen] MUST MATCH THE CLUSTER.  Pick the newest of
-                           # {11.8, 12.1, 12.4} that the node's driver supports
-                           # (`nvidia-smi` header "CUDA Version" is the maximum).  se3.yml
-                           # has 11.6, which no pytorch >=2.2 build exists for.
+  - pytorch-cuda=12.1      # [import-checked 2026-11-10]  WARNING: THIS PIN DOES NOT DO WHAT
+                           # ITS OLD COMMENT CLAIMED.  It does NOT select the torch CUDA
+                           # build.  Measured on the A40 run: the solver took `pytorch`
+                           # from conda-forge as 2.5.1=cuda118_py311hb9b6578_303 -- a
+                           # CUDA *11.8* build, with cudatoolkit 11.8.0 and cuda-version
+                           # 11.8 -- while `pytorch-cuda` 12.1 came from the `pytorch`
+                           # channel as an inert 7 kB metapackage.  It additionally
+                           # dragged in ~370 MB of CUDA 12.1 runtime (libcublas
+                           # 12.1.0.26, cuda-nvrtc 12.1.105) that nothing then uses.
+                           # torch.version.cuda reported 11.8, not 12.1.
+                           #
+                           # It still WORKS: a cu118 torch runs on any driver >= 11.8,
+                           # and the A40's driver 595.91.07 (host CUDA 13.2) is far above
+                           # that, so is_available() was True.  So this is wasted space
+                           # and a misleading pin, not a broken environment.
+                           #
+                           # OPEN ITEM, deliberately not changed here: steering the CUDA
+                           # line properly means either a conda-forge build string
+                           # (`pytorch=*=cuda12*`) or strict channel priority, and that
+                           # decision changes which nodes the env targets.  Do it when a
+                           # target cluster is actually chosen, not from this one A40.
+                           # se3.yml has 11.6, which no pytorch >=2.2 build exists for.
 
   # ---- numerics ---------------------------------------------------------------
   - numpy>=1.26,<2         # import: numpy  [project] >=1.26.  [chosen] <2: torch 2.2-2.5
@@ -112,6 +162,38 @@ dependencies:
   # ---- pip: everything not on conda, or pinned there by se3.yml -------------------
   - pip
   - pip:
+      # [import-checked 2026-11-10] mdtraj 1.9.7 imports `pkg_resources` at module scope
+      # (mdtraj/geometry/order.py:25, reached by `import mdtraj` via __init__.py:57 ->
+      # geometry/__init__.py:53), and setuptools dropped pkg_resources after 81.x.  So
+      # this ceiling is what keeps `import mdtraj` working.
+      #
+      # HOW IT ACTUALLY TAKES EFFECT, which is not what you would assume: it does NOT
+      # constrain the conda solve.  conda-forge `pip` depends on unconstrained
+      # setuptools, so the solve installs 84.2.1 regardless of this line; conda then runs
+      # `pip install -U -r <reqs>` for the whole pip: block, and pip DOWNGRADES setuptools
+      # to 80.10.2 because 84.2.1 violates `<81`.  Two consequences:
+      #   - conda's package record still says 84.2.1 after pip overwrites the files, so
+      #     `conda list setuptools` misreports the version to anyone debugging.
+      #   - any LATER conda transaction in this env that relinks or upgrades setuptools
+      #     (a `conda install` of something wanting setuptools>=82, or an `env update`)
+      #     silently restores a pkg_resources-free setuptools, after which `import mdtraj`
+      #     raises.  A conda-level `setuptools<81` would make the constraint bind in the
+      #     solve instead; deliberately NOT done here, because it changes the solve and
+      #     nothing has yet validated the current pin set (see (a) in the header).
+      #     Do it with the clean create.
+      #
+      # NOTE ON EVIDENCE: the run installed this ceiling BEFORE sweeping the imports, so
+      # it confirmed 80.10.2 works -- it did not separately demonstrate that 84.2.1 fails.
+      # The exact bound is also one notch tight: pkg_resources still ships in setuptools
+      # 81.0.0 and is gone from 82.0.0.  Treat `<81` as cheap insurance, not as a measured
+      # breakage point.  (An earlier version of this comment also blamed wandb 0.13.10;
+      # that was wrong.  Its `pkg_resources` uses are function-local, at
+      # wandb/apis/public.py:264 and :3111, so `import wandb` succeeds without the
+      # ceiling and only certain Api() calls would fail.)
+      - setuptools<81           # [import-checked 2026-11-10]  deliberately carries no
+                                # import tag: it guards mdtraj, and pkg_resources is not a
+                                # preflight-probed module (see 8.2 of the runbook).  Keep
+                                # it untagged so the tagged-module count stays at 26.
       # `scaffold` extra of pyproject.toml (>=2.0 / >=2.3 / >=1.3); pinned to the se3.yml
       # versions, which satisfy it.
       - fair-esm==2.0.0         # import: esm  [se3]
@@ -125,13 +207,62 @@ dependencies:
       - scikit-learn==1.2.1     # import: sklearn  [se3]  via data/pdb_data_loader.py
       - wandb==0.13.10          # import: wandb  [se3]  via experiments/train_se3_diffusion.py
       - ml-collections==0.1.1   # import: ml_collections  [se3]  via openfold/config.py
-      # openfold's attention primitives `import deepspeed` at module scope, and
-      # ESMFold imports them.  0.8.0 is what se3.yml pins; fair-esm's own esmfold extra
-      # asks for 0.5.9, which we do not use.  Compatibility of 0.8.0 with torch 2.x is
-      # one of the things the first cluster run has to confirm.
-      - deepspeed==0.8.0        # import: deepspeed  [se3]
-      # deepspeed 0.8.0 uses the pydantic 1.x API; pydantic 2 breaks it.  Kept from se3.yml.
-      - pydantic==1.10.4        # import: pydantic  [se3]
+      # openfold's attention primitives `import deepspeed` at module scope
+      # (vendor/se3_diffusion/openfold/model/primitives.py:21,
+      # openfold/utils/checkpointing.py:15), and ESMFold imports them.  deepspeed is
+      # therefore an IMPORT-ONLY dependency: M3a never executes a deepspeed kernel.
+      #
+      # se3.yml's 0.8.0 CANNOT work here: it does `from torch._six import inf`, and
+      # torch._six was removed in torch 2.0.  [import-checked 2026-11-10] the A40 run swept
+      # 0.10.3, 0.12.6, 0.13.1, 0.13.2, 0.13.3, 0.13.4, 0.13.5, 0.14.4, 0.15.4 and
+      # 0.16.5 against torch 2.5.1:
+      #   <= 0.13.5  ImportError: cannot import name 'log' from
+      #              torch.distributed.elastic.agent.server.api  (removed in torch 2.5)
+      #   >= 0.14.4  imports cleanly; checkpointing.is_configured() -> False, so
+      #              openfold's get_checkpoint_fn() falls back to
+      #              torch.utils.checkpoint, which is what we want.
+      # 0.14.4 is the earliest OF THOSE SWEPT that imports; 0.14.0 to 0.14.3 were not
+      # tried, so the true boundary may be lower.  Checked by running openfold's real
+      # LayerNorm and softmax at fp32 on the A40, not just by importing -- note that is
+      # two kernels, not a full forward pass.
+      #
+      # LATENT LANDMINE: none of the ten swept versions that import on torch 2.5 still
+      # has `deepspeed.utils.is_initialized`, which primitives.py:182 and :209 call.  (In
+      # 0.14.4 there is no `def is_initialized` anywhere under deepspeed/utils/; it lives
+      # at deepspeed/comm/comm.py:168.)  Those two call sites are guarded by
+      # `d is torch.bfloat16 and not deepspeed.utils.is_initialized()`, and Python's `and`
+      # short-circuits, so at fp32 the missing attribute is never reached (confirmed:
+      # fp32 OK, bf16 raises AttributeError).  By contrast
+      # `deepspeed.checkpointing.is_configured()`, called UNCONDITIONALLY at
+      # openfold/utils/checkpointing.py:26, does still exist in 0.14.4
+      # (runtime/activation_checkpointing/checkpointing.py:1155, aliased in
+      # deepspeed/__init__.py:38), so that unguarded call is safe.
+      #
+      # The fp32 claim is scoped to FIRST-PARTY code: refold.py:131 builds ESMFold with
+      # .eval().to(device) and no .half(), and nothing under
+      # src/antigenify_surface/scaffold/ mentions bfloat16, float16, .half() or autocast.
+      # The vendored FrameDiff/openfold and fair-esm internals were NOT audited for
+      # internal casts; if fair-esm halves its language model that is fp16, not bf16, so
+      # the `d is torch.bfloat16` guard still short-circuits.
+      # IF ANYTHING EVER INTRODUCES bf16 OR AUTOCAST THERE, THIS BREAKS AT RUNTIME.
+      - deepspeed==0.14.4       # import: deepspeed  [import-checked 2026-11-10]
+      # [import-checked 2026-11-10] This pin is SAFE BUT ITS ORIGINAL RATIONALE WAS WRONG,
+      # twice over; both errors are corrected here so nobody re-derives them on a metered
+      # pod.  What was claimed, and what the deepspeed 0.14.4 sdist actually shows:
+      #   - CLAIMED "==1.10.4 is unsatisfiable alongside deepspeed 0.14.4".  False.
+      #     deepspeed's requirements/requirements.txt declares a BARE `pydantic` with no
+      #     specifier, so 0.14.4 + pydantic==1.10.4 resolves fine.  Nothing in deepspeed
+      #     forced 1.10.27; some constraint supplied by hand during the run did, and that
+      #     cause was not recorded, so the 1.10.27 observation is not reproducible.
+      #   - CLAIMED "deepspeed needs the pydantic 1.x API; pydantic 2 breaks it".  False
+      #     for 0.14.4, which ships deepspeed/pydantic_v1.py --
+      #     `try: from pydantic.v1 import * / except ImportError: from pydantic import *`
+      #     -- i.e. it is deliberately version-agnostic and works under pydantic 2.
+      # So the `<2` ceiling is NOT known to be load-bearing for deepspeed 0.14.4.  It is
+      # kept only because 1.x is what the sweep actually ran against; a future maintainer
+      # needing pydantic 2 for something else should feel free to lift it and test, and
+      # should not treat these two sentences as evidence against that.
+      - pydantic>=1.10.27,<2    # import: pydantic  [import-checked 2026-11-10]
       # Declared project dependencies (pyproject.toml `dependencies`).  `pip install -e .`
       # would add them too; listed so this file stands alone.
       - torch-geometric>=2.5    # import: torch_geometric  [project]
