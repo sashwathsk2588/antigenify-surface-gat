@@ -114,3 +114,54 @@ def test_a_structure_without_ca_atoms_is_refused_naming_the_path(tmp_path):
     )
     with pytest.raises(ValueError, match="no_ca.pdb.*no readable sequence"):
         load_subunit(spec)
+
+
+def _chain_line(serial: int, name: str, residue: str, chain: str, number: int,
+                record: str = "ATOM  ") -> str:
+    return (
+        f"{record}{serial:5d} {name:<4s} {residue:>3s} {chain}{number:4d}    "
+        f"{3.8 * number:8.3f}{0.0:8.3f}{0.0:8.3f}  1.00  0.00           C"
+    )
+
+
+def _spec_from_lines(tmp_path, lines, chain):
+    path = tmp_path / "multi.pdb"
+    path.write_text("\n".join(lines) + "\n")
+    return SubunitSpec(
+        structure_path=path,
+        interface_residues=(0,),
+        operators=tuple(_identity_and_c2()),
+        fusion_terminus="N",
+        chain=chain,
+    )
+
+
+def test_only_the_configured_chain_is_read(tmp_path):
+    lines = [
+        _chain_line(1, " CA ", "ALA", "A", 1),
+        _chain_line(2, " CA ", "GLY", "A", 2),
+        _chain_line(3, " CA ", "SER", "B", 1),
+        _chain_line(4, " CA ", "VAL", "B", 2),
+        _chain_line(5, " CA ", "VAL", "B", 3),
+    ]
+    loaded = load_subunit(_spec_from_lines(tmp_path, lines, "B"))
+    assert loaded.sequence == "SVV"
+    assert loaded.residue_count == 3
+    assert "ALA" not in loaded.pdb_text
+
+
+def test_an_absent_chain_is_refused_naming_it_and_the_chains_found(tmp_path):
+    lines = [_chain_line(1, " CA ", "ALA", "A", 1), _chain_line(2, " CA ", "GLY", "C", 1)]
+    with pytest.raises(ValueError, match="chain 'B'.*found chains: A, C"):
+        load_subunit(_spec_from_lines(tmp_path, lines, "B"))
+
+
+def test_a_hetatm_calcium_ion_is_not_counted_as_a_residue(tmp_path):
+    lines = [
+        _chain_line(1, " CA ", "ALA", "A", 1),
+        _chain_line(2, " CA ", "GLY", "A", 2),
+        _chain_line(3, "CA  ", " CA", "A", 3, record="HETATM"),
+    ]
+    loaded = load_subunit(_spec_from_lines(tmp_path, lines, "A"))
+    assert loaded.sequence == "AG"
+    assert loaded.residue_count == 2

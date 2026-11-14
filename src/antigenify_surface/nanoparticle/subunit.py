@@ -57,6 +57,24 @@ def _validated_operators(raw: tuple) -> tuple[np.ndarray, ...]:
     return tuple(operators)
 
 
+def _chain_atom_text(pdb_text: str, chain: str, path: Path) -> str:
+    """Keep only ATOM records of `chain` (PDB column 22, 0-based index 21).
+
+    Done here, not in `residue_letters`, which is shared M3a code. HETATM is
+    dropped so a calcium ion (atom name "CA") is never read as a residue.
+    """
+
+    atoms = [line for line in pdb_text.splitlines() if line[:6].strip() == "ATOM"]
+    kept = [line for line in atoms if line[21:22] == chain]
+    if atoms and not kept:
+        found = ", ".join(sorted({line[21:22] for line in atoms}))
+        raise ValueError(
+            f"subunit structure {path} has no ATOM records for chain {chain!r}; "
+            f"found chains: {found}"
+        )
+    return "\n".join(kept) + "\n" if kept else ""
+
+
 def load_subunit(spec: SubunitSpec) -> LoadedSubunit:
     """Read the structure, derive its sequence, and validate every field."""
 
@@ -66,7 +84,7 @@ def load_subunit(spec: SubunitSpec) -> LoadedSubunit:
             f"subunit structure not found: {path}. Stage the subunit coordinates "
             "and point SubunitSpec.structure_path at them."
         )
-    pdb_text = path.read_text()
+    pdb_text = _chain_atom_text(path.read_text(), spec.chain, path)
     # residue_letters raises on a CA-free file but its message omits the path;
     # re-raise with the path so a misconfigured subunit is identifiable at load.
     try:

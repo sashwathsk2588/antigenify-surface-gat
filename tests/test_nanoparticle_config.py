@@ -40,3 +40,19 @@ def test_a_fusion_terminus_outside_n_or_c_is_refused(tmp_path):
 
 def test_the_shipped_config_round_trips_into_the_documented_defaults():
     assert load_config(SHIPPED_CONFIG) == NanoparticleConfig()
+
+
+@pytest.mark.parametrize(
+    "field", ["scaffold_scrmsd_threshold", "subunit_scrmsd_threshold", "clash_distance"]
+)
+@pytest.mark.parametrize("bad", [float("nan"), float("inf")])
+def test_a_non_finite_float_field_is_refused(field, bad):
+    with pytest.raises(ValueError, match="must be finite"):
+        NanoparticleConfig(**{field: bad})
+
+
+def test_a_nan_literal_in_a_config_file_is_refused(tmp_path):
+    path = tmp_path / "config.json"
+    path.write_text('{"scaffold_scrmsd_threshold": NaN}')
+    with pytest.raises(ValueError, match="must be finite"):
+        load_config(path)

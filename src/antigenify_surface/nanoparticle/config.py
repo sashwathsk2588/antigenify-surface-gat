@@ -8,6 +8,7 @@ than a code change.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -56,6 +57,15 @@ class NanoparticleConfig:
     def __post_init__(self) -> None:
         if self.linker_length < 1:
             raise ValueError("linker_length must be >= 1")
+        # NaN compares False against everything, so it would slip past every
+        # bound below and later reject every design silently. Refuse it here.
+        for name in (
+            "scaffold_scrmsd_threshold",
+            "subunit_scrmsd_threshold",
+            "clash_distance",
+        ):
+            if not math.isfinite(getattr(self, name)):
+                raise ValueError(f"{name} must be finite, got {getattr(self, name)!r}")
         if self.scaffold_scrmsd_threshold <= 0 or self.subunit_scrmsd_threshold <= 0:
             raise ValueError("scRMSD thresholds must be positive")
         # The subunit is a known structure, so its refold must agree more
