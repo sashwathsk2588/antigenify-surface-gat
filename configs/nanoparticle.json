@@ -1,0 +1,10 @@
+{
+  "linker_length": 12,
+  "scaffold_scrmsd_threshold": 2.5,
+  "subunit_scrmsd_threshold": 1.5,
+  "clash_distance": 3.0,
+  "seq_per_graft": 4,
+  "max_designs": 8,
+  "design_seed": 41,
+  "redesign_scaffold_body": true
+}

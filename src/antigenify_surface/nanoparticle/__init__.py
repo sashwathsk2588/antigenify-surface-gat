@@ -1,0 +1,20 @@
+"""M4 self-assembling nanoparticle scaffolding.
+
+Takes M3a's accepted polyepitope scaffold designs and produces fusion constructs
+on a characterized self-assembling subunit, with structural quality control.
+
+The particle check is geometric: it tests clash and accessibility. It does not
+model assembly thermodynamics and cannot show that a construct self-assembles.
+Nothing here is evidence of expression, cleavage, presentation or immunogenicity.
+"""
+
+from .config import NanoparticleConfig, SubunitSpec, load_config
+from .subunit import LoadedSubunit, load_subunit
+
+__all__ = [
+    "LoadedSubunit",
+    "NanoparticleConfig",
+    "SubunitSpec",
+    "load_config",
+    "load_subunit",
+]
