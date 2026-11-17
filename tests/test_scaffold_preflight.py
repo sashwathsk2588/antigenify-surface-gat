@@ -621,3 +621,13 @@ def test_scipy_and_biopython_are_probed_with_installable_names():
     assert "biopython" in remediations["Bio"]
     assert "scipy" in remediations["scipy"]
     assert not {"torch", "numpy", "pandas"} & ALL_MODULES
+
+
+def test_remediation_text_targets_runpod_not_a_generic_hpc_cluster():
+    # The operator runbook was retargeted from a generic HPC cluster to Runpod; user-facing
+    # remediation must not send the operator to an "HPC environment" that the runbook says
+    # does not exist. (The runbook's filename keeps "hpc" and is deliberately not checked.)
+    source = Path(preflight_module.__file__).read_text()
+    remediation_text = source.replace("scaffold-hpc-runbook", "")
+    assert "HPC" not in remediation_text
+    assert "cluster" not in remediation_text.lower()

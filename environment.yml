@@ -1,5 +1,5 @@
 # Environment for the M3a REAL scaffold path (FrameDiff + ProteinMPNN + ESMFold) on a
-# GPU node.  Operator procedure: docs/scaffold-hpc-runbook.md.
+# Runpod GPU pod.  Operator procedure: docs/scaffold-hpc-runbook.md.
 #
 # STATUS: DEPENDENCY SET IMPORT-CHECKED 2026-11-10 on a Runpod A40 (EU-SE-1, driver
 # 595.91.07, host CUDA 13.2), image runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404,
@@ -54,7 +54,7 @@
 # and everything transitive left to the solver.  The collision is the main unvalidated
 # bet: the vendored FrameDiff/openfold snapshot and fair-esm's ESMFold were pinned
 # against torch 1.13.1, and this file runs them on torch 2.x.  If that fails on the
-# cluster, the fallback is NOT to edit these pins blindly; see the runbook.
+# pod, the fallback is NOT to edit these pins blindly; see the runbook.
 #
 # ----------------------------------------------------------------------------------
 # This file is meant to become the single source of truth for the dependency set the
@@ -128,7 +128,7 @@ dependencies:
                            # line properly means either a conda-forge build string
                            # (`pytorch=*=cuda12*`) or strict channel priority, and that
                            # decision changes which nodes the env targets.  Do it when a
-                           # target cluster is actually chosen, not from this one A40.
+                           # target GPU is actually chosen, not from this one A40.
                            # se3.yml has 11.6, which no pytorch >=2.2 build exists for.
 
   # ---- numerics ---------------------------------------------------------------

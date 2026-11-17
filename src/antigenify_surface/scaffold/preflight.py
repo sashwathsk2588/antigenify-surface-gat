@@ -56,7 +56,7 @@ GpuProbe = Callable[[], bool]
 TorchCudaProbe = Callable[[], bool]
 
 _SCAFFOLD_EXTRA = (
-    "install the 'scaffold' extra in the HPC environment (pip install -e '.[scaffold]')"
+    "install the 'scaffold' extra in the Runpod pod's environment (pip install -e '.[scaffold]')"
 )
 _SE3_ENV = (
     "create the environment from environment.yml (conda env create -f environment.yml; "
