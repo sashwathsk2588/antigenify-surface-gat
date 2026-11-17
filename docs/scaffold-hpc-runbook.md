@@ -93,7 +93,9 @@ commands in. There is no queue and no scheduler. [Runpod, unverified here]
   independently of any pod. Treat everything outside the volume as lost when the pod is
   stopped or terminated. [Runpod, unverified here; TODO(runpod): confirm exactly what
   survives stop versus terminate, and the volume's mount path.] Put `$WORK` (the working
-  directory of 2.2), the ESMFold cache, and `out/` on the volume.
+  directory of 2.2), the repository clone at `$REPO` (so the absolute paths of the pinned
+  FrameDiff/ProteinMPNN weights that the `backbones` step records survive a pod stop; see
+  4.1), the ESMFold cache, and `out/` on the volume.
 - **Lifecycle: create, stop, resume, terminate.** A **stopped pod still bills for its
   disk**; only terminating it ends all charges. If you want nothing billing, terminate,
   after copying results off. [Runpod, unverified here; TODO(runpod): current disk rates.]
@@ -590,8 +592,12 @@ The split is a property of the pipeline, not of any scheduler. What and why:
   `esm.pretrained.esmfold_v1` around the `Sampler` construction, which has to be
   validated on a GPU.
 - Because the handoff is the manifest on disk, the two steps can be split across a stop
-  and resume of one pod, or across pods that share the volume, provided `out/` is on the
-  volume. That follows from how the manifest works (derived); it has not been done.
+  and resume of one pod, or across pods that share the volume, provided **both `out/` and
+  the repository clone (at the same absolute `$REPO` path) are on the volume**. The
+  `designs` step re-hashes the pinned FrameDiff and ProteinMPNN weights by the absolute
+  path the `backbones` step recorded, so if the clone is on ephemeral disk, a resume
+  refuses the second step and the completed backbone GPU spend is lost. That follows
+  from how the manifest works (derived); it has not been done.
 
 Outputs (copy the whole `out/` off the pod before terminating it):
 
