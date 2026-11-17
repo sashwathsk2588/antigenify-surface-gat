@@ -7,7 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from antigenify_surface.scaffold.layout import load_epitope_pool, top_epitopes
+from antigenify_surface.scaffold.config import ScaffoldConfig
+from antigenify_surface.scaffold.layout import load_epitope_pool, plan_layout, top_epitopes
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "make_synthetic_pool.py"
@@ -40,3 +41,22 @@ def test_synthetic_pool_loads_and_is_self_labeled(tmp_path):
 
     assert json.loads(out.read_text())["provenance"]["origin"] == "synthetic"
     assert all(e["patient_id"] == PATIENT_ID for e in epitopes)
+
+    # The pool must be fit for the actual M3a path, not just the loader. plan_layout
+    # is what driver.py calls after top_epitopes; it reads fields that the schema
+    # does not police (gene, hgvsp). This assertion catches field-shape regressions
+    # that KeyError at run time but pass the schema loader.
+    config = ScaffoldConfig(
+        n_epitopes=n,
+        flank="AAY",
+        body_per_epitope=25,
+        min_length=100,
+        max_length=500,
+        samples_per_length=10,
+        seq_per_sample=8,
+        scrmsd_threshold=2.0,
+        backbone_seed=123,
+        design_seed=38,
+    )
+    layout = plan_layout(top_epitopes(epitopes, n), config)
+    assert layout["length"] >= config.min_length

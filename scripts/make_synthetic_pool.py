@@ -40,6 +40,10 @@ def build_records(count: int) -> list[dict[str, Any]]:
             "sequence": _RESIDUE_ORDER[index] * EPITOPE_LENGTH,
             "length": EPITOPE_LENGTH,
             "start": 0,
+            # plan_layout reads these two unconditionally (scaffold/layout.py:126-127);
+            # placeholders matching the SYNTHETIC- prefix so the labelling stays obvious.
+            "gene": "SYNTH",
+            "hgvsp": f"p.SYNTH-{index + 1}",
             "vaf": 0.5,
             "best_allele": "HLA-A*02:01",
             "score": round(0.9 - 0.01 * rank, 10),
