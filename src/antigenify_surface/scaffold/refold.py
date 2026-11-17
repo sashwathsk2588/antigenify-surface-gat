@@ -108,7 +108,7 @@ def esmfold_folder(gpu_id: int | None = None, cache_dir: Any = None) -> Folder:
     except ImportError as error:
         raise RuntimeError(
             "fair-esm and torch are required for ESMFold refolding; install the "
-            "'scaffold' extra in the HPC environment"
+            "'scaffold' extra in the Runpod pod's environment"
         ) from error
 
     if cache_dir is not None:

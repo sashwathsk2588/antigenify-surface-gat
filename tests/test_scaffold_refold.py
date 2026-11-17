@@ -102,8 +102,12 @@ def test_esmfold_folder_explains_how_to_install_the_extra(monkeypatch):
         return real_import(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", blocked_import)
-    with pytest.raises(RuntimeError, match="scaffold"):
+    with pytest.raises(RuntimeError, match="scaffold") as excinfo:
         esmfold_folder()
+    # The operator runs on a Runpod pod, not an HPC cluster; same wording as the
+    # preflight 'scaffold' extra remediation.
+    assert "Runpod" in str(excinfo.value)
+    assert "HPC" not in str(excinfo.value)
 
 
 def test_mean_plddt_rejects_a_non_finite_b_factor():
