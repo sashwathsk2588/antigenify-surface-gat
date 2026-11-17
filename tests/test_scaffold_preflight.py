@@ -631,3 +631,43 @@ def test_remediation_text_targets_runpod_not_a_generic_hpc_cluster():
     remediation_text = source.replace("scaffold-hpc-runbook", "")
     assert "HPC" not in remediation_text
     assert "cluster" not in remediation_text.lower()
+
+
+# Scheduler-era vocabulary that has no meaning on a Runpod pod. Matched against the
+# strings an operator is actually shown, not the whole source file: internal comments
+# legitimately mention multi-GPU nodes and allocations.
+_SCHEDULER_TERMS = (
+    "hpc",
+    "cluster",
+    "scheduler",
+    "sbatch",
+    "srun",
+    "module load",
+    "gpu node",
+    "gpu allocation",
+)
+
+
+def test_user_facing_findings_use_no_scheduler_vocabulary(tmp_path):
+    missing_everything = run_preflight(
+        tmp_path / "absent.json",
+        se3_root=tmp_path / "nothing",
+        module_finder=finder_with(set()),
+        gpu_probe=never_gpu,
+        torch_cuda_probe=never_gpu,
+    )
+    # A visible GPU with a CPU-only torch reaches the other torch-cuda remediation branch.
+    cpu_only_torch = run_preflight(
+        None,
+        se3_root=stage_snapshot(tmp_path / "se3"),
+        module_finder=finder_with(ALL_MODULES),
+        gpu_probe=always_gpu,
+        torch_cuda_probe=never_gpu,
+    )
+    findings = missing_everything.findings + cpu_only_torch.findings
+    assert {"gpu", "torch-cuda"} <= {finding.check for finding in findings}
+    for finding in findings:
+        # The runbook's filename keeps "hpc"; that path is a link, not scheduler wording.
+        shown = f"{finding.detail} {finding.remediation}".replace("scaffold-hpc-runbook", "")
+        for term in _SCHEDULER_TERMS:
+            assert term not in shown.lower(), (finding.check, term)

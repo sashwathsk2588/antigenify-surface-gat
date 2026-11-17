@@ -23,7 +23,7 @@ def require(path: Path) -> Path:
         raise RuntimeError(
             f"vendored tool path not found: {resolved}. The GPU path needs the "
             "unmodified SE(3)-diffusion snapshot and its weights; run this on the "
-            "HPC cluster with the snapshot present."
+            "Runpod pod with the snapshot present."
         )
     return resolved
 

@@ -386,8 +386,7 @@ def run_preflight(
         else Finding(
             "gpu",
             "no CUDA GPU is visible to this process",
-            "run on a GPU node (request a GPU allocation from the scheduler) and "
-            "check CUDA_VISIBLE_DEVICES is not hiding it",
+            "run on a GPU pod and check CUDA_VISIBLE_DEVICES is not hiding it",
         ),
     )
 
