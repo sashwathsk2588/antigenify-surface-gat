@@ -73,6 +73,17 @@ Section 7 lists the known traps in one place. Section 8 is for whoever maintains
 Runpod gives you a **pod**: a container with a GPU attached that you log into and run
 commands in. There is no queue and no scheduler. [Runpod, unverified here]
 
+- **Set these two variables first, in every shell.** The rest of this runbook uses `$WORK`
+  (the persistent working directory) and `$REPO` (the repository checkout) in almost every
+  command. They are **not** set for you. An unset `$WORK` expands to nothing, so
+  `"$WORK/miniforge3"` becomes `/miniforge3` on the **ephemeral container disk** and is
+  silently lost at the next stop — after you have paid GPU time to build it. An unset
+  `$REPO` makes `git -C "$REPO" ...` (7.2) a silent no-op that still exits 0, so the
+  code-version guard reads as passing while it is off. Export both before anything else,
+  and re-export them in every new `tmux`/SSH shell (7.5):
+
+      export WORK=<volume mount path>      # TODO(runpod): confirm the network-volume mount path
+      export REPO="$WORK/Antigenify-SE3"   # the git checkout of 2.1 / 7.2
 - **Start from a container image.** The one the dependency set was import-checked on is
   `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404` [recorded, A40, unlogged]. That image carries
   its own torch (the tag says 2.8.0, above this project's `<2.6` ceiling; read from the
@@ -123,7 +134,9 @@ what was run:
 
 Then, from the repository root:
 
-    mamba env create -f environment.yml                 # 80 s/exit 0 was the PRE-EDIT pins; see Status
+    # mamba lives in miniforge3/bin, which sourcing conda.sh does NOT add to PATH -- it adds
+    # only condabin (i.e. `conda`). Call mamba by absolute path, or it is command-not-found.
+    "$WORK/miniforge3/bin/mamba" env create -f environment.yml   # 80 s/exit 0 was the PRE-EDIT pins; see Status
     conda activate antigenify-scaffold
     pip install -e . --no-deps
     pip check
@@ -551,13 +564,13 @@ Runpod has no scheduler, so there is nothing to submit and no job dependency to 
 The operator runs the two steps in order, each as its own process, in a terminal that
 survives disconnection (0.1):
 
-    cd "$WORK" && REPO=... POOL=... python run_m3a.py backbones     # process 1
-    cd "$WORK" && REPO=... POOL=... python run_m3a.py designs       # process 2, after 1 exits 0
+    cd "$WORK" && POOL=... python run_m3a.py backbones     # $REPO exported in 0.1; process 1
+    cd "$WORK" && POOL=... python run_m3a.py designs       # process 2, after 1 exits 0
 
 or chained, so process 2 only starts if process 1 succeeded (the driver re-raises on
 failure, 4.5, so a failed step exits non-zero; derived, by reading the code):
 
-    cd "$WORK" && export REPO=... POOL=... && \
+    cd "$WORK" && export POOL=... && \
       python run_m3a.py backbones && python run_m3a.py designs
 
 The split is a property of the pipeline, not of any scheduler. What and why:
