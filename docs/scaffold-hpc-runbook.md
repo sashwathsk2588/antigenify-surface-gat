@@ -17,7 +17,8 @@ Two pod sessions are on record, on different hosts, and they are separate record
   and the vendored openfold). Recorded in the `environment.yml` header.
 - **2026-11-18, A40, CA-MTL-1:** the *final* `environment.yml` created an environment
   from scratch (exit 0), and then section 1.4's smoke test **failed** at
-  `import esm.esmfold.v1.esmfold` (1.4). Not in the `environment.yml` header.
+  `import esm.esmfold.v1.esmfold` (1.4). Recorded in the `environment.yml` header too,
+  as its 2026-11-18 entry; unlogged in both places.
 
 The pipeline has not been run at all. By the rule in 1.5, the environment stays
 unvalidated until sections 1.3 and 1.4 and the gated tests in section 6 have passed on a
@@ -28,10 +29,15 @@ never loaded, since the import in front of the loader fails.
 **Provenance of every figure below.** Neither run has a committed log, `conda list`,
 `pip freeze` or lock file. The 2026-11-10 figures (the 80 s pre-edit create, driver
 595.91.07, torch 2.5.1.post303, the cu118 build string, the deepspeed sweep results) come
-from the `environment.yml` header and the original output is gone. The 2026-11-18 figures
-(397 s, resolved versions, the traceback, the byte counts, the price) were logged on the
-pod, but **the logs were not copied into this repository** (the pod is stopped and a
-restart was not authorised). Both sets are *recorded from an uncommitted run and
+from the `environment.yml` header and the original output is gone. Of the 2026-11-18
+figures, the ones that came from the pod itself (397 s, the resolved versions, the
+traceback, the three file sizes, the tool versions) were logged there, but **those logs
+were not copied into this repository** (the pod is stopped and a restart was not
+authorised). Two other 2026-11-18 figures did **not** come from the pod and are not in
+any log: the A40 prices and data-center availability come from a Runpod **catalog API
+read**, and the fair-esm version list from a **PyPI read** (1.4) — both made from the
+operator's laptop that day, and both are point-in-time. Every set is *recorded from an
+uncommitted run and
 provisional*. A reader cannot check them from this repository; nothing here has been
 reproduced. The next pod session should regenerate the evidence and commit it.
 
@@ -65,8 +71,10 @@ How claims are marked in this runbook:
   not reproduced.
 - **[recorded 2026-11-18, A40 CA-MTL-1, unlogged]**: observed on the pod session of
   2026-11-18 (CA-MTL-1) and logged there, but the logs were not copied into this
-  repository, and it is not in the `environment.yml` header. Same standing as the marker
-  above (provisional, unreproduced) and a different run: never merge the two.
+  repository. Also recorded in the `environment.yml` header's 2026-11-18 entry. Same
+  standing as the marker above (provisional, unreproduced) and a different run: never
+  merge the two. (Both markers are defined here, after their first use in the table
+  above.)
 - **[Runpod, unverified here]**: a statement about how Runpod works that is not recorded
   anywhere in this repository. Confirm it against current Runpod documentation before
   relying on it.
@@ -308,8 +316,12 @@ This smoke test was **run on 2026-11-18 against the final `environment.yml` and 
   module, and `Sampler.__init__` in `backbones` loads ESMFold (7.3), so M3a cannot be
   expected to complete either step in this environment as it stands. The torch ceiling
   does not bear on it (1.6, step 3 note).
-- Not known: whether a fair-esm release newer than 2.0.0 exists or would avoid this. No
-  such release has been checked, so this runbook does not name an upgrade as the fix.
+- **An upgrade is not available.** PyPI's version list for fair-esm, read 2026-11-18,
+  ends at 2.0.0 (the full list is in the `environment.yml` 2026-11-18 entry), so the
+  `==2.0.0` pin is already at the newest release and there is nothing to raise it to.
+  No fix is recorded. The version boundary was not mapped: the pattern was accepted on
+  Python 3.9.6 and rejected on 3.11 and 3.13, but 3.10 was never tested, so do not read
+  this as "3.10 would work".
 - The script stops at its first exception, so the lines after the ESMFold import were not
   reached; their status is unrecorded.
 
@@ -397,9 +409,10 @@ to a failure by editing pins blindly. Procedure:
    constraint is the Python version, which is required by `pyproject.toml`
    (`requires-python = ">=3.11"`) and pinned in `environment.yml`. Stepping the torch
    ceiling down (step 3) would not move it, so do not walk steps 2 and 3 for this failure
-   expecting them to help. What would fix it was not established: whether a newer
-   fair-esm exists was not checked, and the vendored snapshot and `esm` must not be
-   edited in place. Report it with the 1.4 traceback.
+   expecting them to help. What would fix it was not established, and raising the
+   fair-esm pin is **not** an option: 2.0.0 is the newest release on PyPI (read
+   2026-11-18, 1.4). The vendored snapshot and `esm` must not be edited in place.
+   Report it with the 1.4 traceback.
 
    The usual suspects otherwise, in the order they would fire:
 
@@ -467,7 +480,9 @@ use into `<hub dir>/checkpoints/`. By reading fair-esm 2.0.0's source, loading
 | `esm2_t36_3B_UR50D.pt` | 5,678,116,398 |
 | `esm2_t36_3B_UR50D-contact-regression.pt` | 6,759 |
 
-That is 7.9 GB on disk in total. The URLs:
+That is 8,449,776,731 bytes in total — 7.87 GiB, or 8.45 GB decimal. (`du -sh` on the
+volume printed `7.9G`, which is GiB; the total is the sum of the three sizes above, not
+a separate measurement.) The URLs:
 
     https://dl.fbaipublicfiles.com/fair-esm/models/esmfold_3B_v1.pt
     https://dl.fbaipublicfiles.com/fair-esm/models/esm2_t36_3B_UR50D.pt
@@ -912,7 +927,7 @@ stack; check that the summary says `passed`, not `skipped`.
 Overrides: `ANTIGENIFY_FRAMEDIFF_WEIGHTS` points at a different FrameDiff weights file.
 The ESMFold cache in these tests is a pytest temporary directory (`cache_dir=tmp_path /
 "torch_hub"`), and the tests offer no way to point it at your staged
-`$WORK/.cache/torch`. They therefore need to fetch the ESMFold files on every run (7.9 GB
+`$WORK/.cache/torch`. They therefore need to fetch the ESMFold files on every run (7.87 GiB
 on disk, 2.2; a test-driven download has never been attempted), on a metered pod, even though your staging is fine. That is
 a limitation of the tests, not of the staging; the cheaper check is the real driver run
 (section 4).

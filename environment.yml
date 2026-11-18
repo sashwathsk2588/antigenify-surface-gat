@@ -1,19 +1,32 @@
 # Environment for the M3a REAL scaffold path (FrameDiff + ProteinMPNN + ESMFold) on a
 # Runpod GPU pod.  Operator procedure: docs/scaffold-hpc-runbook.md.
 #
+# READ THE 2026-11-18 ENTRY BELOW BEFORE RELYING ON THIS STATUS LINE.  It is SUPERSEDED
+# IN PART: runbook section 1.4 FAILED on 2026-11-18 (`import esm.esmfold.v1.esmfold`
+# raises on Python 3.11).  The status below describes 2026-11-10 only.
+#
 # STATUS: DEPENDENCY SET IMPORT-CHECKED 2026-11-10 on a Runpod A40 (EU-SE-1, driver
 # 595.91.07, host CUDA 13.2), image runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404,
 # via Miniforge + mamba.  Resolved torch 2.5.1.post303 with torch.cuda.is_available()
 # == True and the A40 visible, so the CPU-only-torch trap did not occur in this solve.
 # The tagged modules import, plus the vendored openfold (get_checkpoint_fn() ->
 # torch.utils.checkpoint).
+#   NOTE on the scope of "the tagged modules import": the tag for fair-esm is `esm`
+#   (top level).  Importing `esm` does NOT import `esm.esmfold.v1.esmfold`, which is
+#   the module that fails on Python 3.11.  Observed on the pod 2026-11-18: in one
+#   script `import esm` SUCCEEDED and `import esm.esmfold.v1.esmfold` then RAISED.
+#   Both runs used python=3.11 and fair-esm==2.0.0, so the 2026-11-10 sweep cannot
+#   have imported the esmfold submodule either -- it would have raised the same way.
+#   The 2026-11-10 record therefore never covered ESMFold's own import.
 #
 # NOT VALIDATED, by this file's own standard.  docs/scaffold-hpc-runbook.md 1.5 says to
 # record a solve as a solve and not as validation, and to treat the environment as
 # unvalidated until sections 1.3 and 1.4 and the section 6 gated tests have passed on a
-# GPU node.  They have not: no ESMFold weights were downloaded, and no fold, no
-# diffusion and no design was run.  Nothing here establishes that FrameDiff/ESMFold
-# produce correct output on torch 2.x (the "main unvalidated bet" below is still open).
+# GPU node.  They have not: section 1.4 was tried on 2026-11-18 and FAILED, and no
+# fold, no diffusion and no design has been run.  (The ESMFold weight files WERE
+# downloaded on 2026-11-18 -- see that entry -- but never loaded, since the import in
+# front of the loader fails.)  Nothing here establishes that FrameDiff/ESMFold produce
+# correct output on torch 2.x (the "main unvalidated bet" below is still open).
 #
 # TWO DIFFERENT ENVIRONMENT STATES ARE RECORDED BELOW; do not read them as one run.
 #   (a) CREATED BY SOLVE: `mamba env create -f environment.yml` exited 0 in 80 s against
@@ -66,12 +79,18 @@
 #       ends at 2.0.0 (full list: 0.1.0, 0.1.1, 0.2.0, 0.3.0, 0.3.1, 0.4.0, 0.4.2,
 #       0.5.0, 1.0.0, 1.0.2, 1.0.3, 2.0.0).  So the ==2.0.0 pin is already at the
 #       newest release, and raising it is not an available move.
-#       The mechanism, reproduced away from fair-esm in a 10-line script: a non-frozen
-#       @dataclass has __hash__ is None, and dataclasses rejects any unhashable default
-#       as mutable.  Python 3.9.6 ACCEPTS that pattern; 3.11 (the pod) and 3.13 REJECT
-#       it -- the check widened from "is it a list/dict/set" to "is it unhashable".
-#       3.10 was NOT tested.  So the conflict is structural rather than a pin problem:
-#       this project needs Python >=3.11, and fair-esm 2.0.0's ESMFold needs <=3.10.
+#       The mechanism: a non-frozen @dataclass has __hash__ is None, and dataclasses
+#       rejects any unhashable default as mutable -- the check widened at some version
+#       from "is it a list/dict/set" to "is it unhashable".  Reproduced away from
+#       fair-esm in a 10-line script [run on the operator's laptop, NOT on the pod; the
+#       script is not committed]: Python 3.9.6 ACCEPTED the pattern, 3.13 REJECTED it.
+#       3.11 rejecting it is the pod's own traceback above.  3.10 was NOT TESTED, and
+#       nothing between 3.9 and 3.11 was tested, so the exact boundary is unknown: do
+#       NOT read this as "3.10 would work".
+#       What IS established: this project requires Python >=3.11 (pyproject), and on
+#       3.11 fair-esm 2.0.0's ESMFold does not import.  Since 2.0.0 is also the newest
+#       release, no (Python, fair-esm) pair meeting this project's floor is known to
+#       work.  That is what makes it structural rather than a pin problem.
 #       NO FIX IS RECORDED HERE AND NONE IS IMPLIED.  Resolving it is a design decision
 #       of the kind runbook 1.6 step 4 describes, not a pin edit.
 #
