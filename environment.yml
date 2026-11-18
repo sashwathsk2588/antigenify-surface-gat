@@ -22,9 +22,63 @@
 #       nothing about whether it works.
 #   (b) IMPORT-SWEPT AFTER IN-PLACE CHANGES: the ceiling and the deepspeed sweep were
 #       installed by hand into that env, and the import results come from that end state.
-#   => The pin set now in this file has NEVER been fed to a clean `mamba env create`.
-#      Doing that is the first job of the next pod session.  Until then, an operator
-#      running section 1 is performing the first-ever create of this combination.
+#   => As of 2026-11-10 the pin set now in this file had NEVER been fed to a clean
+#      `mamba env create`.  SUPERSEDED IN PART: that create was done on 2026-11-18, see
+#      the 2026-11-18 entry directly below.  The 80 s figure in (a) belongs to the
+#      PRE-EDIT pins only.
+#
+# ----------------------------------------------------------------------------------
+# 2026-11-18 ENTRY (a second pod session; read it as separate from the 2026-11-10 run).
+#
+# STATUS: CLEAN CREATE EXITED 0; RUNBOOK 1.4 IMPORT SMOKE TEST FAILED.  Runpod A40
+# (CA-MTL-1, driver 595.112.07, host CUDA 13.2), image
+# runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404, Miniforge + mamba 2.9.0, Python 3.11,
+# env antigenify-scaffold on a persistent network volume.
+#
+#   (c) CREATED BY SOLVE, CURRENT PINS: `mamba env create -f environment.yml` against the
+#       pin set as it stands in this file exited 0 in 397 s.  This is the create that
+#       state (a) above had not done.  Versions reported by the pip install step:
+#       deepspeed 0.14.4, pydantic 1.10.27, setuptools 80.10.2 (pip uninstalled 84.2.1
+#       and installed 80.10.2, so the <81 ceiling acted as it was added to), fair-esm
+#       2.0.0, torch-geometric 2.8.1, scikit-learn 1.2.1, wandb 0.13.10, hydra-core
+#       1.3.1, omegaconf 2.3.0, ml-collections 0.1.1, GPUtil 1.4.0, tmtools 0.0.3.
+#       torch imported and the A40 was visible.  The deepspeed import emitted only
+#       warnings (async_io/libaio absent, sparse_attn wanting torch <2.0, CUTLASS_PATH
+#       unset).  `from experiments.inference_se3_diffusion import Sampler` did not
+#       itself raise.
+#   (d) RUNBOOK 1.4 FAILED: `import esm.esmfold.v1.esmfold` raised at
+#       esm/esmfold/v1/trunk.py line 35, on an @dataclass decorator:
+#         ValueError: mutable default <class 'esm.esmfold.v1.trunk.StructureModuleConfig'>
+#         for field structure_module is not allowed: use default_factory
+#       Cause as read from that message: fair-esm 2.0.0 declares a dataclass field whose
+#       default is another dataclass instance, which Python 3.11's dataclasses module
+#       rejects.  That is a Python-version incompatibility in fair-esm 2.0.0.  It is not
+#       a pin collision between packages, not a CUDA problem, and not the torch 1.13 vs
+#       2.x bet described further down; that bet is still untested, because nothing got
+#       far enough to run it.
+#       Reach: ESMFold is needed by both driver steps (the refold in `designs`, and the
+#       Sampler.__init__ load in `backbones`, runbook 7.3), so neither can complete in
+#       this environment as pinned.
+#       Python cannot simply be lowered: python=3.11 follows pyproject.toml
+#       requires-python >=3.11.  fair-esm is pinned ==2.0.0 here and >=2.0 in
+#       pyproject.toml.  Whether any other fair-esm release avoids this has NOT been
+#       checked; no fix is recorded here and none is implied.
+#
+# STILL NOT VALIDATED -- FURTHER FROM IT THAN BEFORE.  A successful create is a create,
+# nothing more.  By the standard stated at the top (runbook 1.5), sections 1.3, 1.4 and
+# the section 6 gated tests must pass on a GPU node, and section 1.4 has now failed.
+# This entry does NOT establish that the environment works, is ready, or can run any
+# step: no ESMFold import succeeded, no weights were loaded, and no fold, no diffusion
+# and no design was run.
+#
+# EVIDENCE IS STILL NOT IN THE REPOSITORY.  The create log and the verify log exist only
+# on Runpod network volume 10teqe0ed7, at /workspace/env-create.log and
+# /workspace/verify-env.log.  They could not be copied off the stopped pod.
+# `conda list --export`, `pip freeze` and `nvidia-smi` were never captured.  Every
+# figure in this entry is therefore the operator's observation and unauditable from the
+# repo.  Standing instruction: capture those artifacts and commit them (or their
+# digests) next session.
+# ----------------------------------------------------------------------------------
 #
 # EVIDENCE IS NOT IN THE REPOSITORY.  No log, `conda list`, `pip freeze` or lock file
 # from the run was kept, so every figure above is provisional and unauditable from the
