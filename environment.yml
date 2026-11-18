@@ -61,8 +61,19 @@
 #       this environment as pinned.
 #       Python cannot simply be lowered: python=3.11 follows pyproject.toml
 #       requires-python >=3.11.  fair-esm is pinned ==2.0.0 here and >=2.0 in
-#       pyproject.toml.  Whether any other fair-esm release avoids this has NOT been
-#       checked; no fix is recorded here and none is implied.
+#       pyproject.toml.
+#       NO NEWER fair-esm EXISTS.  PyPI's version list for fair-esm, read 2026-11-18,
+#       ends at 2.0.0 (full list: 0.1.0, 0.1.1, 0.2.0, 0.3.0, 0.3.1, 0.4.0, 0.4.2,
+#       0.5.0, 1.0.0, 1.0.2, 1.0.3, 2.0.0).  So the ==2.0.0 pin is already at the
+#       newest release, and raising it is not an available move.
+#       The mechanism, reproduced away from fair-esm in a 10-line script: a non-frozen
+#       @dataclass has __hash__ is None, and dataclasses rejects any unhashable default
+#       as mutable.  Python 3.9.6 ACCEPTS that pattern; 3.11 (the pod) and 3.13 REJECT
+#       it -- the check widened from "is it a list/dict/set" to "is it unhashable".
+#       3.10 was NOT tested.  So the conflict is structural rather than a pin problem:
+#       this project needs Python >=3.11, and fair-esm 2.0.0's ESMFold needs <=3.10.
+#       NO FIX IS RECORDED HERE AND NONE IS IMPLIED.  Resolving it is a design decision
+#       of the kind runbook 1.6 step 4 describes, not a pin edit.
 #
 # STILL NOT VALIDATED -- FURTHER FROM IT THAN BEFORE.  A successful create is a create,
 # nothing more.  By the standard stated at the top (runbook 1.5), sections 1.3, 1.4 and
