@@ -29,19 +29,28 @@ _FLAW_MARKER = "mutable default"
 
 
 @contextlib.contextmanager
-def _hashable_dataclasses() -> Iterator[None]:
-    """Default `unsafe_hash=True` for dataclasses defined inside the `with` block.
+def _hashable_dataclasses(root_package: str) -> Iterator[None]:
+    """Default `unsafe_hash=True` for dataclasses defined in `root_package` only.
 
-    It also reaches any other dataclass first imported in the window (torch, openfold),
-    which only makes their instances hashable. The window is one import, and the
+    Dataclasses first imported in the same window from other packages (torch,
+    openfold, ...) get the untouched decorator: forcing `unsafe_hash` on them could
+    raise TypeError (a class defining its own `__hash__`) or change `eq=False`
+    hashing, and neither call site catches that. The window is one import, and the
     original decorator is restored on every exit path.
     """
 
     original = dataclasses.dataclass
 
     def dataclass(cls: Any = None, /, **kwargs: Any) -> Any:
-        kwargs.setdefault("unsafe_hash", True)
-        return original(cls, **kwargs)
+        def apply(target: Any) -> Any:
+            options = dict(kwargs)
+            if target.__module__.partition(".")[0] == root_package:
+                options.setdefault("unsafe_hash", True)
+            return original(target, **options)
+
+        # `@dataclass(...)` call form: the class does not exist yet, so the
+        # package test must wait until the returned decorator receives it.
+        return apply if cls is None else apply(cls)
 
     dataclasses.dataclass = dataclass  # type: ignore[assignment]
     try:
@@ -73,7 +82,7 @@ def ensure_esmfold_importable(module: str = ESMFOLD_MODULE) -> bool:
             raise
     # Python removed the half-imported module on failure, so this is a fresh attempt.
     sys.modules.pop(module, None)
-    with _hashable_dataclasses():
+    with _hashable_dataclasses(module.partition(".")[0]):
         importlib.import_module(module)
     return True
 

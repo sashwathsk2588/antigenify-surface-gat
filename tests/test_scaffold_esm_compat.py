@@ -56,7 +56,7 @@ def test_the_synthetic_module_really_fails_to_import_unrepaired(tmp_path, monkey
         __import__(name)
 
 
-def test_repair_makes_the_flawed_module_importable_with_the_intended_values(
+def test_repair_makes_the_flawed_module_importable_with_the_stand_ins_values(
     tmp_path, monkeypatch
 ):
     name = _stage(tmp_path, monkeypatch, FLAWED, "flawed_repaired")
@@ -114,3 +114,31 @@ def test_a_missing_module_is_left_for_the_loader_to_report(monkeypatch):
     # The ImportError belongs to esmfold_v1(), which already words it for the user.
     monkeypatch.delitem(sys.modules, "no_such_esm_stand_in", raising=False)
     assert ensure_esmfold_importable("no_such_esm_stand_in") is False
+
+
+def test_a_dataclass_with_its_own_hash_defined_outside_the_package_still_decorates(
+    tmp_path, monkeypatch
+):
+    # First imported inside the retry window (the flawed class fails before this
+    # import on the first attempt). Wrapping it with unsafe_hash=True would raise
+    # TypeError; only the target's own root package may get the relaxed default.
+    (tmp_path / "other_hashed.py").write_text(
+        textwrap.dedent(
+            """
+            from dataclasses import dataclass
+
+            @dataclass
+            class Keyed:
+                key: int = 0
+
+                def __hash__(self) -> int:
+                    return 7
+            """
+        )
+    )
+    monkeypatch.delitem(sys.modules, "other_hashed", raising=False)
+    name = _stage(tmp_path, monkeypatch, FLAWED + "\nimport other_hashed\n", "flawed_scoped")
+
+    assert ensure_esmfold_importable(name) is True
+
+    assert hash(sys.modules["other_hashed"].Keyed()) == 7
