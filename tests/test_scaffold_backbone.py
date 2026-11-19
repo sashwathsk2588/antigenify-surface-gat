@@ -89,6 +89,11 @@ def test_framediff_generator_repairs_the_esmfold_import_before_building_the_samp
 ):
     # Call site 2 of 2. The vendored Sampler.__init__ calls esm.pretrained.esmfold_v1()
     # itself and vendor/ cannot be edited, so the repair must precede Sampler(...).
+    # The order is three-way, as at call site 1 (tests/test_scaffold_refold.py): the
+    # repair has to sit after ensure_importable too, because the import it retries
+    # pulls in `openfold`, which only the vendored snapshot carries. Hoisting it above
+    # ensure_importable fails SILENTLY -- the repair hits ImportError and returns False
+    # -- so the position is asserted, not just the pair.
     import sys
     import types
 
@@ -114,7 +119,13 @@ def test_framediff_generator_repairs_the_esmfold_import_before_building_the_samp
     monkeypatch.setitem(sys.modules, "experiments", experiments)
     monkeypatch.setitem(sys.modules, "experiments.inference_se3_diffusion", module)
     monkeypatch.setitem(sys.modules, "torch", torch)
-    monkeypatch.setattr(backbone, "ensure_importable", lambda: root)
+    def recording_ensure_importable():
+        # Still a stand-in -- the real one requires the actual snapshot, not this
+        # tmp_path one -- but it now reports when it ran instead of vanishing.
+        order.append("ensure_importable")
+        return root
+
+    monkeypatch.setattr(backbone, "ensure_importable", recording_ensure_importable)
     monkeypatch.setattr(backbone, "PROTEINMPNN_ROOT", tmp_path / "pmpnn")
     monkeypatch.setattr(
         backbone, "ensure_esmfold_importable", lambda: order.append("repair")
@@ -122,4 +133,4 @@ def test_framediff_generator_repairs_the_esmfold_import_before_building_the_samp
 
     backbone.framediff_generator(weights_path=weights)(8, 0, 1)
 
-    assert order == ["repair", "sampler"]
+    assert order == ["ensure_importable", "repair", "sampler"]
