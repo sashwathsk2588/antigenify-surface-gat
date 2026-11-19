@@ -332,13 +332,26 @@ def test_esmfold_folder_does_not_convert_unexpected_exception_types(
 
 
 def test_esmfold_folder_repairs_the_esmfold_import_before_loading(tmp_path, monkeypatch):
-    # Call site 1 of 2 (the other is the backbone generator). The repair has to run
-    # after the snapshot is importable and before esmfold_v1() touches the module.
-    from antigenify_surface.scaffold import esm_compat
+    # Call site 1 of 2 (the other is the backbone generator). All three positions are
+    # load-bearing, and the repair must sit BETWEEN the other two:
+    #   - before the load, or esmfold_v1() imports the module unrepaired;
+    #   - after ensure_importable, because the repair imports the ESMFold module
+    #     itself, and that imports `openfold`, which only the snapshot carries.
+    # Hoisting it above ensure_importable fails SILENTLY rather than loudly: the
+    # repair hits ImportError, reports "nothing to repair" by returning False, and the
+    # original ValueError then surfaces from the load. Hence the order, not the pair.
+    from antigenify_surface.scaffold import esm_compat, vendored
     from antigenify_surface.scaffold.refold import esmfold_folder
 
     _stage_snapshot(tmp_path, monkeypatch)
     order = []
+    ensure_importable = vendored.ensure_importable
+
+    def recording_ensure_importable():
+        order.append("ensure_importable")
+        return ensure_importable()
+
+    monkeypatch.setattr(vendored, "ensure_importable", recording_ensure_importable)
     monkeypatch.setattr(
         esm_compat, "ensure_esmfold_importable", lambda: order.append("repair")
     )
@@ -346,4 +359,4 @@ def test_esmfold_folder_repairs_the_esmfold_import_before_loading(tmp_path, monk
 
     esmfold_folder()
 
-    assert order == ["repair", "load"]
+    assert order == ["ensure_importable", "repair", "load"]

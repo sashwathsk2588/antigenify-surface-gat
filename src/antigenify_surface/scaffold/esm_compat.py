@@ -28,6 +28,22 @@ ESMFOLD_MODULE = "esm.esmfold.v1.esmfold"
 _FLAW_MARKER = "mutable default"
 
 
+def _has_explicit_hash(target: type) -> bool:
+    """Would `unsafe_hash=True` raise "Cannot overwrite attribute __hash__" here?
+
+    Deliberately the same test `dataclasses` makes before it raises, so the two cannot
+    disagree: a `__hash__` the class body set itself counts, but the `__hash__ = None`
+    that Python inserts when a body defines `__eq__` does not -- such a class is
+    unhashable, so it is one the repair must still relax rather than skip.
+    """
+
+    class_hash = target.__dict__.get("__hash__", dataclasses.MISSING)
+    return not (
+        class_hash is dataclasses.MISSING
+        or (class_hash is None and "__eq__" in target.__dict__)
+    )
+
+
 @contextlib.contextmanager
 def _hashable_dataclasses(root_package: str) -> Iterator[None]:
     """Default `unsafe_hash=True` for dataclasses defined in `root_package` only.
@@ -35,8 +51,9 @@ def _hashable_dataclasses(root_package: str) -> Iterator[None]:
     Dataclasses first imported in the same window from other packages (torch,
     openfold, ...) get the untouched decorator: forcing `unsafe_hash` on them could
     raise TypeError (a class defining its own `__hash__`) or change `eq=False`
-    hashing, and neither call site catches that. The window is one import, and the
-    original decorator is restored on every exit path.
+    hashing, and neither call site catches that. Inside `root_package` those same two
+    shapes are skipped for the same reason (see `apply`). The window is one import,
+    and the original decorator is restored on every exit path.
     """
 
     original = dataclasses.dataclass
@@ -44,7 +61,20 @@ def _hashable_dataclasses(root_package: str) -> Iterator[None]:
     def dataclass(cls: Any = None, /, **kwargs: Any) -> Any:
         def apply(target: Any) -> Any:
             options = dict(kwargs)
-            if target.__module__.partition(".")[0] == root_package:
+            # Two shapes inside the package are skipped because the relaxation would
+            # either raise or change behaviour, and neither needs it: a class carrying
+            # an explicit `__hash__`, and `eq=False` (which leaves `object.__hash__`
+            # in place). Both are ALREADY hashable, so both are already accepted as a
+            # field default, and skipping them cannot reintroduce the rejection this
+            # repair exists for. The TypeError that `unsafe_hash=True` raises on the
+            # first shape is in neither call site's catch, so it would escape past
+            # refold.py's sys.path cleanup and leave the vendored root shadowing
+            # top-level `data`, `model`, `config`, `analysis` and `experiments`.
+            if (
+                target.__module__.partition(".")[0] == root_package
+                and not _has_explicit_hash(target)
+                and kwargs.get("eq", True)
+            ):
                 options.setdefault("unsafe_hash", True)
             return original(target, **options)
 
