@@ -91,8 +91,18 @@
 #       3.11 fair-esm 2.0.0's ESMFold does not import.  Since 2.0.0 is also the newest
 #       release, no (Python, fair-esm) pair meeting this project's floor is known to
 #       work.  That is what makes it structural rather than a pin problem.
-#       NO FIX IS RECORDED HERE AND NONE IS IMPLIED.  Resolving it is a design decision
-#       of the kind runbook 1.6 step 4 describes, not a pin edit.
+#       NO PIN EDIT RESOLVES IT, and nothing in this file was changed for it.
+#       ADDED 2026-11-18, AFTER THE OBSERVATION ABOVE: the repo now carries an in-repo
+#       repair, src/antigenify_surface/scaffold/esm_compat.py, which both ESMFold call
+#       sites invoke immediately before loading the model.  It retries that one import
+#       with the dataclasses hash check relaxed for that package.  It edits no installed
+#       and no vendored file, and changes no pin here.
+#       IT HAS NEVER RUN AGAINST REAL fair-esm.  It is verified only against a synthetic
+#       module of the same shape (tests/test_scaffold_esm_compat.py), GPU-free, off the
+#       pod.  So this entry records, still, NO successful ESMFold import, no weight load
+#       and no run of any step; the traceback above stands as what happened on the pod.
+#       The first exercise of the repair against the real library would be runbook 1.4
+#       step 2, then the section 6 gated tests, on a pod.
 #
 # STILL NOT VALIDATED -- FURTHER FROM IT THAN BEFORE.  A successful create is a create,
 # nothing more.  By the standard stated at the top (runbook 1.5), sections 1.3, 1.4 and

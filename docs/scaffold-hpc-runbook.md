@@ -10,7 +10,9 @@ it by that name. There is no cluster and no scheduler in this runbook.)
 
 ## Status: read this first
 
-**The environment is unvalidated, and section 1.4's import smoke test currently FAILS.**
+**The environment is unvalidated. Section 1.4's bare `import esm.esmfold.v1.esmfold`
+still fails as the libraries ship; an in-repo repair for that one import exists (1.4
+step 2) and has never been run on a pod.**
 Two pod sessions are on record, on different hosts, and they are separate records:
 
 - **2026-11-10, A40, EU-SE-1:** the dependency set was *import-checked* (tagged modules
@@ -340,18 +342,32 @@ This smoke test was **run on 2026-11-18 against the final `environment.yml` and 
   not a pin collision, not CUDA, and not the torch 1.13-versus-2.x behaviour bet of 1.6.
 - Consequence, by reading the code (not run): the real refold in `designs` imports this
   module, and `Sampler.__init__` in `backbones` loads ESMFold (7.3), so M3a cannot be
-  expected to complete either step in this environment as it stands. The torch ceiling
-  does not bear on it (1.6, step 3 note).
+  expected to complete either step in this environment as it stands. Both of those call
+  sites now call the in-repo repair first (1.4 step 2), but it has never been run against
+  real fair-esm, so that conclusion is unchanged: no ESMFold import has succeeded on a
+  pod, and no step of M3a has run. The torch ceiling does not bear on it (1.6, step 3
+  note).
 - **An upgrade is not available.** PyPI's version list for fair-esm, read 2026-11-18,
   ends at 2.0.0 (the full list is in the `environment.yml` 2026-11-18 entry), so the
   `==2.0.0` pin is already at the newest release and there is nothing to raise it to.
-  No fix is recorded. The version boundary was not mapped: the pattern was accepted on
+  No fix is recorded **on a pod**. Added 2026-11-18, after the failure above: the repo
+  carries an in-repo repair for this one import
+  (`antigenify_surface.scaffold.esm_compat.ensure_esmfold_importable`, run by step 2 of
+  the script below and by both ESMFold call sites), which needs no pin change and edits
+  nothing installed or vendored. It is verified only against a synthetic module of the
+  same shape and **has never run against real fair-esm**, so nothing here records a
+  successful ESMFold import. The version boundary was not mapped: the pattern was accepted on
   Python 3.9.6 and rejected on 3.11 and 3.13, but 3.10 was never tested, so do not read
   this as "3.10 would work".
 - The script stops at its first exception, so the lines after the ESMFold import were not
   reached; their status is unrecorded.
 
-Run this once per environment; it loads no weights:
+Run this once per environment, from the repository root; it loads no weights. It has
+**two steps, and step 1 is expected to fail** at its last import on these pins. Do not
+stop there: step 1 is the libraries as they ship, and it is *not* what the pipeline does.
+
+**Step 1 — the environment as the libraries ship it.** Everything up to the ESMFold line
+should pass; the ESMFold line is expected to raise the `ValueError` quoted above.
 
     python - <<'EOF'
     import sys
@@ -364,7 +380,36 @@ Run this once per environment; it loads no weights:
     print("imports ok; torch", torch.__version__, "cuda", torch.version.cuda)
     EOF
 
-Run it from the repository root. Whatever fails here is a new finding about
+**Step 2 — the same import the way this code performs it.** Neither adapter does a bare
+import: `esmfold_folder()` and `framediff_generator()` each call an in-repo repair,
+`antigenify_surface.scaffold.esm_compat.ensure_esmfold_importable()`, immediately before
+ESMFold is loaded (it retries that one import with the dataclasses hash check relaxed for
+that package, and edits no installed and no vendored file). This step runs what they run:
+
+    python - <<'EOF'
+    import sys
+    sys.path.insert(0, "vendor/se3_diffusion")   # the repair's import needs openfold
+    from antigenify_surface.scaffold.esm_compat import ensure_esmfold_importable
+    repaired = ensure_esmfold_importable()
+    import esm.esmfold.v1.esmfold
+    print("esmfold module imported; repair was applied:", repaired)
+    EOF
+
+It needs this repo installed into the environment (`pip install -e . --no-deps`, 1.1).
+`repair was applied: True` means the flaw was hit and the retry got past it; `False`
+means the import needed no repair on this machine, which would itself be new information.
+
+**What a passing step 2 does and does not show.** It shows that *the module imports* —
+nothing else. No weights were read, no model was constructed, nothing was folded, and
+nothing about correctness follows. It does not make the environment validated: section
+1.5's bar is unchanged and the section 6 gated tests remain the bar. The repair is
+verified only against a synthetic module of the same shape
+(`tests/test_scaffold_esm_compat.py`, GPU-free, off the pod) and **has never run against
+real fair-esm**, so whatever step 2 prints is a new finding: record it with the output,
+as 1.5's last bullet asks.
+
+For 1.5's purposes, read 1.4 as passed when step 1 fails *only* at the ESMFold import and
+step 2 prints its line. Anything else failing in either step is a new finding about
 `environment.yml`; see 1.6 before changing any pin.
 
 ### 1.5 A solve is not a run, and an import check is not validation
@@ -439,10 +484,14 @@ to a failure by editing pins blindly. Procedure:
    constraint is the Python version, which is required by `pyproject.toml`
    (`requires-python = ">=3.11"`) and pinned in `environment.yml`. Stepping the torch
    ceiling down (step 3) would not move it, so do not walk steps 2 and 3 for this failure
-   expecting them to help. What would fix it was not established, and raising the
-   fair-esm pin is **not** an option: 2.0.0 is the newest release on PyPI (read
-   2026-11-18, 1.4). The vendored snapshot and `esm` must not be edited in place.
-   Report it with the 1.4 traceback.
+   expecting them to help. Raising the fair-esm pin is **not** an option either: 2.0.0 is
+   the newest release on PyPI (read 2026-11-18, 1.4). What would fix it was not
+   established on the pod; since 2026-11-18 the repo carries an in-repo repair for that
+   one import (1.4 step 2), verified only against a synthetic stand-in and never run
+   against real fair-esm, so treat it as untried here rather than as a fix.
+   The vendored snapshot and `esm` must not be edited in place — and the repair honours
+   that: it wraps a single import at runtime and writes to no file, so do **not** "fix"
+   this by editing `site-packages` or the snapshot. Report it with the 1.4 traceback.
 
    The usual suspects otherwise, in the order they would fire:
 
@@ -525,7 +574,8 @@ Outbound access to `dl.fbaipublicfiles.com` was confirmed from a pod on 2026-11-
 `curl -sI` returned HTTP/2 200 with `content-length: 2771653574` for the first file, and
 all three then downloaded [recorded 2026-11-18, A40 CA-MTL-1, logged]. **Downloaded is
 not loaded**: the files were never opened by `esm.pretrained.esmfold_v1()`, because the
-import in front of it fails (1.4). Their contents and the loader are untested. Pre-staging
+import in front of it fails as the library ships (1.4; an in-repo repair for that import
+exists and has never been run on a pod). Their contents and the loader are untested. Pre-staging
 is still worth doing on Runpod: a download inside a run is metered pod
 time, and a cache on the **container disk** is lost with the pod. Put the cache on the
 persistent volume so it is fetched once.
@@ -948,6 +998,11 @@ Two tests exercise the real stack. Both skip unless `RUN_SCAFFOLD=1`:
 - `test_the_driver_two_step_run_with_the_real_vendored_stack` runs `backbones` then
   `designs` through `run_driver`, in **one** pytest process (so it does not exercise the
   designs-only openfold path of 4.3).
+
+Both build the real adapters, and each adapter runs the ESMFold import repair of 1.4
+step 2 before loading the model, so an armed run here is the **first** exercise of that
+repair against real fair-esm rather than against its synthetic stand-in. Whether it holds
+outside that stand-in is one of the things this run would settle.
 
 Once armed, they **fail loudly and never skip**: a missing snapshot, weights, or
 ProteinMPNN is a `pytest.fail`, an adapter that cannot be built is a `pytest.fail`
