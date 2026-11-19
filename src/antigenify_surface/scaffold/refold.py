@@ -129,16 +129,30 @@ def esmfold_folder(gpu_id: int | None = None, cache_dir: Any = None) -> Folder:
     root = vendored.ensure_importable()
     try:
         model = esm.pretrained.esmfold_v1().eval().to(device)
-    except ImportError as error:
+    except (ImportError, ValueError) as error:
+        # ImportError: a module is absent. ValueError: the import ran but the
+        # package is malformed; fair-esm 2.0.0's ESMFold raises it under Python 3.11
+        # (a dataclass field with a mutable default). Not bare Exception: a CUDA or
+        # weights-download failure is a different problem and should surface as itself.
         # A failed load must not leave the snapshot shadowing names for the rest of
         # the process (only if this call is what added it).
         if not already_on_path and str(root) in sys.path:
             sys.path.remove(str(root))
+        if isinstance(error, ImportError):
+            cause = "a module it needs is missing"
+            hint = (
+                "It needs the project environment (environment.yml) plus the "
+                "vendored `openfold` under vendor/se3_diffusion"
+            )
+        else:
+            cause = "importing it raised an error, so the installed package is unusable"
+            hint = (
+                "This is not a missing module: check the installed fair-esm version "
+                "against this Python version"
+            )
         raise RuntimeError(
-            "ESMFold could not be loaded: a module it needs is missing "
-            f"({error}). It needs the project environment (environment.yml) plus "
-            "the vendored `openfold` under vendor/se3_diffusion; see "
-            "docs/scaffold-hpc-runbook.md"
+            f"ESMFold could not be loaded: {cause} ({type(error).__name__}: "
+            f"{error}). {hint}; see docs/scaffold-hpc-runbook.md"
         ) from error
 
     def fold(sequence: str) -> dict[str, Any]:

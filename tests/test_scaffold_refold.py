@@ -263,3 +263,49 @@ def test_esmfold_folder_removes_the_snapshot_from_sys_path_when_the_load_fails(
 
     assert str(root) not in sys.path
     assert sys.path == before
+
+
+def test_esmfold_folder_handles_a_malformed_dataclass_load_failure_like_a_missing_module(
+    tmp_path, monkeypatch
+):
+    # The failure observed on the A40: importing fair-esm's ESMFold raises a
+    # ValueError (a dataclass with a mutable default), not an ImportError.
+    from antigenify_surface.scaffold.refold import esmfold_folder
+
+    root = _stage_snapshot(tmp_path, monkeypatch)
+    before = list(sys.path)
+
+    def on_load():
+        raise ValueError(
+            "mutable default <class 'StructureModuleConfig'> for field "
+            "structure_module is not allowed: use default_factory"
+        )
+
+    _fake_esm_and_torch(monkeypatch, on_load)
+
+    with pytest.raises(RuntimeError, match="ESMFold could not be loaded") as info:
+        esmfold_folder()
+
+    assert "use default_factory" in str(info.value)
+    assert isinstance(info.value.__cause__, ValueError)
+    assert str(root) not in sys.path
+    assert sys.path == before
+
+
+def test_esmfold_folder_keeps_a_snapshot_path_an_earlier_caller_added(
+    tmp_path, monkeypatch
+):
+    from antigenify_surface.scaffold.refold import esmfold_folder
+
+    root = _stage_snapshot(tmp_path, monkeypatch)
+    sys.path.insert(0, str(root))
+
+    def on_load():
+        raise ValueError("malformed dataclass")
+
+    _fake_esm_and_torch(monkeypatch, on_load)
+
+    with pytest.raises(RuntimeError, match="ESMFold could not be loaded"):
+        esmfold_folder()
+
+    assert str(root) in sys.path
