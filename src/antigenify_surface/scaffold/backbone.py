@@ -15,6 +15,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from .esm_compat import ensure_esmfold_importable
 from .geometry import ca_coordinates
 from .vendored import DEFAULT_WEIGHTS, PROTEINMPNN_ROOT, ensure_importable, require
 
@@ -96,6 +97,10 @@ def framediff_generator(
             "mdtraj and others; see docs/scaffold-hpc-runbook.md), not just the "
             "'scaffold' pip extra"
         ) from error
+
+    # The vendored Sampler.__init__ calls esm.pretrained.esmfold_v1() itself and vendor/
+    # is pinned, so the ESMFold import repair has to happen here, before it is built.
+    ensure_esmfold_importable()
 
     # inference.yaml declares `defaults: [base]`, which only hydra resolves, so
     # merge the two files by hand and drop the key.

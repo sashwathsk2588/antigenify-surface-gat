@@ -329,3 +329,21 @@ def test_esmfold_folder_does_not_convert_unexpected_exception_types(
 
     with pytest.raises(KeyError):
         esmfold_folder()
+
+
+def test_esmfold_folder_repairs_the_esmfold_import_before_loading(tmp_path, monkeypatch):
+    # Call site 1 of 2 (the other is the backbone generator). The repair has to run
+    # after the snapshot is importable and before esmfold_v1() touches the module.
+    from antigenify_surface.scaffold import esm_compat
+    from antigenify_surface.scaffold.refold import esmfold_folder
+
+    _stage_snapshot(tmp_path, monkeypatch)
+    order = []
+    monkeypatch.setattr(
+        esm_compat, "ensure_esmfold_importable", lambda: order.append("repair")
+    )
+    _fake_esm_and_torch(monkeypatch, lambda: order.append("load"))
+
+    esmfold_folder()
+
+    assert order == ["repair", "load"]

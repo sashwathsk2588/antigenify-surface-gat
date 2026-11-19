@@ -82,3 +82,44 @@ def test_framediff_generator_cleans_sys_path_when_the_import_fails():
     # On a full GPU environment the build succeeds and legitimately keeps the
     # vendored root on the path for call-time imports; nothing to assert here.
     pytest.skip("vendored FrameDiff stack importable; failure-cleanup path not exercised")
+
+
+def test_framediff_generator_repairs_the_esmfold_import_before_building_the_sampler(
+    tmp_path, monkeypatch
+):
+    # Call site 2 of 2. The vendored Sampler.__init__ calls esm.pretrained.esmfold_v1()
+    # itself and vendor/ cannot be edited, so the repair must precede Sampler(...).
+    import sys
+    import types
+
+    from antigenify_surface.scaffold import backbone
+
+    root = tmp_path / "se3_diffusion"
+    (root / "config").mkdir(parents=True)
+    (root / "config" / "base.yaml").write_text("inference: {diffusion: {}}\n")
+    (root / "config" / "inference.yaml").write_text("defaults: [base]\n")
+    weights = tmp_path / "weights.pth"
+    weights.write_text("")
+    order = []
+
+    class FakeSampler:
+        def __init__(self, conf):
+            order.append("sampler")
+
+    experiments = types.ModuleType("experiments")
+    module = types.ModuleType("experiments.inference_se3_diffusion")
+    module.Sampler = FakeSampler
+    torch = types.ModuleType("torch")
+    torch.manual_seed = lambda seed: None
+    monkeypatch.setitem(sys.modules, "experiments", experiments)
+    monkeypatch.setitem(sys.modules, "experiments.inference_se3_diffusion", module)
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setattr(backbone, "ensure_importable", lambda: root)
+    monkeypatch.setattr(backbone, "PROTEINMPNN_ROOT", tmp_path / "pmpnn")
+    monkeypatch.setattr(
+        backbone, "ensure_esmfold_importable", lambda: order.append("repair")
+    )
+
+    backbone.framediff_generator(weights_path=weights)(8, 0, 1)
+
+    assert order == ["repair", "sampler"]

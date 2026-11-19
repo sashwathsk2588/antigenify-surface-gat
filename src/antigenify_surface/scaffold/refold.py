@@ -17,7 +17,7 @@ from typing import Any, Callable
 
 import numpy as np
 
-from . import vendored
+from . import esm_compat, vendored
 from .geometry import aligned_rmsd, ca_coordinates
 
 Folder = Callable[[str], dict[str, Any]]
@@ -128,6 +128,9 @@ def esmfold_folder(gpu_id: int | None = None, cache_dir: Any = None) -> Folder:
     already_on_path = str(vendored.SE3_ROOT) in sys.path
     root = vendored.ensure_importable()
     try:
+        # After the snapshot is on the path (ESMFold imports openfold), before the
+        # load: retries the import with the dataclass check relaxed if fair-esm hits it.
+        esm_compat.ensure_esmfold_importable()
         model = esm.pretrained.esmfold_v1().eval().to(device)
     except (ImportError, ValueError) as error:
         # ImportError: a module is absent. ValueError: observed from fair-esm 2.0.0's
