@@ -1,0 +1,26 @@
++ export WORK=/workspace
++ WORK=/workspace
++ mkdir -p /workspace/.cache/torch/checkpoints
++ cd /workspace/.cache/torch/checkpoints
++ for u in https://dl.fbaipublicfiles.com/fair-esm/models/esmfold_3B_v1.pt https://dl.fbaipublicfiles.com/fair-esm/models/esm2_t36_3B_UR50D.pt https://dl.fbaipublicfiles.com/fair-esm/regression/esm2_t36_3B_UR50D-contact-regression.pt
++ curl -fL --retry 3 --retry-delay 5 -C - -O https://dl.fbaipublicfiles.com/fair-esm/models/esmfold_3B_v1.pt
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  5 2643M    5  151M    0     0   209M      0  0:00:12 --:--:--  0:00:12  208M 15 2643M   15  422M    0     0   245M      0  0:00:10  0:00:01  0:00:09  245M 27 2643M   27  719M    0     0   264M      0  0:00:09  0:00:02  0:00:07  264M 37 2643M   37 1002M    0     0   269M      0  0:00:09  0:00:03  0:00:06  269M 49 2643M   49 1308M    0     0   276M      0  0:00:09  0:00:04  0:00:05  276M 60 2643M   60 1607M    0     0   280M      0  0:00:09  0:00:05  0:00:04  291M 70 2643M   70 1876M    0     0   278M      0  0:00:09  0:00:06  0:00:03  289M 82 2643M   82 2186M    0     0   283M      0  0:00:09  0:00:07  0:00:02  293M 93 2643M   93 2483M    0     0   284M      0  0:00:09  0:00:08  0:00:01  296M100 2643M  100 2643M    0     0   285M      0  0:00:09  0:00:09 --:--:--  294M
++ for u in https://dl.fbaipublicfiles.com/fair-esm/models/esmfold_3B_v1.pt https://dl.fbaipublicfiles.com/fair-esm/models/esm2_t36_3B_UR50D.pt https://dl.fbaipublicfiles.com/fair-esm/regression/esm2_t36_3B_UR50D-contact-regression.pt
++ curl -fL --retry 3 --retry-delay 5 -C - -O https://dl.fbaipublicfiles.com/fair-esm/models/esm2_t36_3B_UR50D.pt
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0 5415M    0 50.8M    0     0   277M      0  0:00:19 --:--:--  0:00:19  276M  8 5415M    8  464M    0     0   392M      0  0:00:13  0:00:01  0:00:12  392M 15 5415M   15  852M    0     0   390M      0  0:00:13  0:00:02  0:00:11  390M 22 5415M   22 1201M    0     0   377M      0  0:00:14  0:00:03  0:00:11  377M 29 5415M   29 1621M    0     0   387M      0  0:00:13  0:00:04  0:00:09  387M 37 5415M   37 2050M    0     0   395M      0  0:00:13  0:00:05  0:00:08  399M 45 5415M   45 2455M    0     0   397M      0  0:00:13  0:00:06  0:00:07  398M 50 5415M   50 2721M    0     0   378M      0  0:00:14  0:00:07  0:00:07  373M 57 5415M   57 3104M    0     0   379M      0  0:00:14  0:00:08  0:00:06  380M 64 5415M   64 3483M    0     0   379M      0  0:00:14  0:00:09  0:00:05  372M 71 5415M   71 3848M    0     0   377M      0  0:00:14  0:00:10  0:00:04  359M 78 5415M   78 4230M    0     0   377M      0  0:00:14  0:00:11  0:00:03  353M 85 5415M   85 4619M    0     0   378M      0  0:00:14  0:00:12  0:00:02  378M 91 5415M   91 4974M    0     0   376M      0  0:00:14  0:00:13  0:00:01  372M 96 5415M   96 5198M    0     0   365M      0  0:00:14  0:00:14 --:--:--  341M100 5415M  100 5415M    0     0   362M      0  0:00:14  0:00:14 --:--:--  329M
++ for u in https://dl.fbaipublicfiles.com/fair-esm/models/esmfold_3B_v1.pt https://dl.fbaipublicfiles.com/fair-esm/models/esm2_t36_3B_UR50D.pt https://dl.fbaipublicfiles.com/fair-esm/regression/esm2_t36_3B_UR50D-contact-regression.pt
++ curl -fL --retry 3 --retry-delay 5 -C - -O https://dl.fbaipublicfiles.com/fair-esm/regression/esm2_t36_3B_UR50D-contact-regression.pt
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  6759  100  6759    0     0  68199      0 --:--:-- --:--:-- --:--:-- 68969
++ echo '=== ESMFOLD CACHE COMPLETE ==='
+=== ESMFOLD CACHE COMPLETE ===
++ ls -l /workspace/.cache/torch/checkpoints
+total 8251736
+-rw-r--r-- 1 root root       6759 Nov 18 03:58 esm2_t36_3B_UR50D-contact-regression.pt
+-rw-r--r-- 1 root root 5678116398 Nov 18 03:58 esm2_t36_3B_UR50D.pt
+-rw-r--r-- 1 root root 2771653574 Nov 18 03:58 esmfold_3B_v1.pt

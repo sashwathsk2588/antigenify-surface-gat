@@ -101,13 +101,25 @@
 # step: no ESMFold import succeeded, no weights were loaded, and no fold, no diffusion
 # and no design was run.
 #
-# EVIDENCE IS STILL NOT IN THE REPOSITORY.  The create log and the verify log exist only
-# on Runpod network volume 10teqe0ed7, at /workspace/env-create.log and
-# /workspace/verify-env.log.  They could not be copied off the stopped pod.
-# `conda list --export`, `pip freeze` and `nvidia-smi` were never captured.  Every
-# figure in this entry is therefore the operator's observation and unauditable from the
-# repo.  Standing instruction: capture those artifacts and commit them (or their
-# digests) next session.
+# EVIDENCE FOR THIS ENTRY IS COMMITTED, under docs/evidence/2026-11-18-a40/ (see its
+# README.md for what each file is and how it was taken).  It holds conda-list-export.txt
+# (196 conda packages), pip-freeze.txt (88 pip packages), nvidia-smi.txt,
+# torch-probe.txt, env-create.log (containing the MAMBA_ENV_CREATE_EXIT=0 after 397s
+# line), verify-env.log (containing the 1.4 traceback), esmfold-fetch.log,
+# miniforge-install.log, esmfold-cache-sha256.txt and repo-head.txt.  So every pod-side
+# figure in this entry is checkable from the repo -- which is what the 2026-11-10 entry
+# below cannot offer.  Captured 2026-11-19 by restarting the same pod (still driver
+# 595.112.07) against the same volume-resident environment; one run on one host, so
+# still provisional and unreproduced.
+#   Also measured at capture time, and NOT previously recorded for this run: Python
+#   3.11.18, torch 2.5.1.post303 built for CUDA 11.8, torch.cuda.is_available() True
+#   with the A40 visible, conda pytorch build string cuda118_py311hb9b6578_303, numpy
+#   1.26.4.  The torch version and build string match the 2026-11-10 figures, so the
+#   cu118 build of 1.2/1.3 is now recorded on both hosts rather than carried across
+#   them.
+#   The two figures in this entry that did NOT come from the pod, and are in no log, are
+#   the A40 prices (Runpod catalog API read) and the fair-esm version list (PyPI read),
+#   both taken from the operator's laptop and both point-in-time.
 # ----------------------------------------------------------------------------------
 #
 # EVIDENCE IS NOT IN THE REPOSITORY.  No log, `conda list`, `pip freeze` or lock file

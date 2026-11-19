@@ -1,0 +1,69 @@
++ export WORK=/workspace
++ WORK=/workspace
++ export REPO=/workspace/Antigenify-SE3
++ REPO=/workspace/Antigenify-SE3
++ PY=/workspace/miniforge3/envs/antigenify-scaffold/bin/python
++ cd /workspace/Antigenify-SE3
++ echo '### 1.1 pip install -e . --no-deps'
+### 1.1 pip install -e . --no-deps
++ tail -3
++ /workspace/miniforge3/envs/antigenify-scaffold/bin/python -m pip install -e . --no-deps
+Installing collected packages: antigenify-surface
+Successfully installed antigenify-surface-0.1.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
++ echo '### 1.1 pip check'
+### 1.1 pip check
++ /workspace/miniforge3/envs/antigenify-scaffold/bin/python -m pip check
+No broken requirements found.
++ echo '### which python'
+### which python
++ echo /workspace/miniforge3/envs/antigenify-scaffold/bin/python
+/workspace/miniforge3/envs/antigenify-scaffold/bin/python
++ /workspace/miniforge3/envs/antigenify-scaffold/bin/python -c 'import sys; print(sys.executable, sys.version)'
+/workspace/miniforge3/envs/antigenify-scaffold/bin/python 3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]
++ echo '### 1.3 torch build'
+### 1.3 torch build
++ /workspace/miniforge3/envs/antigenify-scaffold/bin/python -c 'import torch; print('\''torch'\'', torch.__version__, '\''| built for CUDA'\'', torch.version.cuda)'
+torch 2.5.1.post303 | built for CUDA 11.8
++ echo '### 1.3 device usable'
+### 1.3 device usable
++ /workspace/miniforge3/envs/antigenify-scaffold/bin/python -c 'import torch; print(torch.cuda.is_available(), torch.cuda.device_count(), torch.cuda.get_device_name(0))'
+True 1 NVIDIA A40
++ echo '### 1.4 import smoke test'
+### 1.4 import smoke test
++ /workspace/miniforge3/envs/antigenify-scaffold/bin/python -
+[2026-11-18 04:07:44,878] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:47: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @autocast_custom_fwd
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:66: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @autocast_custom_bwd
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/pdbfixer/pdbfixer.py:58: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_filename
+Warning: importing 'simtk.openmm' is deprecated.  Import 'openmm' instead.
+[93m [WARNING] [0m async_io requires the dev libaio .so object and headers but these were not found.
+[93m [WARNING] [0m async_io: please install the libaio-dev package with apt
+[93m [WARNING] [0m If libaio is already installed (perhaps from source), try setting the CFLAGS and LDFLAGS environment variables to where it can be found.
+[93m [WARNING] [0m Please specify the CUTLASS repo directory as environment variable $CUTLASS_PATH
+[93m [WARNING] [0m sparse_attn requires a torch version >= 1.5 and < 2.0 but detected 2.5
+[93m [WARNING] [0m please install triton==1.0.0 if you want to use sparse attention
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/esm/esmfold/v1/esmfold.py", line 20, in <module>
+    from esm.esmfold.v1.trunk import FoldingTrunk, FoldingTrunkConfig
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/esm/esmfold/v1/trunk.py", line 35, in <module>
+    @dataclass
+     ^^^^^^^^^
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/dataclasses.py", line 1232, in dataclass
+    return wrap(cls)
+           ^^^^^^^^^
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/dataclasses.py", line 1222, in wrap
+    return _process_class(cls, init, repr, eq, order, unsafe_hash,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/dataclasses.py", line 958, in _process_class
+    cls_fields.append(_get_field(cls, name, type, kw_only))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/dataclasses.py", line 815, in _get_field
+    raise ValueError(f'mutable default {type(f.default)} for field '
+ValueError: mutable default <class 'esm.esmfold.v1.trunk.StructureModuleConfig'> for field structure_module is not allowed: use default_factory
++ echo '### DONE rc=1'
+### DONE rc=1

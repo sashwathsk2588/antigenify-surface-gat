@@ -18,7 +18,8 @@ Two pod sessions are on record, on different hosts, and they are separate record
 - **2026-11-18, A40, CA-MTL-1:** the *final* `environment.yml` created an environment
   from scratch (exit 0), and then section 1.4's smoke test **failed** at
   `import esm.esmfold.v1.esmfold` (1.4). Recorded in the `environment.yml` header too,
-  as its 2026-11-18 entry; unlogged in both places.
+  as its 2026-11-18 entry. Its evidence is committed under
+  `docs/evidence/2026-11-18-a40/`.
 
 The pipeline has not been run at all. By the rule in 1.5, the environment stays
 unvalidated until sections 1.3 and 1.4 and the gated tests in section 6 have passed on a
@@ -26,40 +27,52 @@ GPU node. Section 1.4 has now been *tried* and did not pass; the section 6 tests
 been run. The ESMFold weight files were downloaded to the volume on 2026-11-18 (2.2) but
 never loaded, since the import in front of the loader fails.
 
-**Provenance of every figure below.** Neither run has a committed log, `conda list`,
-`pip freeze` or lock file. The 2026-11-10 figures (the 80 s pre-edit create, driver
-595.91.07, torch 2.5.1.post303, the cu118 build string, the deepspeed sweep results) come
-from the `environment.yml` header and the original output is gone. Of the 2026-11-18
-figures, the ones that came from the pod itself (397 s, the resolved versions, the
-traceback, the three file sizes, the tool versions) were logged there, but **those logs
-were not copied into this repository** (the pod is stopped and a restart was not
-authorised). Two other 2026-11-18 figures did **not** come from the pod and are not in
-any log: the A40 prices and data-center availability come from a Runpod **catalog API
-read**, and the fair-esm version list from a **PyPI read** (1.4) — both made from the
-operator's laptop that day, and both are point-in-time. Every set is *recorded from an
-uncommitted run and
-provisional*. A reader cannot check them from this repository; nothing here has been
-reproduced. The next pod session should regenerate the evidence and commit it.
+**Provenance of every figure below.** The two runs differ in how checkable they are, and
+that difference matters more than either figure.
+
+- **2026-11-10 is unauditable.** No log, `conda list`, `pip freeze` or lock file was
+  kept. Its figures (the 80 s pre-edit create, driver 595.91.07, torch 2.5.1.post303,
+  the cu118 build string, the deepspeed sweep results) come from the `environment.yml`
+  header, and the original output is gone.
+- **2026-11-18 is auditable.** Its pod-side evidence is committed under
+  `docs/evidence/2026-11-18-a40/`: `conda-list-export.txt` (196 conda packages),
+  `pip-freeze.txt` (88 pip packages), `nvidia-smi.txt`, `torch-probe.txt`,
+  `env-create.log` (carrying the `MAMBA_ENV_CREATE_EXIT=0 after 397s` line),
+  `verify-env.log` (carrying the 1.4 traceback), `esmfold-fetch.log`,
+  `miniforge-install.log`, `esmfold-cache-sha256.txt` and `repo-head.txt`. The artifacts
+  were captured on 2026-11-19 by restarting the same pod, which still reported driver
+  595.112.07, onto the same volume-resident environment.
+- **Two 2026-11-18 figures are not from the pod at all** and are in no log: the A40
+  prices and data-center availability come from a Runpod **catalog API read**, and the
+  fair-esm version list from a **PyPI read** (1.4). Both were made from the operator's
+  laptop and are point-in-time.
+
+Neither run has been *reproduced*: each is one run on one host, so both remain
+provisional. The difference is that the 2026-11-18 figures can now be checked against
+committed artifacts, while the 2026-11-10 ones cannot be checked at all. A future pod
+session should capture the same artifact set, so that a second run becomes comparable
+rather than merely asserted.
 
 Two different things have different evidence behind them. Do not let the first stand in
 for the second.
 
-| Recorded (provisional, unlogged) | Not established |
+| Recorded (provisional; 2026-11-18 rows have committed evidence, 2026-11-10 rows do not) | Not established |
 |---|---|
-| **Final `environment.yml` created an environment from scratch** (2026-11-18, A40, CA-MTL-1, driver 595.112.07): `mamba env create -f environment.yml` exited 0 in 397 s; resolved deepspeed 0.14.4, pydantic 1.10.27, setuptools 80.10.2 (displacing 84.2.1), fair-esm 2.0.0, torch-geometric 2.8.1. **A create success only**: the solve and installs completed; nothing is said about whether anything imports or runs [recorded 2026-11-18, A40 CA-MTL-1, unlogged] | **Section 1.4's smoke test passing.** It FAILED on 2026-11-18: `import esm.esmfold.v1.esmfold` raises (1.4) |
+| **Final `environment.yml` created an environment from scratch** (2026-11-18, A40, CA-MTL-1, driver 595.112.07): `mamba env create -f environment.yml` exited 0 in 397 s; resolved deepspeed 0.14.4, pydantic 1.10.27, setuptools 80.10.2 (displacing 84.2.1), fair-esm 2.0.0, torch-geometric 2.8.1. **A create success only**: the solve and installs completed; nothing is said about whether anything imports or runs [recorded 2026-11-18, A40 CA-MTL-1, logged] | **Section 1.4's smoke test passing.** It FAILED on 2026-11-18: `import esm.esmfold.v1.esmfold` raises (1.4) |
 | **Dependency set import-checked on a Runpod A40** (2026-11-10): `mamba env create -f environment.yml` exited 0 in 80 s; torch resolved to 2.5.1.post303 with `torch.cuda.is_available() == True` and the A40 visible; all 26 tagged modules import, plus the vendored openfold (`get_checkpoint_fn()` resolves to `torch.utils.checkpoint`); the deepspeed version sweep (1.6); openfold's real LayerNorm and softmax ran at fp32 on the card. **"Tagged modules" does not include ESMFold's own module:** fair-esm's tag is `esm` (top level), and importing `esm` does not import `esm.esmfold.v1.esmfold`. On 2026-11-18 `import esm` succeeded in the same script where `import esm.esmfold.v1.esmfold` raised, and both runs used the same `python=3.11` and `fair-esm==2.0.0`, so the 2026-11-10 sweep cannot have reached that submodule either | **The pipeline.** The ESMFold weights were downloaded (2.2) but never loaded: the import in front of the loader fails (1.4). No fold, no diffusion and no design was run. |
 | | The *create* question is closed by the first row (2026-11-18): the 80 s figure most likely described the pre-edit file, and 397 s is the figure for the current pins, on a different host. What remains open is everything after the create |
 | Driver, handoff manifest, report and preflight logic behave as documented (GPU-free test suite, fake adapters, run on a laptop) | That FrameDiff, the vendored openfold and ESMFold *produce correct output* on torch 2.x (the "main unvalidated bet", 1.6) |
-| The two-step handoff replays backbones faithfully (same GPU-free suite). `from experiments.inference_se3_diffusion import Sampler` did not itself raise on 2026-11-18 (the import only) [recorded 2026-11-18, A40 CA-MTL-1, unlogged] | `import esm.esmfold.v1.esmfold` succeeding. It raised on 2026-11-18 (a Python 3.11 / fair-esm 2.0.0 incompatibility, not a pin collision; 1.4). Also unrecorded: whether any later line of 1.4 passes, since the script stops at the first exception, and whether `Sampler.__init__` runs |
+| The two-step handoff replays backbones faithfully (same GPU-free suite). `from experiments.inference_se3_diffusion import Sampler` did not itself raise on 2026-11-18 (the import only) [recorded 2026-11-18, A40 CA-MTL-1, logged] | `import esm.esmfold.v1.esmfold` succeeding. It raised on 2026-11-18 (a Python 3.11 / fair-esm 2.0.0 incompatibility, not a pin collision; 1.4). Also unrecorded: whether any later line of 1.4 passes, since the script stops at the first exception, and whether `Sampler.__init__` runs |
 | | Any scRMSD or yield number. None exists anywhere in this repository. |
-| | How long a backbones, designs or refold step takes, how much GPU memory it needs, and what a run costs. **No such measurement exists.** The only recorded durations are the environment creations: 80 s (2026-11-10, unlogged, the pre-edit file) and 397 s (2026-11-18, unlogged, the current pins). |
+| | How long a backbones, designs or refold step takes, how much GPU memory it needs, and what a run costs. **No such measurement exists.** The only recorded durations are the environment creations: 80 s (2026-11-10, unlogged, the pre-edit file) and 397 s (2026-11-18, the current pins, logged in `docs/evidence/2026-11-18-a40/env-create.log`). |
 
 The 2026-11-10 import-check record covers one A40 in EU-SE-1 with driver 595.91.07 (host
 CUDA 13.2), started from the image `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404`, and
 is unlogged (above). The 2026-11-18 record covers one A40 in CA-MTL-1 with driver
-595.112.07 (host CUDA 13.2), the same image, Miniforge with mamba 2.9.0, Python 3.11, and
-the environment `antigenify-scaffold` built on a persistent network volume; also
-unlogged. A different GPU, driver, data center or image is not covered by either record.
+595.112.07 (host CUDA 13.2), the same image, Miniforge with mamba 2.9.0, Python 3.11.18,
+and the environment `antigenify-scaffold` built on a persistent network volume; its
+evidence is committed under `docs/evidence/2026-11-18-a40/`. A different GPU, driver,
+data center or image is not covered by either record.
 The two are kept apart on purpose: they are different hosts.
 
 How claims are marked in this runbook:
@@ -69,12 +82,14 @@ How claims are marked in this runbook:
 - **[recorded, A40, unlogged]**: stated in the `environment.yml` header as observed on
   the 2026-11-10 A40 run (EU-SE-1); no log of that run is committed, so provisional and
   not reproduced.
-- **[recorded 2026-11-18, A40 CA-MTL-1, unlogged]**: observed on the pod session of
-  2026-11-18 (CA-MTL-1) and logged there, but the logs were not copied into this
-  repository. Also recorded in the `environment.yml` header's 2026-11-18 entry. Same
-  standing as the marker above (provisional, unreproduced) and a different run: never
-  merge the two. (Both markers are defined here, after their first use in the table
-  above.)
+- **[recorded 2026-11-18, A40 CA-MTL-1, logged]**: observed on the pod session of
+  2026-11-18 (CA-MTL-1), and **the evidence is committed**, under
+  `docs/evidence/2026-11-18-a40/` (see its `README.md`): `conda list --export`,
+  `pip freeze`, `nvidia-smi`, a torch probe, the four session logs, and sha256 sums of
+  the ESMFold cache. So unlike the marker above, a reader CAN check these figures from
+  this repository. Still a single unreproduced run on one host, and a different run from
+  2026-11-10: never merge the two. (Both markers are defined here, after their first use
+  in the table above.)
 - **[Runpod, unverified here]**: a statement about how Runpod works that is not recorded
   anywhere in this repository. Confirm it against current Runpod documentation before
   relying on it.
@@ -114,7 +129,7 @@ commands in. There is no queue and no scheduler. [Runpod, unverified here]
       export REPO="$WORK/Antigenify-SE3"   # the git checkout of 2.1 / 7.2
 
   On 2026-11-18 the volume mounted at `/workspace` [recorded 2026-11-18, A40 CA-MTL-1,
-  unlogged]; confirm it on your pod. The trap is real, not theoretical: over a
+  logged]; confirm it on your pod. The trap is real, not theoretical: over a
   non-interactive SSH session `$WORK` and `$REPO` were both EMPTY, even though the pod had
   them set as container environment variables. The exports are load-bearing.
 - **Start from a container image.** The one the dependency set was import-checked on is
@@ -134,15 +149,18 @@ commands in. There is no queue and no scheduler. [Runpod, unverified here]
   after copying results off. [Runpod, unverified here; TODO(runpod): current disk rates.]
 - **Billing is by the hour while the pod runs.** [Runpod, unverified here]
   The A40 price in a Runpod catalog read on 2026-11-18 was $0.59/hr on secure cloud
-  (community $0.35/hr, serverless $1.22/hr) [recorded 2026-11-18, A40 CA-MTL-1,
-  unlogged]. Availability at that same read was LOW in CA-MTL-1 and MEDIUM in EU-SE-1;
+  (community $0.35/hr, serverless $1.22/hr) [Runpod catalog API read 2026-11-18, from the
+  operator's laptop, not the pod, and NOT among the committed evidence; see the
+  provenance note in Status]. Availability at that same read was LOW in CA-MTL-1 and MEDIUM in EU-SE-1;
   that is a point-in-time reading, not a standing fact, so re-read the catalog. An hourly
   price is not an M3a cost estimate: no run time has been measured, see 4.6.
 - **Connecting.** SSH with your public key registered on the account, or the web
   terminal. TODO(runpod): exact console steps and wording. Use `nohup` (or `tmux`) for
   anything long, so a dropped connection does not kill the run. The 2026-11-18 image had
   **no `tmux`** (it had git 2.43.0, curl 8.5.0 and rsync 3.2.7) [recorded 2026-11-18, A40
-  CA-MTL-1, unlogged], so plan on `nohup`, for example `nohup python run_m3a.py backbones
+  CA-MTL-1, but from an ad-hoc shell check that was NOT saved, so these four are the one
+  part of the 2026-11-18 record with no committed artifact behind them], so plan on
+  `nohup`, for example `nohup python run_m3a.py backbones
   > backbones.log 2>&1 &` (general shell practice, not exercised).
 - **Getting files in.** Put the repository on the pod with `git clone`, not a bare copy
   (7.2 and 2.1 both depend on it). TODO(runpod): whether the pod can reach the repository
@@ -168,7 +186,7 @@ recorded, so the install below is the standard Miniforge procedure, **not** a re
 what was run:
 
     # The 2026-11-18 pod was x86_64 and this installer URL worked there [recorded
-    # 2026-11-18, A40 CA-MTL-1, unlogged]; check `uname -m` on yours first
+    # 2026-11-18, A40 CA-MTL-1, logged]; check `uname -m` on yours first
     curl -fLO https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
     bash Miniforge3-Linux-x86_64.sh -b -p "$WORK/miniforge3"      # on the persistent volume
     . "$WORK/miniforge3/etc/profile.d/conda.sh"
@@ -207,7 +225,7 @@ The order is deliberate (answers the `pip install -e .` note in `environment.yml
 Putting Miniforge and the environment on the volume means a replaced pod does not pay
 the solve again, and every pod uses the *same* environment. The create took 80 s on the
 pre-edit pins [recorded, A40, unlogged] and 397 s on the current ones [recorded 2026-11-18,
-A40 CA-MTL-1, unlogged], so there is some time to save, but the shared environment is the
+A40 CA-MTL-1, logged], so there is some time to save, but the shared environment is the
 main reason. Environment size on disk was not measured.
 
 ### 1.2 The CUDA build: `pytorch-cuda` does not choose it
@@ -298,7 +316,7 @@ Preflight confirms that 19 modules are findable; it locates them without importi
 them, so it cannot tell that a module is findable but broken. The 2026-11-10 import-check
 run did import all 26 tagged modules and the vendored openfold [recorded, A40, unlogged].
 This smoke test was **run on 2026-11-18 against the final `environment.yml` and FAILED**
-[recorded 2026-11-18, A40 CA-MTL-1, unlogged]:
+[recorded 2026-11-18, A40 CA-MTL-1, logged]:
 
 - `from experiments.inference_se3_diffusion import Sampler` did not itself raise. That is
   the import only; `Sampler.__init__` was not run.
@@ -376,9 +394,12 @@ Further limits on the claim:
   measured breakage point (this is `environment.yml`'s own caveat).
 - If you change `environment.yml` and re-create, that is a new run, not a repeat of the
   earlier one. Record it in the file's header (8.2), as import-checked or as a solve
-  unless the 1.5 bar above is met. On the next pod session, **commit the evidence**
-  (`conda list --export`, `pip freeze`, `nvidia-smi`, the create log), so the figures in
-  this runbook stop being unauditable.
+  unless the 1.5 bar above is met. **Commit the evidence** (`conda list --export`,
+  `pip freeze`, `nvidia-smi`, the create log), so the figures in this runbook stop being
+  unauditable. This was done for the 2026-11-18 run — see
+  `docs/evidence/2026-11-18-a40/` for the artifact set to copy — and should be done for
+  every run after it. Capture it *before* stopping the pod; recovering it afterwards
+  costs a restart.
 
 ### 1.6 The torch 1.13 bet, and what to do if it loses
 
@@ -472,7 +493,7 @@ to put the repository on the pod with `git clone` rather than copying a tree.
 ESMFold is the only input that is not in the repository. fair-esm downloads it on first
 use into `<hub dir>/checkpoints/`. By reading fair-esm 2.0.0's source, loading
 `esm.pretrained.esmfold_v1()` fetches three files. On 2026-11-18 all three downloaded to the volume, at these sizes
-[recorded 2026-11-18, A40 CA-MTL-1, unlogged]:
+[recorded 2026-11-18, A40 CA-MTL-1, logged]:
 
 | File | Bytes |
 |---|---|
@@ -493,7 +514,7 @@ before the ESMFold state dict is loaded over it.)
 
 Outbound access to `dl.fbaipublicfiles.com` was confirmed from a pod on 2026-11-18:
 `curl -sI` returned HTTP/2 200 with `content-length: 2771653574` for the first file, and
-all three then downloaded [recorded 2026-11-18, A40 CA-MTL-1, unlogged]. **Downloaded is
+all three then downloaded [recorded 2026-11-18, A40 CA-MTL-1, logged]. **Downloaded is
 not loaded**: the files were never opened by `esm.pretrained.esmfold_v1()`, because the
 import in front of it fails (1.4). Their contents and the loader are untested. Pre-staging
 is still worth doing on Runpod: a download inside a run is metered pod
@@ -815,7 +836,8 @@ and billing (7.1); stop or terminate it once you have copied out the evidence.
 The pod bills while it runs (0.1). This runbook has **no** run-time, memory or cost
 estimate for any M3a step, because none was ever measured: the import-check run did no
 fold, diffusion or design. The only recorded durations are `mamba env create`: 80 s on the pre-edit
-pins (2026-11-10) and 397 s on the current pins (2026-11-18), both unlogged. Do not plan
+pins (2026-11-10, unlogged) and 397 s on the current pins (2026-11-18, logged in
+`docs/evidence/2026-11-18-a40/env-create.log`). Neither is a pipeline measurement. Do not plan
 a budget from this document. Time your first `backbones` and
 `designs` runs, record the figures (with the pod type, `num_t`, config and number of
 backbones) next to the run report, and only then extrapolate. The A40's hourly price
@@ -1133,7 +1155,8 @@ availability and driver versions beyond the two on record; outbound access to th
 repository host; the file-transfer command to use; multi-GPU pod behaviour.
 
 **Closed by the 2026-11-18 pod session** (CA-MTL-1, A40) [recorded 2026-11-18, A40
-CA-MTL-1, unlogged; the logs are not in this repository]:
+CA-MTL-1, logged — evidence under `docs/evidence/2026-11-18-a40/`, except the A40 price
+(a catalog read) and the image's tool versions (an unsaved shell check)]:
 
 - Outbound access to `dl.fbaipublicfiles.com`: reachable (2.2).
 - CPU architecture and installer: the pod was x86_64 and
