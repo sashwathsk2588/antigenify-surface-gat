@@ -130,10 +130,11 @@ def esmfold_folder(gpu_id: int | None = None, cache_dir: Any = None) -> Folder:
     try:
         model = esm.pretrained.esmfold_v1().eval().to(device)
     except (ImportError, ValueError) as error:
-        # ImportError: a module is absent. ValueError: the import ran but the
-        # package is malformed; fair-esm 2.0.0's ESMFold raises it under Python 3.11
-        # (a dataclass field with a mutable default). Not bare Exception: a CUDA or
-        # weights-download failure is a different problem and should surface as itself.
+        # ImportError: a module is absent. ValueError: observed from fair-esm 2.0.0's
+        # ESMFold import under Python 3.11 (a dataclass field with a mutable default),
+        # but this try also spans weight loading and .to(device), so a ValueError from
+        # those is caught here too; the message must not claim which step raised it.
+        # Not bare Exception: other types (e.g. CUDA errors) surface as themselves.
         # A failed load must not leave the snapshot shadowing names for the rest of
         # the process (only if this call is what added it).
         if not already_on_path and str(root) in sys.path:
@@ -145,10 +146,10 @@ def esmfold_folder(gpu_id: int | None = None, cache_dir: Any = None) -> Folder:
                 "vendored `openfold` under vendor/se3_diffusion"
             )
         else:
-            cause = "importing it raised an error, so the installed package is unusable"
+            cause = "loading it raised a ValueError"
             hint = (
-                "This is not a missing module: check the installed fair-esm version "
-                "against this Python version"
+                "This is not a missing module. Worth checking: the installed fair-esm "
+                "version against this Python version, and the weights file"
             )
         raise RuntimeError(
             f"ESMFold could not be loaded: {cause} ({type(error).__name__}: "

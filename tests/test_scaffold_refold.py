@@ -309,3 +309,23 @@ def test_esmfold_folder_keeps_a_snapshot_path_an_earlier_caller_added(
         esmfold_folder()
 
     assert str(root) in sys.path
+
+
+def test_esmfold_folder_does_not_convert_unexpected_exception_types(
+    tmp_path, monkeypatch
+):
+    # Pins the narrow catch: only ImportError and ValueError are converted. Widening
+    # it to Exception would turn this KeyError into a RuntimeError. The snapshot path
+    # is deliberately not asserted here; leaving it in place for a type outside the
+    # catch is an accepted consequence of keeping the catch narrow.
+    from antigenify_surface.scaffold.refold import esmfold_folder
+
+    _stage_snapshot(tmp_path, monkeypatch)
+
+    def on_load():
+        raise KeyError("unexpected")
+
+    _fake_esm_and_torch(monkeypatch, on_load)
+
+    with pytest.raises(KeyError):
+        esmfold_folder()
