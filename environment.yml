@@ -111,20 +111,33 @@
 # below cannot offer.  Captured 2026-11-19 by restarting the same pod (still driver
 # 595.112.07) against the same volume-resident environment; one run on one host, so
 # still provisional and unreproduced.
-#   Also measured at capture time, and NOT previously recorded for this run: Python
-#   3.11.18, torch 2.5.1.post303 built for CUDA 11.8, torch.cuda.is_available() True
-#   with the A40 visible, conda pytorch build string cuda118_py311hb9b6578_303, numpy
-#   1.26.4.  The torch version and build string match the 2026-11-10 figures, so the
-#   cu118 build of 1.2/1.3 is now recorded on both hosts rather than carried across
-#   them.
+#   Recorded BY THE SESSION ITSELF, in verify-env.log: Python 3.11.18; torch
+#   2.5.1.post303 built for CUDA 11.8; `True 1 NVIDIA A40` from the 1.3 device check;
+#   and -- which the 1.1 text used to call unrecorded -- `pip install -e . --no-deps`
+#   succeeded ("Successfully installed antigenify-surface-0.1.0") and `pip check`
+#   reported "No broken requirements found."  The capture-time torch-probe.txt
+#   corroborates the first three a day later.
+#   Worth stating once: `pip check` PASSED in the same run in which 1.4 FAILED.  It
+#   checks declared metadata consistency, so it can pass while a module will not
+#   import.  Do not read a clean `pip check` as the environment being importable.
+#   From the capture only (not in the session's own logs): conda pytorch build string
+#   cuda118_py311hb9b6578_303 and numpy 1.26.4.  The torch version and build string
+#   match the 2026-11-10 record -- but that record is itself unaudited, and with the
+#   same pins, channels and solver the same build string is the EXPECTED outcome, not
+#   independent corroboration.  It says nothing about whether any kernel runs.
 #   The two figures in this entry that did NOT come from the pod, and are in no log, are
 #   the A40 prices (Runpod catalog API read) and the fair-esm version list (PyPI read),
-#   both taken from the operator's laptop and both point-in-time.
+#   both taken from the operator's laptop and both point-in-time.  Three more pod
+#   observations were made live and NOT saved to any artifact: that `$WORK`/`$REPO` were
+#   empty over non-interactive SSH, that `mamba` is absent from PATH after sourcing
+#   conda.sh, and the image's tool versions (git/curl/rsync/no tmux).
 # ----------------------------------------------------------------------------------
 #
-# EVIDENCE IS NOT IN THE REPOSITORY.  No log, `conda list`, `pip freeze` or lock file
-# from the run was kept, so every figure above is provisional and unauditable from the
-# repo.  Regenerate an artifact alongside the clean create in (a).
+# EVIDENCE FOR THE 2026-11-10 RUN IS NOT IN THE REPOSITORY (this applies to that run
+# only; for 2026-11-18 see the committed artifacts named above).  No log, `conda list`,
+# `pip freeze` or lock file from the 2026-11-10 run was kept, so its figures -- the 80 s
+# pre-edit create, driver 595.91.07, the deepspeed sweep -- remain provisional and
+# unauditable from the repo.
 #
 # Three pins changed, plus one corrected comment, each marked [import-checked
 # 2026-11-10] below: deepspeed 0.8.0 -> 0.14.4, pydantic ==1.10.4 -> >=1.10.27,<2,

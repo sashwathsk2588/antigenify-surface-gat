@@ -131,7 +131,9 @@ commands in. There is no queue and no scheduler. [Runpod, unverified here]
   On 2026-11-18 the volume mounted at `/workspace` [recorded 2026-11-18, A40 CA-MTL-1,
   logged]; confirm it on your pod. The trap is real, not theoretical: over a
   non-interactive SSH session `$WORK` and `$REPO` were both EMPTY, even though the pod had
-  them set as container environment variables. The exports are load-bearing.
+  them set as container environment variables. The exports are load-bearing. (That
+  empty-variable observation was made live and not saved, so unlike the mount path it has
+  no committed artifact; 8.4.)
 - **Start from a container image.** The one the dependency set was import-checked on is
   `runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404` [recorded, A40, unlogged]. That image carries
   its own torch (the tag says 2.8.0, above this project's `<2.6` ceiling; read from the
@@ -200,10 +202,16 @@ Then, from the repository root:
     pip install -e . --no-deps
     pip check
 
-(The 2026-11-18 record states the `mamba env create` result only; it does not say whether
-`pip install -e . --no-deps` or `pip check` were run on the final file. The 2026-11-10 record says `pip check` reported no broken requirements on the recorded
-environment (which predates the final file, status section); it does not say the project itself was installed into it, so
-`pip install -e . --no-deps` is documented procedure, not observed.)
+(On 2026-11-18 both of these ran on the final file and both succeeded:
+`verify-env.log` in `docs/evidence/2026-11-18-a40/` carries `Successfully installed
+antigenify-surface-0.1.0` and `No broken requirements found.`
+[recorded 2026-11-18, A40 CA-MTL-1, logged]. **But note what that does and does not
+mean:** `pip check` PASSED in the same run in which 1.4 FAILED. It checks declared
+metadata consistency between installed distributions, so it can pass while a module
+will not import at all. Never read a clean `pip check` as the environment being
+importable — that is what 1.4 is for. The 2026-11-10 record also reported `pip check`
+clean, but on the pre-edit file (status section), and did not say the project was
+installed into it.)
 
 The order is deliberate (answers the `pip install -e .` note in `environment.yml`):
 
@@ -368,9 +376,10 @@ unvalidated.** (`environment.yml`'s header now says the same: dependency set
 import-checked, pipeline not validated, and to treat the environment as unvalidated
 until they pass.)
 
-At the time of writing two creations were attempted on A40s (not merely dry-run solves),
-both unlogged. The 2026-11-10 one (EU-SE-1) likely predates the final file (status
-section). The 2026-11-18 one (CA-MTL-1) used the final file and exited 0 in 397 s, and
+At the time of writing two creations were attempted on A40s (not merely dry-run solves):
+the 2026-11-10 one unlogged, the 2026-11-18 one logged under
+`docs/evidence/2026-11-18-a40/`. The 2026-11-10 one (EU-SE-1) likely predates the final
+file (status section). The 2026-11-18 one (CA-MTL-1) used the final file and exited 0 in 397 s, and
 its 1.4 smoke test then **failed** (1.4). A create that exits 0 is a create success and
 nothing more: the environment is *further* from this section's bar than before, because
 the one import test run against the final file did not pass. Treat what follows as
@@ -378,7 +387,7 @@ provisional. What the 2026-11-10 run reported, and what remains open:
 
 | Shown [recorded, A40, unlogged] | Still not shown |
 |---|---|
-| The conda and pip sides resolved together; `pip check` clean (for the pre-edit file) | That the final file's conda and pip sides are mutually consistent (`pip check` on it is unrecorded). The final file did create from scratch on 2026-11-18, but `import esm.esmfold.v1.esmfold` then failed (1.4) |
+| The conda and pip sides resolved together; `pip check` clean (for the pre-edit file). On the final file, 2026-11-18: `pip install -e . --no-deps` succeeded and `pip check` reported no broken requirements [recorded 2026-11-18, A40 CA-MTL-1, logged] | That a clean `pip check` means anything about importability — it does not. It passed on 2026-11-18 in the same run in which `import esm.esmfold.v1.esmfold` FAILED (1.4) |
 | The cu118 torch sees the A40 | That any CUDA kernel in FrameDiff, ProteinMPNN or ESMFold runs correctly |
 | deepspeed 0.14.4 imports on torch 2.5.1; openfold falls back to `torch.utils.checkpoint` | That vendored FrameDiff/openfold, written against torch 1.13, *behave* correctly on torch 2.x (1.6) |
 | openfold's LayerNorm and softmax run at fp32 on the A40 | Memory use, speed, or that ESMFold loads and refolds |
@@ -1167,7 +1176,10 @@ CA-MTL-1, logged — evidence under `docs/evidence/2026-11-18-a40/`, except the 
   MEDIUM, is point-in-time only (0.1, 4.6).
 - Volume mount path: `/workspace` (0.1).
 
-Also confirmed that day, and not a TODO: `$WORK` and `$REPO` were EMPTY over a
-non-interactive SSH session although the pod set them as container variables (0.1);
-`mamba` is not on `PATH` after sourcing `conda.sh`, so the absolute-path form in 1.1 is
-required; the image had git 2.43.0, curl 8.5.0 and rsync 3.2.7 but no `tmux` (0.1).
+Also confirmed that day, and not a TODO — but **observed live and never saved, so these
+three have no committed artifact** behind them, unlike everything above: `$WORK` and
+`$REPO` were EMPTY over a non-interactive SSH session although the pod set them as
+container variables (0.1); `mamba` is not on `PATH` after sourcing `conda.sh`, so the
+absolute-path form in 1.1 is required; the image had git 2.43.0, curl 8.5.0 and rsync
+3.2.7 but no `tmux` (0.1). Treat them as an operator's report, at the standing of the
+2026-11-10 figures rather than the 2026-11-18 ones.
