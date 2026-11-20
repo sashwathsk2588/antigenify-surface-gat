@@ -1,0 +1,5 @@
+python 3.11.18 (main, Oct 26 2026, 11:35:17) [GCC 15.3.0]
+torch 2.5.1.post303 | built for CUDA 11.8
+is_available True
+device_count 1
+device_name NVIDIA A40

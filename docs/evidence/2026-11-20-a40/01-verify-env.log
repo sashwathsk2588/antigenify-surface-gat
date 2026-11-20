@@ -1,0 +1,156 @@
+### START 2026-11-20T01:02:36Z
++ . /workspace/miniforge3/etc/profile.d/conda.sh
+++ export CONDA_EXE=/workspace/miniforge3/bin/conda
+++ CONDA_EXE=/workspace/miniforge3/bin/conda
+++ export _CONDA_EXE=/workspace/miniforge3/bin/conda
+++ _CONDA_EXE=/workspace/miniforge3/bin/conda
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ export CONDA_PYTHON_EXE=/workspace/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/workspace/miniforge3/bin/python
+++ export _CONDA_ROOT=/workspace/miniforge3
+++ _CONDA_ROOT=/workspace/miniforge3
+++ '[' -z '' ']'
+++ export CONDA_SHLVL=0
+++ CONDA_SHLVL=0
+++ '[' -n '' ']'
+++++ dirname /workspace/miniforge3/bin/conda
++++ dirname /workspace/miniforge3/bin
+++ PATH=/workspace/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ export PATH
+++ '[' -z '' ']'
+++ PS1=
++ conda activate antigenify-scaffold
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate antigenify-scaffold
++ '[' -n '' ']'
++ local ask_conda
+++ PS1=
+++ __conda_exe shell.posix activate antigenify-scaffold
+++ '[' -n '' ']'
+++ /workspace/miniforge3/bin/conda shell.posix activate antigenify-scaffold
++ ask_conda='export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(antigenify-scaffold) '\''
+export PATH='\''/workspace/miniforge3/envs/antigenify-scaffold/bin:/workspace/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin'\''
+export CONDA_PREFIX='\''/workspace/miniforge3/envs/antigenify-scaffold'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''antigenify-scaffold'\''
+export CONDA_PROMPT_MODIFIER='\''(antigenify-scaffold) '\''
+export CONDA_EXE='\''/workspace/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/workspace/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/workspace/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/workspace/miniforge3'\''
+. "/workspace/miniforge3/envs/antigenify-scaffold/etc/conda/activate.d/libblas_mkl_activate.sh"
+. "/workspace/miniforge3/envs/antigenify-scaffold/etc/conda/activate.d/libxml2-split_activate.sh"'
++ eval 'export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(antigenify-scaffold) '\''
+export PATH='\''/workspace/miniforge3/envs/antigenify-scaffold/bin:/workspace/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin'\''
+export CONDA_PREFIX='\''/workspace/miniforge3/envs/antigenify-scaffold'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''antigenify-scaffold'\''
+export CONDA_PROMPT_MODIFIER='\''(antigenify-scaffold) '\''
+export CONDA_EXE='\''/workspace/miniforge3/bin/conda'\''
+export _CONDA_EXE='\''/workspace/miniforge3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/workspace/miniforge3/bin/python'\''
+export _CONDA_ROOT='\''/workspace/miniforge3'\''
+. "/workspace/miniforge3/envs/antigenify-scaffold/etc/conda/activate.d/libblas_mkl_activate.sh"
+. "/workspace/miniforge3/envs/antigenify-scaffold/etc/conda/activate.d/libxml2-split_activate.sh"'
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ PS1='(antigenify-scaffold) '
+++ export PATH=/workspace/miniforge3/envs/antigenify-scaffold/bin:/workspace/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ PATH=/workspace/miniforge3/envs/antigenify-scaffold/bin:/workspace/miniforge3/condabin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+++ export CONDA_PREFIX=/workspace/miniforge3/envs/antigenify-scaffold
+++ CONDA_PREFIX=/workspace/miniforge3/envs/antigenify-scaffold
+++ export CONDA_SHLVL=1
+++ CONDA_SHLVL=1
+++ export CONDA_DEFAULT_ENV=antigenify-scaffold
+++ CONDA_DEFAULT_ENV=antigenify-scaffold
+++ export 'CONDA_PROMPT_MODIFIER=(antigenify-scaffold) '
+++ CONDA_PROMPT_MODIFIER='(antigenify-scaffold) '
+++ export CONDA_EXE=/workspace/miniforge3/bin/conda
+++ CONDA_EXE=/workspace/miniforge3/bin/conda
+++ export _CONDA_EXE=/workspace/miniforge3/bin/conda
+++ _CONDA_EXE=/workspace/miniforge3/bin/conda
+++ export CONDA_PYTHON_EXE=/workspace/miniforge3/bin/python
+++ CONDA_PYTHON_EXE=/workspace/miniforge3/bin/python
+++ export _CONDA_ROOT=/workspace/miniforge3
+++ _CONDA_ROOT=/workspace/miniforge3
+++ . /workspace/miniforge3/envs/antigenify-scaffold/etc/conda/activate.d/libblas_mkl_activate.sh
++++ export CONDA_MKL_INTERFACE_LAYER_BACKUP=
++++ CONDA_MKL_INTERFACE_LAYER_BACKUP=
++++ export MKL_INTERFACE_LAYER=LP64,GNU
++++ MKL_INTERFACE_LAYER=LP64,GNU
+++ . /workspace/miniforge3/envs/antigenify-scaffold/etc/conda/activate.d/libxml2-split_activate.sh
++++ test -n ''
++++ xml_catalog_files_libxml2=
++++ XML_CATALOG_FILES=
++++ conda_catalog_files=
++++ ifs_libxml2=' 	
+'
++++ IFS=' '
++++ rem=/workspace/miniforge3/envs/antigenify-scaffold
++++ for pre in ${rem}
++++ test '' = /workspace/miniforge3/envs/antigenify-scaffold
++++ conda_catalog_files=/workspace/miniforge3/envs/antigenify-scaffold
++++ rem=
++++ IFS=' 	
+'
++++ conda_catalog_files='file:///workspace/miniforge3/envs/antigenify-scaffold/etc/xml/catalog file:///etc/xml/catalog'
++++ export 'XML_CATALOG_FILES=file:///workspace/miniforge3/envs/antigenify-scaffold/etc/xml/catalog file:///etc/xml/catalog'
++++ XML_CATALOG_FILES='file:///workspace/miniforge3/envs/antigenify-scaffold/etc/xml/catalog file:///etc/xml/catalog'
++++ unset conda_catalog_files ifs_libxml2 rem
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ cd /workspace/Antigenify-SE3
++ which python
+/workspace/miniforge3/envs/antigenify-scaffold/bin/python
++ python -V
+Python 3.11.18
++ pip install -e . --no-deps
+Obtaining file:///workspace/Antigenify-SE3
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: antigenify-surface
+  Building editable for antigenify-surface (pyproject.toml): started
+  Building editable for antigenify-surface (pyproject.toml): finished with status 'done'
+  Created wheel for antigenify-surface: filename=antigenify_surface-0.1.0-0.editable-py3-none-any.whl size=2748 sha256=81e2e9bc57f9fa2a081f7c86c85613d2b73fd8ffbcf2cfbe068ef251c6d222a9
+  Stored in directory: /tmp/pip-ephem-wheel-cache-ch1ethvp/wheels/e1/91/9d/fe07a0662391a67f35e8eb2162c2dae47c3acbf93a33879f92
+Successfully built antigenify-surface
+Installing collected packages: antigenify-surface
+Successfully installed antigenify-surface
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
++ pip check
+No broken requirements found.
++ python -c 'import torch; print(torch.__version__, '\''| built for CUDA'\'', torch.version.cuda)'
+2.5.1.post303 | built for CUDA 11.8
++ conda list '^pytorch'
++ local cmd=list
++ case "$cmd" in
++ __conda_exe list '^pytorch'
++ '[' -n '' ']'
++ /workspace/miniforge3/bin/conda list '^pytorch'
+# packages in environment at /workspace/miniforge3/envs/antigenify-scaffold:
+#
+# Name                     Version          Build                      Channel
+pytorch                    2.5.1            cuda118_py311hb9b6578_303  conda-forge
+pytorch-cuda               12.1             ha16c6d3_6                 pytorch
++ python -c 'import torch; print(torch.cuda.is_available(), torch.cuda.device_count(), torch.cuda.get_device_name(0))'
+True 1 NVIDIA A40
++ set +x
+### DONE 2026-11-20T01:03:21Z

@@ -1,0 +1,3 @@
+2026-11-20T01:45:48Z
+--- every figure in the capture-time files below was read AFTER the
+--- session's runs, not observed during them ---

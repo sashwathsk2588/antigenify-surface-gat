@@ -1,0 +1,635 @@
+### START 2026-11-20T00:56:17Z
+Fetch Shard Index for conda-forge/linux-64                                                      ⧖ Starting
+Fetch Shard Index for conda-forge/linux-64                                                ✔ Done (0.1 sec)
+Fetch Shard Index for conda-forge/noarch                                                        ⧖ Starting
+Fetch Shard Index for conda-forge/noarch                                                  ✔ Done (0.1 sec)
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                     ✔ Done (6.0 sec)
+Fetch Shard Index for pytorch/linux-64                                                          ⧖ Starting
+Fetch Shard Index for pytorch/linux-64                                                    ✔ Done (0.0 sec)
+Fetch Shard Index for pytorch/noarch                                                            ⧖ Starting
+Fetch Shard Index for pytorch/noarch                                                      ✔ Done (0.1 sec)
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                     ✔ Done (0.2 sec)
+Fetch Shard Index for nvidia/linux-64                                                           ⧖ Starting
+Fetch Shard Index for nvidia/linux-64                                                     ✔ Done (0.0 sec)
+Fetch Shard Index for nvidia/noarch                                                             ⧖ Starting
+Fetch Shard Index for nvidia/noarch                                                       ✔ Done (0.0 sec)
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                     ✔ Done (0.8 sec)
+Using Cached Shard Index for conda-forge/linux-64                                                   ✔ Done
+Using Cached Shard Index for conda-forge/noarch                                                     ✔ Done
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                     ✔ Done (2.3 sec)
+Using Cached Shard Index for pytorch/linux-64                                                       ✔ Done
+Using Cached Shard Index for pytorch/noarch                                                         ✔ Done
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                     ✔ Done (0.0 sec)
+Using Cached Shard Index for nvidia/linux-64                                                        ✔ Done
+Using Cached Shard Index for nvidia/noarch                                                          ✔ Done
+Fetching and Parsing Packages' Shards                                                           ⧖ Starting
+Fetching and Parsing Packages' Shards                                                     ✔ Done (0.0 sec)
+
+Resolving Environment                                                                           ⧖ Starting
+Resolving Environment                                                                     ✔ Done (2.8 sec)
+
+Transaction
+
+  Prefix: /workspace/miniforge3/envs/antigenify-scaffold
+
+  Updating specs:
+
+   - python=3.11
+   - pytorch[version=">=2.2,<2.6"]
+   - pytorch-cuda=12.1
+   - numpy[version=">=1.26,<2"]
+   - scipy>=1.11
+   - pandas>=2.0
+   - biopython>=1.80
+   - biotite=0.36.1
+   - dm-tree=0.1.8
+   - mdtraj=1.9.7
+   - einops=0.6.0
+   - absl-py=0.15.0
+   - openmm=8.0.0
+   - pdbfixer=1.8.1
+   - pytest>=8
+   - pip
+
+
+  Package                         Version  Build                      Channel           Size
+──────────────────────────────────────────────────────────────────────────────────────────────
+  Install:
+──────────────────────────────────────────────────────────────────────────────────────────────
+
+  + _openmp_mutex                     4.5  8_kmp_llvm                 conda-forge        8kB
+  + _python_abi3_support              1.0  hd8ed1ab_3                 conda-forge     Cached
+  + absl-py                        0.15.0  pyhd8ed1ab_0               conda-forge      100kB
+  + astunparse                      1.6.3  pyhd8ed1ab_3               conda-forge       18kB
+  + aws-c-auth                     0.10.4  h4610da3_2                 conda-forge      135kB
+  + aws-c-cal                      0.9.15  h6bbde05_1                 conda-forge       57kB
+  + aws-c-common                   0.14.3  hb03c661_0                 conda-forge      246kB
+  + aws-c-compression               0.3.2  h01ee8f8_5                 conda-forge       22kB
+  + aws-c-http                     0.11.0  hbe094ff_5                 conda-forge      231kB
+  + aws-c-io                       0.27.5  h4f381ba_1                 conda-forge      184kB
+  + aws-c-s3                       0.13.1  h7508075_1                 conda-forge      158kB
+  + aws-c-sdkutils                  0.2.7  h01ee8f8_3                 conda-forge       69kB
+  + aws-checksums                  0.2.10  h01ee8f8_5                 conda-forge      102kB
+  + biopython                        1.88  py311h0d48ccd_2            conda-forge        3MB
+  + biotite                        0.36.1  py311hcb2cf0a_0            conda-forge       36MB
+  + blosc                          1.21.7  ha7ee91d_2                 conda-forge       54kB
+  + bzip2                           1.0.8  hda65f42_10                conda-forge     Cached
+  + c-ares                         1.34.9  hebe6cf0_0                 conda-forge     Cached
+  + c-blosc2                        3.6.2  h37d8631_0                 conda-forge      460kB
+  + ca-certificates            2026.10.23  hbd8a1cb_0                 conda-forge     Cached
+  + certifi                    2026.10.23  pyhd8ed1ab_3               conda-forge     Cached
+  + charset-normalizer              3.5.2  h1114479_0                 conda-forge     Cached
+  + colorama                        0.4.6  pyhd8ed1ab_1               conda-forge     Cached
+  + cpython                       3.11.18  py311hd8ed1ab_0            conda-forge       49kB
+  + cuda-cudart                  12.1.105  0                          nvidia           193kB
+  + cuda-cupti                   12.1.105  0                          nvidia            16MB
+  + cuda-libraries                 12.1.0  0                          nvidia             2kB
+  + cuda-nvrtc                   12.1.105  0                          nvidia            21MB
+  + cuda-nvtx                    12.1.105  0                          nvidia            58kB
+  + cuda-opencl                  12.4.127  0                          nvidia            12kB
+  + cuda-runtime                   12.1.0  0                          nvidia             1kB
+  + cuda-version                     11.8  h70ddcb2_3                 conda-forge       21kB
+  + cudatoolkit                    11.8.0  h4ba93d1_13                conda-forge      716MB
+  + cudnn                        9.10.1.4  haad7af6_0                 conda-forge       19kB
+  + dm-tree                         0.1.8  py311h4c735e0_6            conda-forge      124kB
+  + einops                          0.6.0  pyhd8ed1ab_0               conda-forge       39kB
+  + exceptiongroup                  1.3.1  pyhd8ed1ab_0               conda-forge       21kB
+  + filelock                       4.2.12  pyh5ded981_0               conda-forge      189kB
+  + fsspec                       2026.9.0  pyhd8ed1ab_0               conda-forge      164kB
+  + gmp                             6.3.0  hfd2156b_3                 conda-forge      493kB
+  + gmpy2                           2.3.2  py311hbc40be8_1            conda-forge      313kB
+  + hdf5                            2.2.0  nompi_hc529623_100         conda-forge        4MB
+  + idna                             3.20  pyh5ded981_0               conda-forge     Cached
+  + iniconfig                       2.3.1  pyhd8ed1ab_0               conda-forge       14kB
+  + jinja2                          3.1.6  pyhcf101f3_1               conda-forge     Cached
+  + kernel-headers_linux-64        6.12.0  he073ed8_6                 conda-forge        2MB
+  + keyutils                        1.6.3  h7cc23a3_1                 conda-forge     Cached
+  + krb5                           1.22.2  hbc21106_2                 conda-forge     Cached
+  + ld_impl_linux-64               2.46.1  default_hbd61a6d_103       conda-forge     Cached
+  + libabseil                  20240722.0  cxx17_hbbce691_4           conda-forge        1MB
+  + libaec                          1.1.8  h659bb9a_1                 conda-forge       38kB
+  + libblas                         3.9.0  37_h5875eb1_mkl            conda-forge       18kB
+  + libcblas                        3.9.0  37_hfef963f_mkl            conda-forge       17kB
+  + libcublas                   12.1.0.26  0                          nvidia           345MB
+  + libcudnn                     9.10.1.4  h7d33bf5_0                 conda-forge      278MB
+  + libcudnn-dev                 9.10.1.4  h0fdc2d1_0                 conda-forge       44kB
+  + libcufft                     11.0.2.4  0                          nvidia           108MB
+  + libcufile                     1.9.1.3  0                          nvidia             1MB
+  + libcurand                  10.3.5.147  0                          nvidia            54MB
+  + libcurl                        8.21.0  hcf29cc6_1                 conda-forge      479kB
+  + libcusolver                 11.4.4.55  0                          nvidia           103MB
+  + libcusparse                 12.0.2.55  0                          nvidia           171MB
+  + libedit                  3.1.20260512  pl5321h373387f_0           conda-forge     Cached
+  + libev                            4.33  h280c20c_3                 conda-forge     Cached
+  + libexpat                        2.9.0  hd2095e1_0                 conda-forge     Cached
+  + libffi                          3.7.0  h81df57d_1                 conda-forge     Cached
+  + libgcc                         16.2.0  ha9f2e26_7                 conda-forge     Cached
+  + libgcc-ng                      16.2.0  h69a702a_7                 conda-forge       29kB
+  + libgfortran                    16.2.0  h69a702a_7                 conda-forge       29kB
+  + libgfortran5                   16.2.0  h6b99dfc_7                 conda-forge        3MB
+  + libhwloc                       2.15.0  default_hd7c4d0c_1001      conda-forge        2MB
+  + libiconv                         1.18  h0cb94f2_3                 conda-forge     Cached
+  + liblapack                       3.9.0  37_h5e43f62_mkl            conda-forge       18kB
+  + liblzma                         5.8.3  hb03c661_1                 conda-forge     Cached
+  + libmagma                        2.8.0  h9ddd185_2                 conda-forge      332MB
+  + libmagma_sparse                 2.8.0  h9ddd185_0                 conda-forge        7MB
+  + libnghttp2                     1.71.0  hc5e5977_0                 conda-forge     Cached
+  + libnpp                      12.0.2.50  0                          nvidia           147MB
+  + libnsl                          2.0.1  hb9d3cd8_1                 conda-forge       34kB
+  + libnvjitlink                 12.1.105  0                          nvidia            18MB
+  + libnvjpeg                   12.1.1.14  0                          nvidia             3MB
+  + libprotobuf                    5.28.2  h5b01275_0                 conda-forge        3MB
+  + libpython                     3.11.18  ha57cdbe_0_cpython         conda-forge        8MB
+  + libsqlite                      3.54.1  h0737f62_101               conda-forge      980kB
+  + libssh2                        1.11.1  h6154650_1                 conda-forge     Cached
+  + libstdcxx                      16.2.0  h934c35e_7                 conda-forge     Cached
+  + libstdcxx-ng                   16.2.0  hdf11a46_7                 conda-forge       29kB
+  + libtorch                        2.5.1  cuda118_hb34f2e8_303       conda-forge      489MB
+  + libuuid                        2.42.4  hcfc3c73_1                 conda-forge     Cached
+  + libuv                          1.52.1  h280c20c_1                 conda-forge      420kB
+  + libxcrypt                      4.4.38  h280c20c_0                 conda-forge      102kB
+  + libxml2                        2.15.4  ha7a5771_1                 conda-forge       47kB
+  + libxml2-16                     2.15.4  hbdfff7e_1                 conda-forge      566kB
+  + libzlib                         1.3.2  h25fd6f3_3                 conda-forge     Cached
+  + llvm-openmp                    23.1.6  h7148c6a_0                 conda-forge        6MB
+  + lz4-c                          1.11.1  hee9eb32_0                 conda-forge      237kB
+  + markupsafe                      3.0.4  py311h364832d_5            conda-forge       28kB
+  + mdtraj                          1.9.7  py311hbd79781_4            conda-forge        2MB
+  + mkl                          2024.2.2  ha770c72_17                conda-forge      125MB
+  + mpc                             1.4.1  ha2cb11d_0                 conda-forge      101kB
+  + mpfr                            4.2.2  ha2cb11d_1                 conda-forge      730kB
+  + mpmath                          1.4.1  pyhd8ed1ab_0               conda-forge      465kB
+  + msgpack-python                  1.2.4  py311h4c6fd42_1            conda-forge      122kB
+  + nccl                         2.27.3.1  h03a54cd_0                 conda-forge      133MB
+  + ncurses                           6.6  hdb14827_1                 conda-forge     Cached
+  + networkx                        3.6.1  pyhcf101f3_0               conda-forge        2MB
+  + numexpr                        2.14.1  mkl_py311h3762c3e_1        conda-forge      221kB
+  + numpy                          1.26.4  py311h64a7726_0            conda-forge        8MB
+  + ocl-icd                         2.3.4  hb03c661_1                 conda-forge      110kB
+  + ocl-icd-system                  1.0.0  1                          conda-forge        4kB
+  + opencl-headers             2025.06.13  hecca717_0                 conda-forge       56kB
+  + openmm                          8.0.0  py311h9766050_4            conda-forge       11MB
+  + openssl                         3.6.5  h781a0a9_0                 conda-forge     Cached
+  + packaging                        26.3  pyhc364b38_0               conda-forge     Cached
+  + pandas                          2.3.3  py311hed34c8f_2            conda-forge       15MB
+  + pdbfixer                        1.8.1  pyh6c4a22f_0               conda-forge      510kB
+  + pip                            26.2.2  pyh8b19718_2               conda-forge        1MB
+  + pluggy                          1.7.0  pyh5ded981_0               conda-forge     Cached
+  + py-cpuinfo                      9.0.0  pyhd8ed1ab_1               conda-forge       26kB
+  + pygments                       2.21.0  pyhcf101f3_0               conda-forge      959kB
+  + pyparsing                       3.3.3  pyh5ded981_0               conda-forge      114kB
+  + pytables                       3.11.1  py311h9acb22d_8            conda-forge        2MB
+  + pytest                          9.2.0  pyhc364b38_1               conda-forge      327kB
+  + python                        3.11.18  h5f976f7_0_cpython         conda-forge       23MB
+  + python-dateutil                 4.0.0  pyh5ded981_0               conda-forge       90kB
+  + python-gil                    3.11.18  hd8ed1ab_0                 conda-forge       49kB
+  + python-tzdata                  2026.6  pyh5ded981_0               conda-forge      141kB
+  + python_abi                       3.11  9_cp311                    conda-forge        7kB
+  + pytorch                         2.5.1  cuda118_py311hb9b6578_303  conda-forge       38MB
+  + pytorch-cuda                     12.1  ha16c6d3_6                 pytorch            7kB
+  + pytz                           2026.6  pyh5ded981_0               conda-forge      202kB
+  + readline                          8.3  hd6e31c0_1                 conda-forge     Cached
+  + requests                       2.34.2  pyhcf101f3_0               conda-forge     Cached
+  + s2n                             1.7.6  h7e3ee7f_0                 conda-forge      394kB
+  + scipy                          1.17.1  py311hbe70eeb_1            conda-forge       17MB
+  + setuptools                     84.2.1  pyhe730653_0               conda-forge     Cached
+  + six                            1.17.0  pyhe01879c_1               conda-forge       18kB
+  + sleef                           3.9.0  ha0421bc_0                 conda-forge        2MB
+  + snappy                          1.3.1  h7edda9a_1                 conda-forge       48kB
+  + sympy                          1.14.0  pyh2585a3b_106             conda-forge        5MB
+  + sysroot_linux-64                 2.39  hc4b9eeb_6                 conda-forge       42MB
+  + tbb                         2021.13.0  h7148c6a_9                 conda-forge      172kB
+  + tk                             8.6.13  noxft_h1df4ec4_4           conda-forge     Cached
+  + tomli                           2.5.0  pyh5ded981_0               conda-forge     Cached
+  + typing-extensions              4.16.0  h69aa097_0                 conda-forge     Cached
+  + typing_extensions              4.16.0  pyhcf101f3_0               conda-forge     Cached
+  + tzdata                          2026e  h5d301ff_0                 conda-forge     Cached
+  + urllib3                         2.8.0  pyh5ded981_1               conda-forge      113kB
+  + wheel                          0.48.0  pyhd8ed1ab_0               conda-forge       35kB
+  + zlib                            1.3.2  h25fd6f3_3                 conda-forge       96kB
+  + zlib-ng                         2.3.3  hce19668_1                 conda-forge      124kB
+  + zstd                            1.5.7  hb78ec9c_7                 conda-forge     Cached
+
+  Summary:
+
+  Install: 152 packages
+
+  Total download: 3GB
+
+──────────────────────────────────────────────────────────────────────────────────────────────
+
+
+warning  libmamba Security Warning: This transaction includes executing package scripts (pre/post-link/unlink) if present. These scripts can contain arbitrary code. Please ensure you trust the package sources.
+Confirm changes: [Y/n] 
+Transaction starting
+Linking libcublas-12.1.0.26-0
+Linking libnvjitlink-12.1.105-0
+Linking libcusparse-12.0.2.55-0
+Linking libnpp-12.0.2.50-0
+Linking libcusolver-11.4.4.55-0
+Linking libcufft-11.0.2.4-0
+Linking cuda-nvtx-12.1.105-0
+Linking cuda-nvrtc-12.1.105-0
+Linking cuda-cupti-12.1.105-0
+Linking cuda-cudart-12.1.105-0
+Linking libnvjpeg-12.1.1.14-0
+Linking cuda-opencl-12.4.127-0
+Linking libcurand-10.3.5.147-0
+Linking libcufile-1.9.1.3-0
+Linking cuda-libraries-12.1.0-0
+Linking cuda-runtime-12.1.0-0
+Linking ca-certificates-2026.10.23-hbd8a1cb_0
+Linking python_abi-3.11-9_cp311
+Linking kernel-headers_linux-64-6.12.0-he073ed8_6
+Linking cuda-version-11.8-h70ddcb2_3
+Linking tzdata-2026e-h5d301ff_0
+Linking sysroot_linux-64-2.39-hc4b9eeb_6
+Linking libzlib-1.3.2-h25fd6f3_3
+Linking llvm-openmp-23.1.6-h7148c6a_0
+Linking zstd-1.5.7-hb78ec9c_7
+Linking zlib-1.3.2-h25fd6f3_3
+Linking _openmp_mutex-4.5-8_kmp_llvm
+Linking ld_impl_linux-64-2.46.1-default_hbd61a6d_103
+Linking libgcc-16.2.0-ha9f2e26_7
+Linking libev-4.33-h280c20c_3
+Linking keyutils-1.6.3-h7cc23a3_1
+Linking c-ares-1.34.9-hebe6cf0_0
+Linking aws-c-common-0.14.3-hb03c661_0
+Linking libiconv-1.18-h0cb94f2_3
+Linking bzip2-1.0.8-hda65f42_10
+Linking libnsl-2.0.1-hb9d3cd8_1
+Linking libexpat-2.9.0-hd2095e1_0
+Linking libuuid-2.42.4-hcfc3c73_1
+Linking openssl-3.6.5-h781a0a9_0
+Linking libffi-3.7.0-h81df57d_1
+Linking libsqlite-3.54.1-h0737f62_101
+Linking liblzma-5.8.3-hb03c661_1
+Linking ncurses-6.6-hdb14827_1
+Linking tk-8.6.13-noxft_h1df4ec4_4
+Linking libuv-1.52.1-h280c20c_1
+Linking libgfortran5-16.2.0-h6b99dfc_7
+Linking libgcc-ng-16.2.0-h69a702a_7
+Linking libstdcxx-16.2.0-h934c35e_7
+Linking libpython-3.11.18-ha57cdbe_0_cpython
+Linking libxcrypt-4.4.38-h280c20c_0
+Linking aws-c-compression-0.3.2-h01ee8f8_5
+Linking aws-checksums-0.2.10-h01ee8f8_5
+Linking aws-c-sdkutils-0.2.7-h01ee8f8_3
+Linking libssh2-1.11.1-h6154650_1
+Linking s2n-1.7.6-h7e3ee7f_0
+Linking aws-c-cal-0.9.15-h6bbde05_1
+Linking libxml2-16-2.15.4-hbdfff7e_1
+Linking libedit-3.1.20260512-pl5321h373387f_0
+Linking readline-8.3-hd6e31c0_1
+Linking libgfortran-16.2.0-h69a702a_7
+Linking zlib-ng-2.3.3-hce19668_1
+Linking libnghttp2-1.71.0-hc5e5977_0
+Linking lz4-c-1.11.1-hee9eb32_0
+Linking opencl-headers-2025.06.13-hecca717_0
+Linking libaec-1.1.8-h659bb9a_1
+Linking gmp-6.3.0-hfd2156b_3
+Linking sleef-3.9.0-ha0421bc_0
+Linking snappy-1.3.1-h7edda9a_1
+Linking libstdcxx-ng-16.2.0-hdf11a46_7
+Linking libabseil-20240722.0-cxx17_hbbce691_4
+Linking aws-c-io-0.27.5-h4f381ba_1
+Linking libxml2-2.15.4-ha7a5771_1
+Linking krb5-1.22.2-hbc21106_2
+Linking python-3.11.18-h5f976f7_0_cpython
+Linking c-blosc2-3.6.2-h37d8631_0
+Linking ocl-icd-2.3.4-hb03c661_1
+warning  libmamba [ocl-icd-2.3.4-hb03c661_1] The following files were already present in the environment:
+    - lib/libOpenCL.so.1
+    - lib/libOpenCL.so.1.0.0
+Linking mpfr-4.2.2-ha2cb11d_1
+Linking blosc-1.21.7-ha7ee91d_2
+Linking nccl-2.27.3.1-h03a54cd_0
+Linking cudatoolkit-11.8.0-h4ba93d1_13
+warning  libmamba Executing post-link script for package 'cudatoolkit'.
+By downloading and using the CUDA Toolkit conda packages, you accept the terms and conditions of the CUDA End User License Agreement (EULA): https://docs.nvidia.com/cuda/eula/index.html
+
+warning  libmamba [cudatoolkit-11.8.0-h4ba93d1_13] The following files were already present in the environment:
+    - lib/libcupti.so
+    - lib/libcurand.so.10
+    - lib/libcusolver.so.11
+    - lib/libcusolverMg.so.11
+    - lib/libnvToolsExt.so
+    - lib/libnvToolsExt.so.1
+    - lib/libnvToolsExt.so.1.0.0
+Linking libprotobuf-5.28.2-h5b01275_0
+Linking aws-c-http-0.11.0-hbe094ff_5
+Linking libhwloc-2.15.0-default_hd7c4d0c_1001
+Linking libcurl-8.21.0-hcf29cc6_1
+Linking markupsafe-3.0.4-py311h364832d_5
+Linking msgpack-python-1.2.4-py311h4c6fd42_1
+Linking dm-tree-0.1.8-py311h4c735e0_6
+Linking ocl-icd-system-1.0.0-1
+warning  libmamba Executing post-link script for package 'ocl-icd-system'.
+By downloading and using the CUDA Toolkit conda packages, you accept the terms and conditions of the CUDA End User License Agreement (EULA): https://docs.nvidia.com/cuda/eula/index.html
+
+Linking mpc-1.4.1-ha2cb11d_0
+Linking libcudnn-9.10.1.4-h7d33bf5_0
+Linking aws-c-auth-0.10.4-h4610da3_2
+Linking tbb-2021.13.0-h7148c6a_9
+Linking gmpy2-2.3.2-py311hbc40be8_1
+Linking libcudnn-dev-9.10.1.4-h0fdc2d1_0
+Linking aws-c-s3-0.13.1-h7508075_1
+Linking mkl-2024.2.2-ha770c72_17
+Linking cudnn-9.10.1.4-haad7af6_0
+Linking hdf5-2.2.0-nompi_hc529623_100
+Linking libblas-3.9.0-37_h5875eb1_mkl
+Linking libcblas-3.9.0-37_hfef963f_mkl
+Linking liblapack-3.9.0-37_h5e43f62_mkl
+Linking libmagma-2.8.0-h9ddd185_2
+Linking numpy-1.26.4-py311h64a7726_0
+Linking libmagma_sparse-2.8.0-h9ddd185_0
+Linking numexpr-2.14.1-mkl_py311h3762c3e_1
+Linking scipy-1.17.1-py311hbe70eeb_1
+Linking openmm-8.0.0-py311h9766050_4
+Linking biopython-1.88-py311h0d48ccd_2
+Linking libtorch-2.5.1-cuda118_hb34f2e8_303
+Linking pytorch-cuda-12.1-ha16c6d3_6
+Linking py-cpuinfo-9.0.0-pyhd8ed1ab_1
+Linking urllib3-2.8.0-pyh5ded981_1
+Linking idna-3.20-pyh5ded981_0
+Linking certifi-2026.10.23-pyhd8ed1ab_3
+Linking mpmath-1.4.1-pyhd8ed1ab_0
+Linking cpython-3.11.18-py311hd8ed1ab_0
+Linking filelock-4.2.12-pyh5ded981_0
+Linking typing_extensions-4.16.0-pyhcf101f3_0
+Linking fsspec-2026.9.0-pyhd8ed1ab_0
+Linking python-tzdata-2026.6-pyh5ded981_0
+Linking pytz-2026.6-pyh5ded981_0
+Linking pyparsing-3.3.3-pyh5ded981_0
+Linking networkx-3.6.1-pyhcf101f3_0
+Linking colorama-0.4.6-pyhd8ed1ab_1
+Linking pluggy-1.7.0-pyh5ded981_0
+Linking iniconfig-2.3.1-pyhd8ed1ab_0
+Linking tomli-2.5.0-pyh5ded981_0
+Linking pygments-2.21.0-pyhcf101f3_0
+Linking packaging-26.3-pyhc364b38_0
+Linking setuptools-84.2.1-pyhe730653_0
+Linking six-1.17.0-pyhe01879c_1
+Linking einops-0.6.0-pyhd8ed1ab_0
+Linking jinja2-3.1.6-pyhcf101f3_1
+Linking python-gil-3.11.18-hd8ed1ab_0
+Linking sympy-1.14.0-pyh2585a3b_106
+Linking typing-extensions-4.16.0-h69aa097_0
+Linking exceptiongroup-1.3.1-pyhd8ed1ab_0
+Linking python-dateutil-4.0.0-pyh5ded981_0
+Linking wheel-0.48.0-pyhd8ed1ab_0
+Linking pdbfixer-1.8.1-pyh6c4a22f_0
+Linking astunparse-1.6.3-pyhd8ed1ab_3
+Linking absl-py-0.15.0-pyhd8ed1ab_0
+Linking _python_abi3_support-1.0-hd8ed1ab_3
+Linking pytest-9.2.0-pyhc364b38_1
+Linking pip-26.2.2-pyh8b19718_2
+Linking pytorch-2.5.1-cuda118_py311hb9b6578_303
+Linking pytables-3.11.1-py311h9acb22d_8
+Linking pandas-2.3.3-py311hed34c8f_2
+Linking charset-normalizer-3.5.2-h1114479_0
+Linking mdtraj-1.9.7-py311hbd79781_4
+Linking requests-2.34.2-pyhcf101f3_0
+Linking biotite-0.36.1-py311hcb2cf0a_0
+
+Transaction finished
+
+
+To activate this environment, use:
+
+    mamba activate antigenify-scaffold
+
+Or to execute a single command in this environment, use:
+
+    mamba run -n antigenify-scaffold mycommand
+
+warning  libmamba You are using 'pip' as an additional package manager.
+    Be aware that packages installed with 'pip' are managed independently from 'conda-forge' channel.
+
+Installing pip packages: setuptools<81, fair-esm==2.0.0, omegaconf==2.3.0, hydra-core==1.3.1, GPUtil==1.4.0, tmtools==0.0.3, scikit-learn==1.2.1, wandb==0.13.10, ml-collections==0.1.1, deepspeed==0.14.4, pydantic>=1.10.27,<2, torch-geometric>=2.5, trimesh>=4.0, rtree>=1.0
+Collecting setuptools<81 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 1))
+  Downloading setuptools-80.10.2-py3-none-any.whl.metadata (6.6 kB)
+Collecting fair-esm==2.0.0 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 2))
+  Downloading fair_esm-2.0.0-py3-none-any.whl.metadata (37 kB)
+Collecting omegaconf==2.3.0 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 3))
+  Downloading omegaconf-2.3.0-py3-none-any.whl.metadata (3.9 kB)
+Collecting hydra-core==1.3.1 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 4))
+  Downloading hydra_core-1.3.1-py3-none-any.whl.metadata (4.8 kB)
+Collecting GPUtil==1.4.0 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 5))
+  Downloading GPUtil-1.4.0.tar.gz (5.5 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting tmtools==0.0.3 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 6))
+  Downloading tmtools-0.0.3-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.4 kB)
+Collecting scikit-learn==1.2.1 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 7))
+  Downloading scikit_learn-1.2.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (11 kB)
+Collecting wandb==0.13.10 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading wandb-0.13.10-py3-none-any.whl.metadata (7.7 kB)
+Collecting ml-collections==0.1.1 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 9))
+  Downloading ml_collections-0.1.1.tar.gz (77 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting deepspeed==0.14.4 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10))
+  Downloading deepspeed-0.14.4.tar.gz (1.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 10.5 MB/s  0:00:00
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting pydantic<2,>=1.10.27 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 11))
+  Downloading pydantic-1.10.27-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (155 kB)
+Collecting torch-geometric>=2.5 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12))
+  Downloading torch_geometric-2.8.1-py3-none-any.whl.metadata (64 kB)
+Collecting trimesh>=4.0 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 13))
+  Downloading trimesh-5.2.1-py3-none-any.whl.metadata (13 kB)
+Collecting rtree>=1.0 (from -r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 14))
+  Downloading rtree-1.4.1-py3-none-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (2.1 kB)
+Collecting antlr4-python3-runtime==4.9.* (from omegaconf==2.3.0->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 3))
+  Downloading antlr4-python3-runtime-4.9.3.tar.gz (117 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting PyYAML>=5.1.0 (from omegaconf==2.3.0->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 3))
+  Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+Requirement already satisfied: packaging in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from hydra-core==1.3.1->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 4)) (26.3)
+Requirement already satisfied: numpy in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from tmtools==0.0.3->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 6)) (1.26.4)
+Requirement already satisfied: scipy>=1.3.2 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from scikit-learn==1.2.1->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 7)) (1.17.1)
+Collecting joblib>=1.1.1 (from scikit-learn==1.2.1->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 7))
+  Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting threadpoolctl>=2.0.0 (from scikit-learn==1.2.1->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 7))
+  Downloading threadpoolctl-3.8.0-py3-none-any.whl.metadata (29 kB)
+Collecting Click!=8.0.0,>=7.0 (from wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting GitPython>=1.0.0 (from wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading gitpython-3.2.1-py3-none-any.whl.metadata (13 kB)
+Requirement already satisfied: requests<3,>=2.0.0 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8)) (2.34.2)
+Collecting psutil>=5.0.0 (from wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting sentry-sdk>=1.0.0 (from wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading sentry_sdk-2.75.0-py3-none-any.whl.metadata (11 kB)
+Collecting docker-pycreds>=0.4.0 (from wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading docker_pycreds-0.4.0-py2.py3-none-any.whl.metadata (1.8 kB)
+Collecting pathtools (from wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading pathtools-0.1.2.tar.gz (11 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting setproctitle (from wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading setproctitle-1.3.8-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (10 kB)
+Collecting appdirs>=1.4.3 (from wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading appdirs-1.4.4-py2.py3-none-any.whl.metadata (9.0 kB)
+Collecting protobuf!=4.21.0,<5,>=3.19.0 (from wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading protobuf-4.25.9-cp37-abi3-manylinux2014_x86_64.whl.metadata (541 bytes)
+Requirement already satisfied: absl-py in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from ml-collections==0.1.1->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 9)) (0.15.0)
+Requirement already satisfied: six in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from ml-collections==0.1.1->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 9)) (1.17.0)
+Collecting contextlib2 (from ml-collections==0.1.1->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 9))
+  Downloading contextlib2-21.6.0-py2.py3-none-any.whl.metadata (4.1 kB)
+Collecting hjson (from deepspeed==0.14.4->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10))
+  Downloading hjson-3.1.0-py3-none-any.whl.metadata (2.6 kB)
+Collecting ninja (from deepspeed==0.14.4->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10))
+  Downloading ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.4 kB)
+Collecting nvidia-ml-py (from deepspeed==0.14.4->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10))
+  Downloading nvidia_ml_py-13.615.71-py3-none-any.whl.metadata (9.7 kB)
+Requirement already satisfied: py-cpuinfo in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from deepspeed==0.14.4->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10)) (9.0.0)
+Requirement already satisfied: torch in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from deepspeed==0.14.4->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10)) (2.5.1.post303)
+Collecting tqdm (from deepspeed==0.14.4->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10))
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Requirement already satisfied: typing-extensions>=4.2.0 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from pydantic<2,>=1.10.27->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 11)) (4.16.0)
+Requirement already satisfied: charset_normalizer<4,>=2 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from requests<3,>=2.0.0->wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8)) (3.5.2)
+Requirement already satisfied: idna<4,>=2.5 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from requests<3,>=2.0.0->wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8)) (3.20)
+Requirement already satisfied: urllib3<3,>=1.26 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from requests<3,>=2.0.0->wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8)) (2.8.0)
+Requirement already satisfied: certifi>=2023.5.7 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from requests<3,>=2.0.0->wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8)) (2026.10.23)
+Collecting aiohttp (from torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12))
+  Downloading aiohttp-3.14.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Requirement already satisfied: fsspec in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12)) (2026.9.0)
+Requirement already satisfied: jinja2 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12)) (3.1.6)
+Requirement already satisfied: pyparsing in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12)) (3.3.3)
+Collecting xxhash (from torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12))
+  Downloading xxhash-4.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (18 kB)
+Collecting gitdb<5,>=4.0.1 (from GitPython>=1.0.0->wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading gitdb-4.0.12-py3-none-any.whl.metadata (1.2 kB)
+Collecting smmap<6,>=3.0.1 (from gitdb<5,>=4.0.1->GitPython>=1.0.0->wandb==0.13.10->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 8))
+  Downloading smmap-5.0.3-py3-none-any.whl.metadata (4.6 kB)
+Collecting cloudpickle>=3.0 (from joblib>=1.1.1->scikit-learn==1.2.1->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 7))
+  Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+Collecting aiohappyeyeballs>=2.5.0 (from aiohttp->torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12))
+  Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl.metadata (5.9 kB)
+Collecting aiosignal>=1.4.0 (from aiohttp->torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12))
+  Downloading aiosignal-1.4.0-py3-none-any.whl.metadata (3.7 kB)
+Collecting attrs>=17.3.0 (from aiohttp->torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12))
+  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Collecting frozenlist>=1.1.1 (from aiohttp->torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12))
+  Downloading frozenlist-1.8.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (20 kB)
+Collecting multidict<8.0,>=4.5 (from aiohttp->torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12))
+  Downloading multidict-7.2.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.1 kB)
+Collecting propcache>=0.2.0 (from aiohttp->torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12))
+  Downloading propcache-0.5.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (25 kB)
+Collecting yarl<2.0,>=1.25.1 (from aiohttp->torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12))
+  Downloading yarl-1.25.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (111 kB)
+Requirement already satisfied: MarkupSafe>=2.0 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from jinja2->torch-geometric>=2.5->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 12)) (3.0.4)
+Requirement already satisfied: filelock in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from torch->deepspeed==0.14.4->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10)) (4.2.12)
+Requirement already satisfied: networkx in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from torch->deepspeed==0.14.4->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10)) (3.6.1)
+Requirement already satisfied: sympy!=1.13.2,>=1.13.1 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from torch->deepspeed==0.14.4->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10)) (1.14.0)
+Requirement already satisfied: mpmath<1.5,>=1.1.0 in /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages (from sympy!=1.13.2,>=1.13.1->torch->deepspeed==0.14.4->-r /workspace/Antigenify-SE3/mambafkoy7coi1wh (line 10)) (1.4.1)
+Downloading fair_esm-2.0.0-py3-none-any.whl (93 kB)
+Downloading omegaconf-2.3.0-py3-none-any.whl (79 kB)
+Downloading hydra_core-1.3.1-py3-none-any.whl (154 kB)
+Downloading tmtools-0.0.3-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.6/1.6 MB 11.2 MB/s  0:00:00
+Downloading scikit_learn-1.2.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (9.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.6/9.6 MB 187.9 MB/s  0:00:00
+Downloading wandb-0.13.10-py3-none-any.whl (2.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 17.2 MB/s  0:00:00
+Downloading setuptools-80.10.2-py3-none-any.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 103.9 MB/s  0:00:00
+Downloading pydantic-1.10.27-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 168.4 MB/s  0:00:00
+Downloading protobuf-4.25.9-cp37-abi3-manylinux2014_x86_64.whl (295 kB)
+Downloading torch_geometric-2.8.1-py3-none-any.whl (1.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 106.8 MB/s  0:00:00
+Downloading trimesh-5.2.1-py3-none-any.whl (754 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 754.2/754.2 kB 87.6 MB/s  0:00:00
+Downloading rtree-1.4.1-py3-none-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (507 kB)
+Downloading appdirs-1.4.4-py2.py3-none-any.whl (9.6 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading docker_pycreds-0.4.0-py2.py3-none-any.whl (9.0 kB)
+Downloading gitpython-3.2.1-py3-none-any.whl (231 kB)
+Downloading gitdb-4.0.12-py3-none-any.whl (62 kB)
+Downloading smmap-5.0.3-py3-none-any.whl (24 kB)
+Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (806 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 806.6/806.6 kB 112.0 MB/s  0:00:00
+Downloading sentry_sdk-2.75.0-py3-none-any.whl (555 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 555.2/555.2 kB 81.2 MB/s  0:00:00
+Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+Downloading aiohttp-3.14.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.9/1.9 MB 221.2 MB/s  0:00:00
+Downloading multidict-7.2.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (510 kB)
+Downloading yarl-1.25.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl (15 kB)
+Downloading aiosignal-1.4.0-py3-none-any.whl (7.5 kB)
+Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Downloading frozenlist-1.8.0-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (231 kB)
+Downloading propcache-0.5.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (235 kB)
+Downloading contextlib2-21.6.0-py2.py3-none-any.whl (13 kB)
+Downloading hjson-3.1.0-py3-none-any.whl (54 kB)
+Downloading ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (183 kB)
+Downloading nvidia_ml_py-13.615.71-py3-none-any.whl (58 kB)
+Downloading setproctitle-1.3.8-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (32 kB)
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Downloading xxhash-4.1.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (471 kB)
+Building wheels for collected packages: GPUtil, ml-collections, deepspeed, antlr4-python3-runtime, pathtools
+  Building wheel for GPUtil (pyproject.toml): started
+  Building wheel for GPUtil (pyproject.toml): finished with status 'done'
+  Created wheel for GPUtil: filename=gputil-1.4.0-py3-none-any.whl size=7434 sha256=c992a1fe5ab259208c4a129f6c5ff116cc83f1a6f632264361a40656fe3506c3
+  Stored in directory: /root/.cache/pip/wheels/2b/4d/8f/55fb4f7b9b591891e8d3f72977c4ec6c7763b39c19f0861595
+  Building wheel for ml-collections (pyproject.toml): started
+  Building wheel for ml-collections (pyproject.toml): finished with status 'done'
+  Created wheel for ml-collections: filename=ml_collections-0.1.1-py3-none-any.whl size=94613 sha256=7b8a014be72bbae07e986b5d20db5646a4d9e340b4e0d233f7a8468113b39acf
+  Stored in directory: /root/.cache/pip/wheels/28/82/ef/a6971b09a96519d55ce6efef66f0cbcdef2ae9cc1e6b41daf7
+  Building wheel for deepspeed (pyproject.toml): started
+  Building wheel for deepspeed (pyproject.toml): finished with status 'done'
+  Created wheel for deepspeed: filename=deepspeed-0.14.4-py3-none-any.whl size=1445575 sha256=511b65b60f8b066276f12af599835fe9f417498e5c1adfb91a0eae30d7d27ec8
+  Stored in directory: /root/.cache/pip/wheels/8e/bb/99/b092ccb948b1383222922cd793a36eb783ef99b66c57d75758
+  Building wheel for antlr4-python3-runtime (pyproject.toml): started
+  Building wheel for antlr4-python3-runtime (pyproject.toml): finished with status 'done'
+  Created wheel for antlr4-python3-runtime: filename=antlr4_python3_runtime-4.9.3-py3-none-any.whl size=144590 sha256=edbb0871d9539085267ad3d9fd8c7c4505af37b19ecb27e5ba125cb5f38ef671
+  Stored in directory: /root/.cache/pip/wheels/1a/97/32/461f837398029ad76911109f07047fde1d7b661a147c7c56d1
+  Building wheel for pathtools (pyproject.toml): started
+  Building wheel for pathtools (pyproject.toml): finished with status 'done'
+  Created wheel for pathtools: filename=pathtools-0.1.2-py3-none-any.whl size=8885 sha256=ba51343dd87b6a2245fc4e23cfb813f0f13a4c891d7231af3536187664e4b67c
+  Stored in directory: /root/.cache/pip/wheels/ea/b7/8b/84e94095ea418b9442f5abeba4ca7b0ad52d3fe7b69d6238a6
+Successfully built GPUtil ml-collections deepspeed antlr4-python3-runtime pathtools
+Installing collected packages: pathtools, nvidia-ml-py, hjson, GPUtil, fair-esm, appdirs, antlr4-python3-runtime, xxhash, trimesh, tqdm, tmtools, threadpoolctl, smmap, setuptools, setproctitle, sentry-sdk, rtree, PyYAML, pydantic, psutil, protobuf, propcache, ninja, multidict, frozenlist, docker-pycreds, contextlib2, cloudpickle, Click, attrs, aiohappyeyeballs, yarl, omegaconf, ml-collections, joblib, gitdb, aiosignal, scikit-learn, hydra-core, GitPython, deepspeed, aiohttp, wandb, torch-geometric
+  Attempting uninstall: setuptools
+    Found existing installation: setuptools 84.2.1
+    Uninstalling setuptools-84.2.1:
+      Successfully uninstalled setuptools-84.2.1
+
+Successfully installed Click-8.5.1 GPUtil-1.4.0 GitPython-3.2.1 PyYAML-6.0.3 aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 antlr4-python3-runtime-4.9.3 appdirs-1.4.4 attrs-26.1.0 cloudpickle-3.1.3 contextlib2-21.6.0 deepspeed-0.14.4 docker-pycreds-0.4.0 fair-esm-2.0.0 frozenlist-1.8.0 gitdb-4.0.12 hjson-3.1.0 hydra-core-1.3.1 joblib-1.6.0 ml-collections-0.1.1 multidict-7.2.1 ninja-1.13.2 nvidia-ml-py-13.615.71 omegaconf-2.3.0 pathtools-0.1.2 propcache-0.5.4 protobuf-4.25.9 psutil-7.2.2 pydantic-1.10.27 rtree-1.4.1 scikit-learn-1.2.1 sentry-sdk-2.75.0 setproctitle-1.3.8 setuptools-80.10.2 smmap-5.0.3 threadpoolctl-3.8.0 tmtools-0.0.3 torch-geometric-2.8.1 tqdm-4.70.1 trimesh-5.2.1 wandb-0.13.10 xxhash-4.1.0 yarl-1.25.1
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+MAMBA_ENV_CREATE_EXIT=0 after 379s
+### DONE rc=0 2026-11-20T01:02:36Z

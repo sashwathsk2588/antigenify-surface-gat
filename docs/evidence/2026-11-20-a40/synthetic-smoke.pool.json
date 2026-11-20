@@ -1,0 +1,74 @@
+{
+  "epitope_count": 5,
+  "epitopes": [
+    {
+      "best_allele": "HLA-A*02:01",
+      "gene": "SYNTH",
+      "hgvsp": "p.SYNTH-1",
+      "length": 9,
+      "patient_id": "SYNTHETIC-SMOKE-01",
+      "rank": 0.1,
+      "score": 0.899,
+      "sequence": "WWWWWWWWW",
+      "start": 0,
+      "vaf": 0.5
+    },
+    {
+      "best_allele": "HLA-A*02:01",
+      "gene": "SYNTH",
+      "hgvsp": "p.SYNTH-2",
+      "length": 9,
+      "patient_id": "SYNTHETIC-SMOKE-01",
+      "rank": 0.2,
+      "score": 0.898,
+      "sequence": "YYYYYYYYY",
+      "start": 0,
+      "vaf": 0.5
+    },
+    {
+      "best_allele": "HLA-A*02:01",
+      "gene": "SYNTH",
+      "hgvsp": "p.SYNTH-3",
+      "length": 9,
+      "patient_id": "SYNTHETIC-SMOKE-01",
+      "rank": 0.3,
+      "score": 0.897,
+      "sequence": "FFFFFFFFF",
+      "start": 0,
+      "vaf": 0.5
+    },
+    {
+      "best_allele": "HLA-A*02:01",
+      "gene": "SYNTH",
+      "hgvsp": "p.SYNTH-4",
+      "length": 9,
+      "patient_id": "SYNTHETIC-SMOKE-01",
+      "rank": 0.4,
+      "score": 0.896,
+      "sequence": "HHHHHHHHH",
+      "start": 0,
+      "vaf": 0.5
+    },
+    {
+      "best_allele": "HLA-A*02:01",
+      "gene": "SYNTH",
+      "hgvsp": "p.SYNTH-5",
+      "length": 9,
+      "patient_id": "SYNTHETIC-SMOKE-01",
+      "rank": 0.5,
+      "score": 0.895,
+      "sequence": "KKKKKKKKK",
+      "start": 0,
+      "vaf": 0.5
+    }
+  ],
+  "patient_id": "SYNTHETIC-SMOKE-01",
+  "provenance": {
+    "generator": "scripts/make_synthetic_pool.py",
+    "note": "placeholder sequences over RESIDUE_ALPHABET; no patient or immunogenicity meaning",
+    "origin": "synthetic",
+    "purpose": "M3a smoke run",
+    "seed": 42
+  },
+  "schema_version": "neoantigen-v1"
+}
