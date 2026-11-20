@@ -10,7 +10,8 @@ Index bases cross here: layouts are 0-based, ProteinMPNN's fixed-positions
 interface is 1-based and keyed per chain.
 
 Input assumption: single-chain, backbone-only PDB text as FrameDiff writes it,
-with residues numbered 1..L. `_ca_lines` accepts ATOM and HETATM, deliberately
+with residues numbered contiguously and ascending from any start -- FrameDiff
+itself starts at 0, not 1. `_ca_lines` accepts ATOM and HETATM, deliberately
 wider than `geometry._is_atom` (ATOM only), so that stamping rewrites every atom
 of a fixed residue. All-atom or ligand-bearing input is out of scope and fails
 loudly rather than being mis-stamped -- a calcium HETATM, whose atom name is also
@@ -69,16 +70,23 @@ def stamp_fixed_sequence(pdb_text: str, layout: dict[str, Any]) -> str:
         raise ValueError(
             f"backbone has {len(numbers)} residues, layout expects {layout['length']}"
         )
-    if numbers != list(range(1, layout["length"] + 1)):
+    # The start is read from the backbone, not assumed: FrameDiff's save_traj numbers
+    # from 0 (see docs/evidence/2026-11-20-a40), and ProteinMPNN does not care what the
+    # number is -- it masks fixed positions by order from the first residue present
+    # (protein_mpnn_utils.py:103 builds the chain over range(min_resn, max_resn+1), and
+    # :290 indexes that array), so `fixed_positions`' 1-based ordinals stay correct.
+    first = numbers[0]
+    if numbers != list(range(first, first + layout["length"])):
         raise ValueError(
-            "backbone residues must be numbered 1..L contiguously for the layout's "
-            "0-based indices to map onto ProteinMPNN's 1-based positions"
+            "backbone residues must be numbered contiguously and ascending for the "
+            "layout's 0-based indices to map onto ProteinMPNN's positions; a gap makes "
+            "ProteinMPNN insert a GAP residue and shift every later fixed position"
         )
     fixed = layout["fixed_sequence"]
     stamped = []
     for line in pdb_text.splitlines():
         if _is_residue_line(line):
-            residue = fixed.get(int(line[22:26]) - 1)
+            residue = fixed.get(int(line[22:26]) - first)
             if residue is not None:
                 line = line[:17] + f"{THREE_LETTER[residue]:>3}" + line[20:]
         stamped.append(line)

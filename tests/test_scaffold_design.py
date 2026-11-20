@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from antigenify_surface.scaffold.config import ScaffoldConfig
@@ -27,6 +29,42 @@ def layout():
     config = ScaffoldConfig(n_epitopes=2, flank="AAY", body_per_epitope=25)
     pool = [epitope("WCDEFGHIK", 0.1), epitope("YLMNPQRST", 0.2), epitope("FVWYACDEG", 0.3)]
     return plan_layout(top_epitopes(pool, 2), config)
+
+
+@pytest.fixture
+def long_layout():
+    """A 200-residue layout, matching the real backbone fixture's length.
+
+    configs/scaffold.json's five 9-mers, AAY flanks and body_per_epitope=25 give
+    5*(3+9+3) + 5*25 = 200, which is why the committed backbone is bb_len200.
+    """
+
+    config = ScaffoldConfig(n_epitopes=5, flank="AAY", body_per_epitope=25)
+    pool = [
+        epitope("WCDEFGHIK", 0.1),
+        epitope("YLMNPQRST", 0.2),
+        epitope("FVWYACDEG", 0.3),
+        epitope("HKRDENQST", 0.4),
+        epitope("KMFPSTWYV", 0.5),
+    ]
+    return plan_layout(top_epitopes(pool, 5), config)
+
+
+@pytest.fixture
+def real_framediff_backbone():
+    """A real FrameDiff backbone from the 2026-11-20 A40 run, committed as evidence.
+
+    GPU-free: this is a text file in the repository, not a generated structure. It
+    is here so the real residue numbering is exercised by the suite; the fakes
+    cannot supply that, which is how the numbering defect reached a pod.
+    """
+
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "docs/evidence/2026-11-20-a40/out/backbones"
+        / "SYNTHETIC-SMOKE-01/bb_len200_seed123_0.pdb"
+    )
+    return path.read_text()
 
 
 def test_residue_letters_reads_the_sequence_a_pdb_carries():
@@ -69,12 +107,74 @@ def test_stamping_rejects_a_backbone_of_the_wrong_length(layout):
         stamp_fixed_sequence(fake_backbone_pdb(layout["length"] - 1), layout)
 
 
-def test_stamping_rejects_non_contiguous_residue_numbering(layout):
+def renumber(pdb_text, start):
+    """Rewrite every residue line's number so the chain begins at `start`."""
+
+    lines = []
+    for line in pdb_text.splitlines():
+        if line[:6].strip() in {"ATOM", "HETATM"}:
+            current = int(line[22:26])
+            line = line[:22] + f"{current - 1 + start:>4}" + line[26:]
+        lines.append(line)
+    return "\n".join(lines) + "\n"
+
+
+def test_stamping_accepts_the_zero_based_numbering_framediff_writes(layout):
+    # FrameDiff's save_traj numbers residues 0..L-1, not 1..L. The 2026-11-20 pod
+    # run failed here (docs/evidence/2026-11-20-a40), and no fake caught it because
+    # fake_backbone_pdb numbers from 1.
+    pdb = renumber(fake_backbone_pdb(layout["length"]), 0)
+
+    sequence = residue_letters(stamp_fixed_sequence(pdb, layout))
+    for segment in layout["segments"]:
+        assert sequence[segment["epitope_start"]:segment["epitope_end"]] == segment["sequence"]
+    for index in layout["designable_positions"]:
+        assert sequence[index] == "A"
+
+
+def test_stamping_accepts_an_arbitrary_contiguous_start(layout):
+    # The offset is read from the backbone, so any contiguous ascending run works:
+    # ProteinMPNN indexes fixed positions from the first residue present, not by
+    # the residue number itself (protein_mpnn_utils.py:103,290).
+    pdb = renumber(fake_backbone_pdb(layout["length"]), 57)
+
+    sequence = residue_letters(stamp_fixed_sequence(pdb, layout))
+    for segment in layout["segments"]:
+        assert sequence[segment["epitope_start"]:segment["epitope_end"]] == segment["sequence"]
+
+
+def test_stamping_rejects_a_gap_in_the_residue_numbering(layout):
+    # Load-bearing: a gap makes ProteinMPNN insert a GAP residue and shift every
+    # later fixed position, so this cannot be relaxed along with the start offset.
     pdb = fake_backbone_pdb(layout["length"])
     lines = pdb.splitlines()
     lines[0] = lines[0][:22] + "9999" + lines[0][26:]
-    with pytest.raises(ValueError, match="numbered 1"):
+    with pytest.raises(ValueError, match="contiguously"):
         stamp_fixed_sequence("\n".join(lines) + "\n", layout)
+
+
+def test_stamping_rejects_descending_residue_numbering(layout):
+    pdb = fake_backbone_pdb(layout["length"])
+    reversed_lines = list(reversed(pdb.splitlines()))
+    with pytest.raises(ValueError, match="contiguously"):
+        stamp_fixed_sequence("\n".join(reversed_lines) + "\n", layout)
+
+
+def test_stamping_maps_a_real_framediff_backbone(real_framediff_backbone, long_layout):
+    # The regression this file exists to prevent: a stand-in that satisfies an
+    # invariant the real tool violates. This reads the actual backbone the
+    # 2026-11-20 A40 run produced, so the real numbering is in the loop.
+    numbers = [
+        int(line[22:26])
+        for line in real_framediff_backbone.splitlines()
+        if line[:6].strip() == "ATOM" and line[12:16].strip() == "CA"
+    ]
+    assert numbers == list(range(0, long_layout["length"])), "fixture is not 0-based"
+
+    sequence = residue_letters(stamp_fixed_sequence(real_framediff_backbone, long_layout))
+    assert len(sequence) == long_layout["length"]
+    for segment in long_layout["segments"]:
+        assert sequence[segment["epitope_start"]:segment["epitope_end"]] == segment["sequence"]
 
 
 def test_fixed_positions_are_one_based_and_per_chain(layout):
