@@ -9,8 +9,12 @@ set -uo pipefail
 
 export WORK=/workspace
 export REPO="$WORK/Antigenify-SE3"
-export POOL="$WORK/synthetic-smoke.pool.json"
-LOG="$WORK/logs/04-run.log"
+# POOL is overridable so a second run can vary the pool while holding everything
+# else fixed. run_m3a.py writes to ./out relative to cwd (it is runbook-verbatim
+# and takes no out_dir), so ARCHIVE THE PREVIOUS out/ BEFORE a second run: the
+# designs step refuses a manifest whose pool hash differs from its own.
+export POOL="${POOL:-$WORK/synthetic-smoke.pool.json}"
+LOG="$WORK/logs/04-run${RUN_TAG:+-$RUN_TAG}.log"
 mkdir -p "$WORK/logs"
 
 {

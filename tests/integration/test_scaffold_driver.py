@@ -10,6 +10,8 @@ stack was requested.
 
 import hashlib
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -721,14 +723,19 @@ def test_the_real_builders_are_lazy_and_name_the_missing_tool(tmp_path):
         weights_path=tmp_path / "missing.pth", mpnn_dir=tmp_path / "missing"
     )
 
-    assert "esm" not in sys.modules
     for name in ("generator", "designer"):
         with pytest.raises(RuntimeError, match="vendored tool path not found"):
             getattr(builders, name)()
     # The folder thunk is left uncalled on purpose: here it would raise the
     # fair-esm message, but on a node that has fair-esm it would start loading a
     # model, and this test must not depend on which machine it runs on.
-    assert "esm" not in sys.modules
+    #
+    # The "imports no esm" half of this guarantee lives in
+    # test_no_esm_import_in_a_fresh_interpreter below, not here: `sys.modules` is
+    # process-global, so an armed RUN_SCAFFOLD=1 gated test in the same session
+    # imports `esm` legitimately (runbook 6) and an in-process assertion fails
+    # with nothing wrong in the code under test. That is what happened on the
+    # 2026-11-20 pod run.
 
 
 def test_the_real_flag_selects_the_real_builders(tmp_path):
@@ -745,13 +752,53 @@ def test_the_real_flag_selects_the_real_builders(tmp_path):
         )
 
 
-def test_a_fake_run_imports_no_heavy_dependency(tmp_path):
-    fake_run(tmp_path)
-
+def test_no_esm_import_in_a_fresh_interpreter(tmp_path):
+    # The package's GPU-free guarantee for this module: neither building the real
+    # adapters nor running a whole fake run may import `esm`.
+    #
+    # Checked in a fresh interpreter, mirroring
+    # test_scaffold_preflight.test_probing_does_not_import_the_heavy_tools
+    # (runbook 8.3). In-process this cannot be asserted honestly: `sys.modules` is
+    # process-global, and an armed RUN_SCAFFOLD=1 gated test in the same pytest
+    # session imports `esm` for real, which made the old in-process assertions
+    # fail on the 2026-11-20 pod run while the code was behaving correctly. A
+    # subprocess has no such history, so `not in sys.modules` means what it says.
+    #
     # Only `esm` is checked: hydra-core registers a pytest11 plugin that imports
     # omegaconf into every pytest session, so omegaconf's presence says nothing
     # about this code and asserting on it would be a false guarantee.
-    assert "esm" not in sys.modules
+    root = Path(__file__).resolve().parents[2]
+    # Loaded by path, not imported: tests/integration is not a package, so
+    # `import tests.integration...` does not resolve.
+    script = (
+        "import importlib.util, json, sys\n"
+        f"spec = importlib.util.spec_from_file_location('t', {str(Path(__file__).resolve())!r})\n"
+        "t = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(t)\n"
+        "import pathlib\n"
+        f"work = pathlib.Path({str(tmp_path)!r})\n"
+        "from antigenify_surface.scaffold import driver as d\n"
+        "builders = d._real_builders("
+        "weights_path=work / 'missing.pth', mpnn_dir=work / 'missing')\n"
+        "for name in ('generator', 'designer'):\n"
+        "    try:\n"
+        "        getattr(builders, name)()\n"
+        "    except RuntimeError:\n"
+        "        pass\n"
+        "after_builders = 'esm' in sys.modules\n"
+        "t.fake_run(work)\n"
+        "after_fake_run = 'esm' in sys.modules\n"
+        "print(json.dumps([after_builders, after_fake_run]))\n"
+    )
+    env = {**os.environ, "PYTHONPATH": str(root / "src")}
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, env=env, timeout=120
+    )
+
+    assert result.returncode == 0, result.stderr
+    after_builders, after_fake_run = json.loads(result.stdout.strip().splitlines()[-1])
+    assert after_builders is False, "building the real adapters imported esm"
+    assert after_fake_run is False, "a fake run imported esm"
 
 
 def test_preflight_refuses_a_real_run_before_any_adapter_is_built(tmp_path, monkeypatch):
