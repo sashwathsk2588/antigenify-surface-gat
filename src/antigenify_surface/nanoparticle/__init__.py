@@ -8,6 +8,7 @@ model assembly thermodynamics and cannot show that a construct self-assembles.
 Nothing here is evidence of expression, cleavage, presentation or immunogenicity.
 """
 
+from .assembly import expand_particle
 from .config import NanoparticleConfig, SubunitSpec, load_config
 from .graft import graft_construct
 from .subunit import LoadedSubunit, load_subunit
@@ -16,6 +17,7 @@ __all__ = [
     "LoadedSubunit",
     "NanoparticleConfig",
     "SubunitSpec",
+    "expand_particle",
     "graft_construct",
     "load_config",
     "load_subunit",
