@@ -1,0 +1,156 @@
+{
+  "adapters": {
+    "mode": "real",
+    "step": "designs"
+  },
+  "code_version": {
+    "git_sha": "a8b028662eb8715267e40acdf41f235400a4b192",
+    "package_version": "0.1.0"
+  },
+  "created_utc": "2026-11-20T04:52:27.799942+00:00",
+  "deadlines": {
+    "overran": [],
+    "run_deadline": null,
+    "step_deadline": null
+  },
+  "error": null,
+  "ledger": {
+    "backbones_generated": 10,
+    "designs_accepted": 0,
+    "epitope_preservation_failures": 0,
+    "epitopes_available": 5,
+    "epitopes_used": 5,
+    "patient_id": "REFERENCE-PEPTIDES-01",
+    "refold_failures": 0,
+    "scaffold_length": 200,
+    "self_consistency_passes": 0,
+    "sequences_designed": 80,
+    "sequences_refolded": 80
+  },
+  "outputs": {
+    "backbone_manifest": {
+      "path": "/workspace/out/backbones/REFERENCE-PEPTIDES-01.backbones.json",
+      "sha256": "ac5cc209af6bd710a4c91fd873d39167a7eff32e2659757ddd395753abbd9c33"
+    },
+    "designs_json": {
+      "path": "/workspace/out/REFERENCE-PEPTIDES-01.designs.json",
+      "sha256": "2a7a8f17ca529ae8a2dff154629355f1bb9998f38d7201a77a9177769a05be6e"
+    },
+    "pdb_dir": "/workspace/out/pdb",
+    "run_report_path": "/workspace/out/REFERENCE-PEPTIDES-01.run.json"
+  },
+  "patient_id": "REFERENCE-PEPTIDES-01",
+  "plddt": {
+    "max": 50.90414999999997,
+    "median": 45.88367499999998,
+    "min": 36.01419999999998,
+    "n_scored": 80
+  },
+  "preflight": {
+    "ok": true,
+    "passed_checks": 26,
+    "ran": true
+  },
+  "provenance": {
+    "config": {
+      "backbone_seed": 123,
+      "body_per_epitope": 25,
+      "design_seed": 38,
+      "flank": "AAY",
+      "max_length": 500,
+      "min_length": 100,
+      "n_epitopes": 5,
+      "samples_per_length": 10,
+      "scrmsd_threshold": 2.0,
+      "seq_per_sample": 8
+    },
+    "created_utc": "2026-11-20T04:12:48.195054+00:00",
+    "epitope_pool": {
+      "patient_id": "REFERENCE-PEPTIDES-01",
+      "schema_version": "neoantigen-v1",
+      "sha256": "02b1ec8dd38319664c94982f1506a6fe1145f4a5140520e8f51374fe1fd25cc9"
+    },
+    "inputs": {
+      "framediff_weights": {
+        "path": "/workspace/Antigenify-SE3/vendor/se3_diffusion/weights/best_weights.pth",
+        "sha256": "b639df52593bfd52142fe7e61943bd1410f2c1d6a4328fbf12812464c4e07cc0",
+        "version": "vendored-best_weights"
+      },
+      "proteinmpnn_weights": {
+        "path": "/workspace/Antigenify-SE3/vendor/se3_diffusion/ProteinMPNN/vanilla_model_weights/v_48_020.pt",
+        "sha256": "c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd",
+        "version": "v_48_020"
+      }
+    },
+    "seeds": {
+      "backbone": 123,
+      "design": 38
+    },
+    "tool_versions": {
+      "esmfold": "esmfold_v1"
+    }
+  },
+  "refold_errors": [],
+  "runtime": {
+    "cache_dir": "/workspace/.cache/torch",
+    "gpu_id": 0,
+    "mpnn_timeout": 900,
+    "num_t": 500
+  },
+  "schema_version": "scaffold-run-v1",
+  "scrmsd": {
+    "max": 23.264969956695044,
+    "mean": 20.65123773570273,
+    "median": 20.90020554072008,
+    "min": 16.764078084060312,
+    "n_at_or_below_threshold": 0,
+    "n_scored": 80,
+    "n_unscored": 0,
+    "p25": 19.776322115195182,
+    "p75": 21.56690023642955,
+    "threshold": 2.0
+  },
+  "status": "ok",
+  "steps": [
+    {
+      "name": "load_pool",
+      "status": "ok",
+      "wall_seconds": 0.002053
+    },
+    {
+      "name": "preflight",
+      "status": "ok",
+      "wall_seconds": 0.06352
+    },
+    {
+      "name": "load_manifest",
+      "status": "ok",
+      "wall_seconds": 0.360806
+    },
+    {
+      "name": "build_designer",
+      "status": "ok",
+      "wall_seconds": 0.001752
+    },
+    {
+      "name": "build_folder",
+      "status": "ok",
+      "wall_seconds": 101.234675
+    },
+    {
+      "name": "scaffold_generation",
+      "status": "ok",
+      "wall_seconds": 410.376647
+    },
+    {
+      "name": "export",
+      "status": "ok",
+      "wall_seconds": 0.007912
+    }
+  ],
+  "yield": {
+    "acceptance_rate": 0.0,
+    "designs_accepted": 0,
+    "designs_total": 80
+  }
+}

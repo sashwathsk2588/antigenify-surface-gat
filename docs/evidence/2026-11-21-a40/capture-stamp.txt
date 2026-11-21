@@ -1,0 +1,2 @@
+2026-11-21T02:34:05Z
+figures in the capture-time files were read AFTER the runs, not during them

@@ -1,0 +1,59 @@
+### START 2026-11-20T02:52:08Z
+repo HEAD: a8b028662eb8715267e40acdf41f235400a4b192
+fair-esm:  2.0.0
+python:    Python 3.11.18
+
+===== 1.4 STEP 1: the environment as the libraries ship it =====
+===== (expected to raise ValueError at the ESMFold import)  =====
+[2026-11-20 02:52:27,391] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:47: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @autocast_custom_fwd
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:66: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @autocast_custom_bwd
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/pdbfixer/pdbfixer.py:58: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import resource_filename
+Warning: importing 'simtk.openmm' is deprecated.  Import 'openmm' instead.
+[93m [WARNING] [0m async_io requires the dev libaio .so object and headers but these were not found.
+[93m [WARNING] [0m async_io: please install the libaio-dev package with apt
+[93m [WARNING] [0m If libaio is already installed (perhaps from source), try setting the CFLAGS and LDFLAGS environment variables to where it can be found.
+[93m [WARNING] [0m Please specify the CUTLASS repo directory as environment variable $CUTLASS_PATH
+[93m [WARNING] [0m sparse_attn requires a torch version >= 1.5 and < 2.0 but detected 2.5
+[93m [WARNING] [0m please install triton==1.0.0 if you want to use sparse attention
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/esm/esmfold/v1/esmfold.py", line 20, in <module>
+    from esm.esmfold.v1.trunk import FoldingTrunk, FoldingTrunkConfig
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/esm/esmfold/v1/trunk.py", line 35, in <module>
+    @dataclass
+     ^^^^^^^^^
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/dataclasses.py", line 1232, in dataclass
+    return wrap(cls)
+           ^^^^^^^^^
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/dataclasses.py", line 1222, in wrap
+    return _process_class(cls, init, repr, eq, order, unsafe_hash,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/dataclasses.py", line 958, in _process_class
+    cls_fields.append(_get_field(cls, name, type, kw_only))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/dataclasses.py", line 815, in _get_field
+    raise ValueError(f'mutable default {type(f.default)} for field '
+ValueError: mutable default <class 'esm.esmfold.v1.trunk.StructureModuleConfig'> for field structure_module is not allowed: use default_factory
+STEP1_RC=1   (1 == the expected pre-repair failure; 0 would be new information)
+
+===== 1.4 STEP 2: the same import the way this code performs it =====
+[2026-11-20 02:53:15,760] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:47: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @autocast_custom_fwd
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:66: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @autocast_custom_bwd
+[93m [WARNING] [0m async_io requires the dev libaio .so object and headers but these were not found.
+[93m [WARNING] [0m async_io: please install the libaio-dev package with apt
+[93m [WARNING] [0m If libaio is already installed (perhaps from source), try setting the CFLAGS and LDFLAGS environment variables to where it can be found.
+[93m [WARNING] [0m Please specify the CUTLASS repo directory as environment variable $CUTLASS_PATH
+[93m [WARNING] [0m sparse_attn requires a torch version >= 1.5 and < 2.0 but detected 2.5
+[93m [WARNING] [0m please install triton==1.0.0 if you want to use sparse attention
+esmfold module imported; repair was applied: True
+STEP2_RC=0   (0 == the repair got the import through on real fair-esm)
+
+SUMMARY step1_rc=1 step2_rc=0
+### DONE 2026-11-20T02:53:21Z

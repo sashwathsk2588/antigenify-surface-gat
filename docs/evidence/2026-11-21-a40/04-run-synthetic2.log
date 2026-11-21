@@ -1,0 +1,155 @@
+### START 2026-11-21T01:32:54Z
+cwd=/workspace  REPO=/workspace/Antigenify-SE3  POOL=/workspace/synthetic-smoke.pool.json
+name, memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+NVIDIA A40, 0 MiB, 46068 MiB, 0 %
+
+===== step 1: backbones =====
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/mdtraj/geometry/order.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import parse_version
+Warning: importing 'simtk.openmm' is deprecated.  Import 'openmm' instead.
+[2026-11-21 01:33:52,845] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[93m [WARNING] [0m async_io requires the dev libaio .so object and headers but these were not found.
+[93m [WARNING] [0m async_io: please install the libaio-dev package with apt
+[93m [WARNING] [0m If libaio is already installed (perhaps from source), try setting the CFLAGS and LDFLAGS environment variables to where it can be found.
+[93m [WARNING] [0m Please specify the CUTLASS repo directory as environment variable $CUTLASS_PATH
+[93m [WARNING] [0m sparse_attn requires a torch version >= 1.5 and < 2.0 but detected 2.5
+[93m [WARNING] [0m please install triton==1.0.0 if you want to use sparse attention
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:47: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @autocast_custom_fwd
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:66: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @autocast_custom_bwd
+/workspace/Antigenify-SE3/vendor/se3_diffusion/data/utils.py:78: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(read_path, map_location=map_location)
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/torch/nn/modules/transformer.py:502: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. (Triggered internally at /home/conda/feedstock_root/build_artifacts/libtorch_1730827426462/work/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+scaffold run: SYNTHETIC-SMOKE-01 [real adapters] step=backbones
+designs: none (this step did not design any)
+steps: load_pool 0.007136s, preflight 0.16708s, freeze_inputs 0.529698s, generate_backbones 1784.029044s, write_manifest 0.134947s
+BACKBONES_RC=0 after 1816s
+
+===== step 2: designs =====
+[2026-11-21 02:03:41,908] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[93m [WARNING] [0m async_io requires the dev libaio .so object and headers but these were not found.
+[93m [WARNING] [0m async_io: please install the libaio-dev package with apt
+[93m [WARNING] [0m If libaio is already installed (perhaps from source), try setting the CFLAGS and LDFLAGS environment variables to where it can be found.
+[93m [WARNING] [0m Please specify the CUTLASS repo directory as environment variable $CUTLASS_PATH
+[93m [WARNING] [0m sparse_attn requires a torch version >= 1.5 and < 2.0 but detected 2.5
+[93m [WARNING] [0m please install triton==1.0.0 if you want to use sparse attention
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:47: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @autocast_custom_fwd
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:66: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @autocast_custom_bwd
+scaffold run: SYNTHETIC-SMOKE-01 [real adapters] step=designs
+designs accepted: 0/80 (0.000)
+scRMSD of the design against its own backbone (n=80, 0 unscored): median 19.34, max 24.23, at or below 2.0: 0
+steps: load_pool 0.00283s, preflight 0.073688s, load_manifest 0.431909s, build_designer 0.013708s, build_folder 87.630717s, scaffold_generation 412.846451s, export 0.005661s
+DESIGNS_RC=0 after 528s
+
+===== outputs (4.1) =====
+/workspace/out/SYNTHETIC-SMOKE-01.backbones-run.json
+/workspace/out/SYNTHETIC-SMOKE-01.designs.json
+/workspace/out/SYNTHETIC-SMOKE-01.run.json
+/workspace/out/backbones/SYNTHETIC-SMOKE-01.backbones.json
+/workspace/out/backbones/SYNTHETIC-SMOKE-01/bb_len200_seed123_0.pdb
+/workspace/out/backbones/SYNTHETIC-SMOKE-01/bb_len200_seed123_1.pdb
+/workspace/out/backbones/SYNTHETIC-SMOKE-01/bb_len200_seed123_2.pdb
+/workspace/out/backbones/SYNTHETIC-SMOKE-01/bb_len200_seed123_3.pdb
+/workspace/out/backbones/SYNTHETIC-SMOKE-01/bb_len200_seed123_4.pdb
+/workspace/out/backbones/SYNTHETIC-SMOKE-01/bb_len200_seed123_5.pdb
+/workspace/out/backbones/SYNTHETIC-SMOKE-01/bb_len200_seed123_6.pdb
+/workspace/out/backbones/SYNTHETIC-SMOKE-01/bb_len200_seed123_7.pdb
+/workspace/out/backbones/SYNTHETIC-SMOKE-01/bb_len200_seed123_8.pdb
+/workspace/out/backbones/SYNTHETIC-SMOKE-01/bb_len200_seed123_9.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_0_d0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_0_d1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_0_d2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_0_d3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_0_d4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_0_d5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_0_d6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_0_d7.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_1_d0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_1_d1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_1_d2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_1_d3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_1_d4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_1_d5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_1_d6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_1_d7.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_2_d0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_2_d1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_2_d2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_2_d3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_2_d4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_2_d5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_2_d6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_2_d7.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_3_d0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_3_d1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_3_d2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_3_d3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_3_d4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_3_d5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_3_d6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_3_d7.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_4_d0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_4_d1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_4_d2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_4_d3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_4_d4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_4_d5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_4_d6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_4_d7.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_5_d0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_5_d1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_5_d2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_5_d3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_5_d4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_5_d5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_5_d6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_5_d7.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_6_d0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_6_d1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_6_d2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_6_d3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_6_d4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_6_d5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_6_d6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_6_d7.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_7.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_7_d0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_7_d1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_7_d2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_7_d3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_7_d4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_7_d5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_7_d6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_7_d7.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_8.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_8_d0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_8_d1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_8_d2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_8_d3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_8_d4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_8_d5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_8_d6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_8_d7.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_9.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_9_d0.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_9_d1.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_9_d2.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_9_d3.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_9_d4.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_9_d5.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_9_d6.pdb
+/workspace/out/pdb/SYNTHETIC-SMOKE-01/bb_len200_seed123_9_d7.pdb
+name, memory.used [MiB], memory.total [MiB], utilization.gpu [%]
+NVIDIA A40, 0 MiB, 46068 MiB, 0 %
+### DONE 2026-11-21T02:12:01Z

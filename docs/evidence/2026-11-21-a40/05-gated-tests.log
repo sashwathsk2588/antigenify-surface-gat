@@ -1,0 +1,84 @@
+### START 2026-11-20T03:38:22Z
+TMPDIR=/workspace/tmp
+Filesystem                   Size  Used Avail Use% Mounted on
+mfs#eu-se-1.runpod.net:9421  700T  525T  176T  75% /workspace
+.............................................................F.F........ [ 93%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_the_real_builders_are_lazy_and_name_the_missing_tool ___________
+
+tmp_path = PosixPath('/workspace/tmp/pytest-of-root/pytest-0/test_the_real_builders_are_laz0')
+
+    def test_the_real_builders_are_lazy_and_name_the_missing_tool(tmp_path):
+        builders = driver_module._real_builders(
+            weights_path=tmp_path / "missing.pth", mpnn_dir=tmp_path / "missing"
+        )
+    
+>       assert "esm" not in sys.modules
+E       AssertionError: assert 'esm' not in {'sys': <module 'sys' (built-in)>, 'builtins': <module 'builtins' (built-in)>, '_frozen_importlib': <module '_frozen_importlib' (frozen)>, '_imp': <module '_imp' (built-in)>, ...}
+E        +  where {'sys': <module 'sys' (built-in)>, 'builtins': <module 'builtins' (built-in)>, '_frozen_importlib': <module '_frozen_importlib' (frozen)>, '_imp': <module '_imp' (built-in)>, ...} = sys.modules
+
+tests/integration/test_scaffold_driver.py:724: AssertionError
+_________________ test_a_fake_run_imports_no_heavy_dependency __________________
+
+tmp_path = PosixPath('/workspace/tmp/pytest-of-root/pytest-0/test_a_fake_run_imports_no_hea0')
+
+    def test_a_fake_run_imports_no_heavy_dependency(tmp_path):
+        fake_run(tmp_path)
+    
+        # Only `esm` is checked: hydra-core registers a pytest11 plugin that imports
+        # omegaconf into every pytest session, so omegaconf's presence says nothing
+        # about this code and asserting on it would be a false guarantee.
+>       assert "esm" not in sys.modules
+E       AssertionError: assert 'esm' not in {'sys': <module 'sys' (built-in)>, 'builtins': <module 'builtins' (built-in)>, '_frozen_importlib': <module '_frozen_importlib' (frozen)>, '_imp': <module '_imp' (built-in)>, ...}
+E        +  where {'sys': <module 'sys' (built-in)>, 'builtins': <module 'builtins' (built-in)>, '_frozen_importlib': <module '_frozen_importlib' (frozen)>, '_imp': <module '_imp' (built-in)>, ...} = sys.modules
+
+tests/integration/test_scaffold_driver.py:754: AssertionError
+=============================== warnings summary ===============================
+tests/integration/test_scaffold_pipeline.py::test_scaffold_generation_with_the_real_vendored_stack
+  /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/mdtraj/formats/__init__.py:6: DeprecationWarning: 'xdrlib' is deprecated and slated for removal in Python 3.13
+    from .xtc import XTCTrajectoryFile
+
+tests/integration/test_scaffold_pipeline.py::test_scaffold_generation_with_the_real_vendored_stack
+  /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/mdtraj/core/selection.py:36: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat(cache_size_limit=304)
+
+tests/integration/test_scaffold_pipeline.py::test_scaffold_generation_with_the_real_vendored_stack
+  /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/mdtraj/geometry/order.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    from pkg_resources import parse_version
+
+tests/integration/test_scaffold_pipeline.py::test_scaffold_generation_with_the_real_vendored_stack
+  /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/wandb/util.py:152: SentryHubDeprecationWarning: `sentry_sdk.Hub` is deprecated and will be removed in a future major release. Please consult our 1.x to 2.x migration guide for details on how to migrate `Hub` usage to the new API: https://docs.sentry.io/platforms/python/migration/1.x-to-2.x
+    sentry_hub = sentry_sdk.Hub(sentry_client)
+
+tests/integration/test_scaffold_pipeline.py::test_scaffold_generation_with_the_real_vendored_stack
+  /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/ops/op_builder/async_io.py:71: DeprecationWarning: Use shutil.which instead of find_executable
+    path = distutils.spawn.find_executable(pkgmgr)
+
+tests/integration/test_scaffold_pipeline.py::test_scaffold_generation_with_the_real_vendored_stack
+  /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:47: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+    @autocast_custom_fwd
+
+tests/integration/test_scaffold_pipeline.py::test_scaffold_generation_with_the_real_vendored_stack
+  /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:66: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+    @autocast_custom_bwd
+
+tests/integration/test_scaffold_pipeline.py::test_scaffold_generation_with_the_real_vendored_stack
+tests/integration/test_scaffold_driver.py::test_the_driver_two_step_run_with_the_real_vendored_stack
+  /workspace/Antigenify-SE3/vendor/se3_diffusion/data/utils.py:78: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+    return torch.load(read_path, map_location=map_location)
+
+tests/integration/test_scaffold_pipeline.py::test_scaffold_generation_with_the_real_vendored_stack
+  /workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/torch/nn/modules/transformer.py:502: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. (Triggered internally at /home/conda/feedstock_root/build_artifacts/libtorch_1730827426462/work/aten/src/ATen/NestedTensorImpl.cpp:178.)
+    output = torch._nested_tensor_from_mask(
+
+tests/integration/test_scaffold_pipeline.py: 64 warnings
+tests/integration/test_scaffold_driver.py: 64 warnings
+  /workspace/Antigenify-SE3/vendor/se3_diffusion/openfold/utils/precision_utils.py:20: DeprecationWarning: torch.get_autocast_gpu_dtype() is deprecated. Please use torch.get_autocast_dtype('cuda') instead. (Triggered internally at /home/conda/feedstock_root/build_artifacts/libtorch_1730827426462/work/torch/csrc/autograd/init.cpp:787.)
+    fp16_enabled = torch.get_autocast_gpu_dtype() == torch.float16
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2 failed, 75 passed, 138 warnings in 774.55s (0:12:54)
+GATED_TESTS_RC=1 after 780s
+(the summary above must say passed, not skipped)
+### DONE 2026-11-20T03:51:26Z

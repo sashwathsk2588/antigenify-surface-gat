@@ -1,0 +1,80 @@
+{
+  "epitope_count": 5,
+  "epitopes": [
+    {
+      "best_allele": "HLA-A*02:01",
+      "gene": "HCMV-pp65-495-503",
+      "hgvsp": "p.REF-1",
+      "length": 9,
+      "patient_id": "REFERENCE-PEPTIDES-01",
+      "rank": 0.1,
+      "score": 0.899,
+      "sequence": "NLVPMVATV",
+      "start": 0,
+      "vaf": 0.5
+    },
+    {
+      "best_allele": "HLA-A*02:01",
+      "gene": "IAV-M1-58-66",
+      "hgvsp": "p.REF-2",
+      "length": 9,
+      "patient_id": "REFERENCE-PEPTIDES-01",
+      "rank": 0.2,
+      "score": 0.898,
+      "sequence": "GILGFVFTL",
+      "start": 0,
+      "vaf": 0.5
+    },
+    {
+      "best_allele": "HLA-A*02:01",
+      "gene": "EBV-BMLF1-280-288",
+      "hgvsp": "p.REF-3",
+      "length": 9,
+      "patient_id": "REFERENCE-PEPTIDES-01",
+      "rank": 0.3,
+      "score": 0.897,
+      "sequence": "GLCTLVAML",
+      "start": 0,
+      "vaf": 0.5
+    },
+    {
+      "best_allele": "HLA-A*02:01",
+      "gene": "EBV-LMP1-125-133",
+      "hgvsp": "p.REF-4",
+      "length": 9,
+      "patient_id": "REFERENCE-PEPTIDES-01",
+      "rank": 0.4,
+      "score": 0.896,
+      "sequence": "YLLEMLWRL",
+      "start": 0,
+      "vaf": 0.5
+    },
+    {
+      "best_allele": "HLA-A*02:01",
+      "gene": "HIV1-Gag-p17-77-85",
+      "hgvsp": "p.REF-5",
+      "length": 9,
+      "patient_id": "REFERENCE-PEPTIDES-01",
+      "rank": 0.5,
+      "score": 0.895,
+      "sequence": "SLYNTVATL",
+      "start": 0,
+      "vaf": 0.5
+    }
+  ],
+  "patient_id": "REFERENCE-PEPTIDES-01",
+  "provenance": {
+    "generator": "scripts/make_reference_peptide_pool.py",
+    "note": "published HLA-A*02:01 9-mers used as sequence input only; NOT M2 output, not patient-derived, and no expression, processing, presentation or immunogenicity claim attaches to them or to any scaffold built from them. vaf/score/rank are arbitrary schema fillers, not measurements",
+    "origin": "reference-peptides",
+    "purpose": "M3a structural run with realistic peptide composition",
+    "sources": [
+      "HCMV-pp65-495-503",
+      "IAV-M1-58-66",
+      "EBV-BMLF1-280-288",
+      "EBV-LMP1-125-133",
+      "HIV1-Gag-p17-77-85"
+    ]
+  },
+  "schema_version": "neoantigen-v1"
+}

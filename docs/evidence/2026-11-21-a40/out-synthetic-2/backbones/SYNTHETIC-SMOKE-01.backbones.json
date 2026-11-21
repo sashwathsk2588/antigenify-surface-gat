@@ -1,0 +1,117 @@
+{
+  "adapter_mode": "real",
+  "backbone_seed": 123,
+  "backbones": [
+    {
+      "backbone_id": "bb_len200_seed123_0",
+      "pdb": "SYNTHETIC-SMOKE-01/bb_len200_seed123_0.pdb",
+      "sha256": "0737b61e8a69759b14b75bc79d63fd00c5bb9602dd317fe1c369c4765acc6d3c"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_1",
+      "pdb": "SYNTHETIC-SMOKE-01/bb_len200_seed123_1.pdb",
+      "sha256": "b54beaa0c8d9285a1e37634ecc4d0da5fce8012763ce31969d01f2d311ad3df6"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_2",
+      "pdb": "SYNTHETIC-SMOKE-01/bb_len200_seed123_2.pdb",
+      "sha256": "b5c3721fffae89f4b493dbc41a55cb22fec0736c001237d2d407bde2e2b9246a"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_3",
+      "pdb": "SYNTHETIC-SMOKE-01/bb_len200_seed123_3.pdb",
+      "sha256": "5f60a2a86cbfc88a0cd302c4d2c7f1b43c20413bb25a2b93171290acea901b94"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_4",
+      "pdb": "SYNTHETIC-SMOKE-01/bb_len200_seed123_4.pdb",
+      "sha256": "4f4b171e374f86ff5a7a170840ff315ff17d21ff11fb0bf5060f8bbe0dab95ca"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_5",
+      "pdb": "SYNTHETIC-SMOKE-01/bb_len200_seed123_5.pdb",
+      "sha256": "dda633c43fb45645cceff863b14658e6ea0e436c64739fc77f3d532c8701beb4"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_6",
+      "pdb": "SYNTHETIC-SMOKE-01/bb_len200_seed123_6.pdb",
+      "sha256": "9eba6190ad61bcf52beecdaa1123faca284c3e781970105522c6a78150770dae"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_7",
+      "pdb": "SYNTHETIC-SMOKE-01/bb_len200_seed123_7.pdb",
+      "sha256": "f874f0bf0c4df04a6d3c5db5efd755f4d0682010afb357dff2798b4fa082f8ff"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_8",
+      "pdb": "SYNTHETIC-SMOKE-01/bb_len200_seed123_8.pdb",
+      "sha256": "778643b2d5beb81e23647a35920f1f865c67077aaf2d809e8eb05ab26f3a3697"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_9",
+      "pdb": "SYNTHETIC-SMOKE-01/bb_len200_seed123_9.pdb",
+      "sha256": "b16c78673970c381c42c09193025e65b32b83a355f7669d9b80a78713b3b6faa"
+    }
+  ],
+  "code_version": {
+    "git_sha": "a8b028662eb8715267e40acdf41f235400a4b192",
+    "package_version": "0.1.0"
+  },
+  "config": {
+    "backbone_seed": 123,
+    "body_per_epitope": 25,
+    "design_seed": 38,
+    "flank": "AAY",
+    "max_length": 500,
+    "min_length": 100,
+    "n_epitopes": 5,
+    "samples_per_length": 10,
+    "scrmsd_threshold": 2.0,
+    "seq_per_sample": 8
+  },
+  "num_t": 500,
+  "patient_id": "SYNTHETIC-SMOKE-01",
+  "pool_sha256": "f567e5bc18bb8693881d78effe69212991e73e9fd6b27eb04ba93a8b3037b41a",
+  "provenance": {
+    "config": {
+      "backbone_seed": 123,
+      "body_per_epitope": 25,
+      "design_seed": 38,
+      "flank": "AAY",
+      "max_length": 500,
+      "min_length": 100,
+      "n_epitopes": 5,
+      "samples_per_length": 10,
+      "scrmsd_threshold": 2.0,
+      "seq_per_sample": 8
+    },
+    "created_utc": "2026-11-21T01:33:26.954339+00:00",
+    "epitope_pool": {
+      "patient_id": "SYNTHETIC-SMOKE-01",
+      "schema_version": "neoantigen-v1",
+      "sha256": "f567e5bc18bb8693881d78effe69212991e73e9fd6b27eb04ba93a8b3037b41a"
+    },
+    "inputs": {
+      "framediff_weights": {
+        "path": "/workspace/Antigenify-SE3/vendor/se3_diffusion/weights/best_weights.pth",
+        "sha256": "b639df52593bfd52142fe7e61943bd1410f2c1d6a4328fbf12812464c4e07cc0",
+        "version": "vendored-best_weights"
+      },
+      "proteinmpnn_weights": {
+        "path": "/workspace/Antigenify-SE3/vendor/se3_diffusion/ProteinMPNN/vanilla_model_weights/v_48_020.pt",
+        "sha256": "c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd",
+        "version": "v_48_020"
+      }
+    },
+    "seeds": {
+      "backbone": 123,
+      "design": 38
+    },
+    "tool_versions": {
+      "esmfold": "esmfold_v1"
+    }
+  },
+  "samples": 10,
+  "scaffold_length": 200,
+  "schema_version": "scaffold-backbones-v2"
+}

@@ -1,0 +1,156 @@
+{
+  "adapters": {
+    "mode": "real",
+    "step": "designs"
+  },
+  "code_version": {
+    "git_sha": "a8b028662eb8715267e40acdf41f235400a4b192",
+    "package_version": "0.1.0"
+  },
+  "created_utc": "2026-11-20T03:38:07.410300+00:00",
+  "deadlines": {
+    "overran": [],
+    "run_deadline": null,
+    "step_deadline": null
+  },
+  "error": null,
+  "ledger": {
+    "backbones_generated": 10,
+    "designs_accepted": 0,
+    "epitope_preservation_failures": 0,
+    "epitopes_available": 5,
+    "epitopes_used": 5,
+    "patient_id": "SYNTHETIC-SMOKE-01",
+    "refold_failures": 0,
+    "scaffold_length": 200,
+    "self_consistency_passes": 0,
+    "sequences_designed": 80,
+    "sequences_refolded": 80
+  },
+  "outputs": {
+    "backbone_manifest": {
+      "path": "/workspace/out/backbones/SYNTHETIC-SMOKE-01.backbones.json",
+      "sha256": "9e87ec9c88e1e25b1fdcf8eee6a68b9ed667e90312b8ddee1f5e17bdc2480793"
+    },
+    "designs_json": {
+      "path": "/workspace/out/SYNTHETIC-SMOKE-01.designs.json",
+      "sha256": "b04be43c0cadecd2ff2b838997033e427080189d8f397c013f4a799ae96625e3"
+    },
+    "pdb_dir": "/workspace/out/pdb",
+    "run_report_path": "/workspace/out/SYNTHETIC-SMOKE-01.run.json"
+  },
+  "patient_id": "SYNTHETIC-SMOKE-01",
+  "plddt": {
+    "max": 47.7571,
+    "median": 39.410149999999994,
+    "min": 32.6675,
+    "n_scored": 80
+  },
+  "preflight": {
+    "ok": true,
+    "passed_checks": 26,
+    "ran": true
+  },
+  "provenance": {
+    "config": {
+      "backbone_seed": 123,
+      "body_per_epitope": 25,
+      "design_seed": 38,
+      "flank": "AAY",
+      "max_length": 500,
+      "min_length": 100,
+      "n_epitopes": 5,
+      "samples_per_length": 10,
+      "scrmsd_threshold": 2.0,
+      "seq_per_sample": 8
+    },
+    "created_utc": "2026-11-20T02:56:30.178975+00:00",
+    "epitope_pool": {
+      "patient_id": "SYNTHETIC-SMOKE-01",
+      "schema_version": "neoantigen-v1",
+      "sha256": "f567e5bc18bb8693881d78effe69212991e73e9fd6b27eb04ba93a8b3037b41a"
+    },
+    "inputs": {
+      "framediff_weights": {
+        "path": "/workspace/Antigenify-SE3/vendor/se3_diffusion/weights/best_weights.pth",
+        "sha256": "b639df52593bfd52142fe7e61943bd1410f2c1d6a4328fbf12812464c4e07cc0",
+        "version": "vendored-best_weights"
+      },
+      "proteinmpnn_weights": {
+        "path": "/workspace/Antigenify-SE3/vendor/se3_diffusion/ProteinMPNN/vanilla_model_weights/v_48_020.pt",
+        "sha256": "c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd",
+        "version": "v_48_020"
+      }
+    },
+    "seeds": {
+      "backbone": 123,
+      "design": 38
+    },
+    "tool_versions": {
+      "esmfold": "esmfold_v1"
+    }
+  },
+  "refold_errors": [],
+  "runtime": {
+    "cache_dir": "/workspace/.cache/torch",
+    "gpu_id": 0,
+    "mpnn_timeout": 900,
+    "num_t": 500
+  },
+  "schema_version": "scaffold-run-v1",
+  "scrmsd": {
+    "max": 25.707433122337324,
+    "mean": 19.638780251526192,
+    "median": 19.49037315358597,
+    "min": 15.477379769085063,
+    "n_at_or_below_threshold": 0,
+    "n_scored": 80,
+    "n_unscored": 0,
+    "p25": 18.44398430307222,
+    "p75": 20.36329892911781,
+    "threshold": 2.0
+  },
+  "status": "ok",
+  "steps": [
+    {
+      "name": "load_pool",
+      "status": "ok",
+      "wall_seconds": 0.00214
+    },
+    {
+      "name": "preflight",
+      "status": "ok",
+      "wall_seconds": 0.093741
+    },
+    {
+      "name": "load_manifest",
+      "status": "ok",
+      "wall_seconds": 0.411089
+    },
+    {
+      "name": "build_designer",
+      "status": "ok",
+      "wall_seconds": 0.00498
+    },
+    {
+      "name": "build_folder",
+      "status": "ok",
+      "wall_seconds": 92.954661
+    },
+    {
+      "name": "scaffold_generation",
+      "status": "ok",
+      "wall_seconds": 421.2689
+    },
+    {
+      "name": "export",
+      "status": "ok",
+      "wall_seconds": 0.006044
+    }
+  ],
+  "yield": {
+    "acceptance_rate": 0.0,
+    "designs_accepted": 0,
+    "designs_total": 80
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "adapter_mode": "real",
+  "backbone_seed": 123,
+  "backbones": [
+    {
+      "backbone_id": "bb_len200_seed123_0",
+      "pdb": "REFERENCE-PEPTIDES-01/bb_len200_seed123_0.pdb",
+      "sha256": "f7855074619f8b39f3955874e1bded4a25772da7db878b6e4037835a953e1386"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_1",
+      "pdb": "REFERENCE-PEPTIDES-01/bb_len200_seed123_1.pdb",
+      "sha256": "89634d4f84c30d1d7bca4576c19615df28d05f11666281eefb41101e1f271d24"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_2",
+      "pdb": "REFERENCE-PEPTIDES-01/bb_len200_seed123_2.pdb",
+      "sha256": "9b0f456fa550f39e59201fa56f82605d473b6f9192c052704f962c06fbc4dc15"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_3",
+      "pdb": "REFERENCE-PEPTIDES-01/bb_len200_seed123_3.pdb",
+      "sha256": "4965690f24de7f757fe53ea75c5c880317e5aa45767fbdbe0fec0d4346d162f9"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_4",
+      "pdb": "REFERENCE-PEPTIDES-01/bb_len200_seed123_4.pdb",
+      "sha256": "7c441623c043cac1cfcd1627033ea098868729af233d5d61fc0d44985a59375b"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_5",
+      "pdb": "REFERENCE-PEPTIDES-01/bb_len200_seed123_5.pdb",
+      "sha256": "da51054906cc7668fad84bfcc8be24e3f8328438d65c9cc028e0a46e2c1d697b"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_6",
+      "pdb": "REFERENCE-PEPTIDES-01/bb_len200_seed123_6.pdb",
+      "sha256": "286d4ca319e65e9d7f149705242c083ae9c01bbd855f194fb13cc37d7d531b1a"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_7",
+      "pdb": "REFERENCE-PEPTIDES-01/bb_len200_seed123_7.pdb",
+      "sha256": "bc6c4fd976faab4b7c2404da4dc95ac97caad48882b288ed23016c0681303789"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_8",
+      "pdb": "REFERENCE-PEPTIDES-01/bb_len200_seed123_8.pdb",
+      "sha256": "2abd2c55c1c7c16751fb11fecf96788abcf52fd1ba335627a6d968e4540e5bf6"
+    },
+    {
+      "backbone_id": "bb_len200_seed123_9",
+      "pdb": "REFERENCE-PEPTIDES-01/bb_len200_seed123_9.pdb",
+      "sha256": "efd5cc2b71890f07a38d5938d53d3cf58a56751d106e45f85582410a2fe36330"
+    }
+  ],
+  "code_version": {
+    "git_sha": "a8b028662eb8715267e40acdf41f235400a4b192",
+    "package_version": "0.1.0"
+  },
+  "config": {
+    "backbone_seed": 123,
+    "body_per_epitope": 25,
+    "design_seed": 38,
+    "flank": "AAY",
+    "max_length": 500,
+    "min_length": 100,
+    "n_epitopes": 5,
+    "samples_per_length": 10,
+    "scrmsd_threshold": 2.0,
+    "seq_per_sample": 8
+  },
+  "num_t": 500,
+  "patient_id": "REFERENCE-PEPTIDES-01",
+  "pool_sha256": "02b1ec8dd38319664c94982f1506a6fe1145f4a5140520e8f51374fe1fd25cc9",
+  "provenance": {
+    "config": {
+      "backbone_seed": 123,
+      "body_per_epitope": 25,
+      "design_seed": 38,
+      "flank": "AAY",
+      "max_length": 500,
+      "min_length": 100,
+      "n_epitopes": 5,
+      "samples_per_length": 10,
+      "scrmsd_threshold": 2.0,
+      "seq_per_sample": 8
+    },
+    "created_utc": "2026-11-20T04:12:48.195054+00:00",
+    "epitope_pool": {
+      "patient_id": "REFERENCE-PEPTIDES-01",
+      "schema_version": "neoantigen-v1",
+      "sha256": "02b1ec8dd38319664c94982f1506a6fe1145f4a5140520e8f51374fe1fd25cc9"
+    },
+    "inputs": {
+      "framediff_weights": {
+        "path": "/workspace/Antigenify-SE3/vendor/se3_diffusion/weights/best_weights.pth",
+        "sha256": "b639df52593bfd52142fe7e61943bd1410f2c1d6a4328fbf12812464c4e07cc0",
+        "version": "vendored-best_weights"
+      },
+      "proteinmpnn_weights": {
+        "path": "/workspace/Antigenify-SE3/vendor/se3_diffusion/ProteinMPNN/vanilla_model_weights/v_48_020.pt",
+        "sha256": "c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd",
+        "version": "v_48_020"
+      }
+    },
+    "seeds": {
+      "backbone": 123,
+      "design": 38
+    },
+    "tool_versions": {
+      "esmfold": "esmfold_v1"
+    }
+  },
+  "samples": 10,
+  "scaffold_length": 200,
+  "schema_version": "scaffold-backbones-v2"
+}
