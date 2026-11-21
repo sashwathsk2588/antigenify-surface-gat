@@ -89,3 +89,18 @@ def test_the_fake_designer_honours_every_fixed_position(tmp_path):
     for row in rows:
         assert epitopes_intact(row["sequence"], built["layout"])["preserved"] is True
         assert row["sequence"][23:29] == "AGSVAG"
+
+
+def test_a_designed_body_with_a_non_canonical_residue_is_refused(tmp_path):
+    # The gates inspect only epitope and interface positions, so an 'X' sampled
+    # at a designable body position would otherwise pass unnoticed.
+    built = _construct(tmp_path)
+    free = built["layout"]["designable_positions"][0]
+    letters = list(built["sequence"])
+    letters[free] = "X"
+
+    def designer(pdb_text, fixed, seq_per_sample, seed):
+        return [{"sequence": "".join(letters)} for _ in range(seq_per_sample)]
+
+    with pytest.raises(ValueError, match="non-residue characters: X"):
+        redesign_construct(built, designer, NanoparticleConfig(seq_per_graft=1))

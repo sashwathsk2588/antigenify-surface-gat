@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..scaffold.design import fixed_positions
+from ..scaffold.residues import RESIDUE_ALPHABET
 from .config import NanoparticleConfig
 
 
@@ -45,6 +46,15 @@ def redesign_construct(
             raise ValueError(
                 f"designed row {index} is a sequence of {len(sequence)} residues, "
                 f"expected {expected_length}"
+            )
+        # The gates inspect only epitope and interface positions, so without this
+        # an 'X'-filled or lowercase body (ProteinMPNN can sample 'X') would be
+        # accepted with its fixed positions intact. Same set as the scaffold.
+        unknown = sorted(set(sequence) - set(RESIDUE_ALPHABET))
+        if unknown:
+            raise ValueError(
+                f"designed row {index} has non-residue characters: "
+                f"{', '.join(unknown)}"
             )
         designed.append({"sequence": sequence, "design_index": index})
     return designed
