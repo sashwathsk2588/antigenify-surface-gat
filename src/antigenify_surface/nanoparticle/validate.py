@@ -155,14 +155,18 @@ def particle_geometry(
     expanded = expand_particle(coordinates, operators)
     reference = expanded[0]
 
+    # All unordered copy pairs, not just reference-vs-others: group closure is
+    # not enforced on the operators, so a non-reference pair can clash even when
+    # every pair involving the reference is clear. Intra-copy pairs are skipped.
     clash_count = 0
     minimum: float | None = None
-    for copy in expanded[1:]:
-        deltas = reference[:, None, :] - copy[None, :, :]
-        distances = np.linalg.norm(deltas, axis=-1)
-        clash_count += int(np.sum(distances < config.clash_distance))
-        copy_minimum = float(distances.min())
-        minimum = copy_minimum if minimum is None else min(minimum, copy_minimum)
+    for first in range(len(expanded)):
+        for second in range(first + 1, len(expanded)):
+            deltas = expanded[first][:, None, :] - expanded[second][None, :, :]
+            distances = np.linalg.norm(deltas, axis=-1)
+            clash_count += int(np.sum(distances < config.clash_distance))
+            pair_minimum = float(distances.min())
+            minimum = pair_minimum if minimum is None else min(minimum, pair_minimum)
 
     epitope_min: float | None = None
     neighbours = 0.0

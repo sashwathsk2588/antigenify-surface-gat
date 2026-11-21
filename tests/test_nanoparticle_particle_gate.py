@@ -45,12 +45,33 @@ def test_the_clash_cutoff_is_honoured():
 
 
 def test_accessibility_is_reported_but_never_gates():
-    # A buried epitope must still pass if nothing clashes.
-    monomer = np.array([[20.0, 0.0, 0.0], [60.0, 0.0, 0.0]])
+    # The epitope has a neighbour within the accessibility radius (8 A to its
+    # C2 partner) yet nothing clashes (cutoff 3 A): accessibility is reported
+    # as "crowded" while the gate still passes.
+    monomer = np.array([[4.0, 0.0, 0.0]])
     report = particle_geometry(monomer, _c2(), (0,), _config())
+    assert report["epitope_accessibility"]["mean_neighbour_count"] >= 1.0
+    assert report["epitope_min_distance"] == pytest.approx(8.0)
+    assert report["clash_count"] == 0
     assert report["passed"] is True
-    assert report["epitope_min_distance"] is not None
-    assert "mean_neighbour_count" in report["epitope_accessibility"]
+
+
+def _rz(degrees: float) -> np.ndarray:
+    t = np.radians(degrees)
+    return np.array(
+        [[np.cos(t), -np.sin(t), 0.0], [np.sin(t), np.cos(t), 0.0], [0.0, 0.0, 1.0]]
+    )
+
+
+def test_clash_between_two_non_reference_copies_is_detected():
+    # Operators are proper rotations with identity but do not form a closed
+    # group; copies 1 and 2 land ~0.44 A apart while both are ~100 A from copy 0.
+    monomer = np.array([[50.0, 0.0, 0.0]])
+    operators = (np.eye(3), _rz(180.0), _rz(179.5))
+    report = particle_geometry(monomer, operators, (0,), _config())
+    assert report["clash_count"] > 0
+    assert report["passed"] is False
+    assert report["min_inter_copy_distance"] == pytest.approx(0.436, abs=0.01)
 
 
 def test_an_epitope_position_outside_the_monomer_is_refused():
