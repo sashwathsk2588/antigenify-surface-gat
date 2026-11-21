@@ -119,3 +119,22 @@ def test_importing_and_fake_running_the_driver_imports_no_esm_in_a_fresh_interpr
     )
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout.strip().splitlines()[-1]) is False
+
+
+def test_an_absent_pool_hash_is_recorded_as_null_not_a_placeholder(tmp_path):
+    # Patch the loader so the export carries no pool hash.
+    from antigenify_surface.nanoparticle import driver as driver_module
+
+    original = driver_module.load_scaffold_export
+
+    def without_pool(*args, **kwargs):
+        source = original(*args, **kwargs)
+        source["pool_sha256"] = ""
+        return source
+
+    driver_module.load_scaffold_export = without_pool
+    try:
+        report = _run(tmp_path, [_design(0)])
+    finally:
+        driver_module.load_scaffold_export = original
+    assert report["provenance"]["pool_sha256"] is None

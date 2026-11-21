@@ -15,7 +15,7 @@ from .config import NanoparticleConfig
 
 REQUIRED_INPUTS = ("proteinmpnn_weights", "subunit_structure")
 REQUIRED_TOOL_VERSIONS = ("esmfold", "proteinmpnn")
-_HEX_DIGITS = set("0123456789abcdef")
+_HEX_DIGITS = set("0123456789abcdefABCDEF")
 
 
 def _is_sha256(value: Any) -> bool:
@@ -32,7 +32,7 @@ def freeze_nanoparticle_inputs(
     config: NanoparticleConfig,
     patient_id: str,
     export_sha256: str,
-    pool_sha256: str,
+    pool_sha256: str | None,
     tool_versions: dict[str, str],
 ) -> dict[str, Any]:
     """Record the hashes, versions and configuration of one M4 run."""
@@ -43,6 +43,9 @@ def freeze_nanoparticle_inputs(
     for label, digest in (
         ("export_sha256", export_sha256), ("pool_sha256", pool_sha256)
     ):
+        # An absent pool hash is recorded as None, never as a placeholder digest.
+        if label == "pool_sha256" and digest is None:
+            continue
         if not _is_sha256(digest):
             raise ValueError(f"{label} must be a 64-character SHA-256 hex digest")
     missing_tools = [

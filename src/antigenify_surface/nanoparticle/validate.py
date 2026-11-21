@@ -50,6 +50,12 @@ def interface_intact(
     violations: list[dict[str, Any]] = []
     for position in interface_positions:
         reference_index = position - subunit_offset
+        # A negative index would silently wrap to the subunit's tail.
+        if not 0 <= reference_index < subunit.residue_count:
+            raise ValueError(
+                f"interface position {position} maps to subunit index "
+                f"{reference_index}, outside [0, {subunit.residue_count})"
+            )
         expected = subunit.sequence[reference_index]
         observed = sequence[position]
         if observed != expected:
@@ -123,6 +129,27 @@ def fold_agreement(
 
 
 
+def superposition_transform(
+    mobile: np.ndarray, target: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """Rigid transform (R, t) such that ``x @ R.T + t`` carries mobile onto target.
+
+    Same centering and SVD construction as `aligned_rmsd` (including the
+    reflection guard), but returning the transform instead of the scalar.
+    """
+
+    a = np.asarray(mobile, dtype=float)
+    b = np.asarray(target, dtype=float)
+    if a.ndim != 2 or a.shape[1] != 3 or a.shape != b.shape:
+        raise ValueError(f"coordinate shape mismatch: {a.shape} vs {b.shape}")
+    mean_a = a.mean(axis=0)
+    mean_b = b.mean(axis=0)
+    u, _, vt = np.linalg.svd((a - mean_a).T @ (b - mean_b))
+    chirality = np.sign(np.linalg.det(vt.T @ u.T))
+    rotation = vt.T @ np.diag([1.0, 1.0, chirality]) @ u.T
+    return rotation, mean_b - rotation @ mean_a
+
+
 # The radius used for the reported accessibility proxy. It is a description, not
 # a criterion: nothing gates on it.
 ACCESSIBILITY_RADIUS = 10.0
@@ -133,8 +160,18 @@ def particle_geometry(
     operators: tuple[np.ndarray, ...],
     epitope_positions: tuple[int, ...],
     config: NanoparticleConfig,
+    *,
+    subunit_reference_ca: np.ndarray,
+    subunit_slice: tuple[int, int],
 ) -> dict[str, Any]:
     """Gate 4: inter-copy clash (gating) and epitope CA distances (reported).
+
+    The symmetry operators are rotations about the origin of the reference
+    subunit's particle frame, whereas a refolded construct arrives in an
+    arbitrary frame. So the construct's subunit-region CA atoms are first
+    superposed onto `subunit_reference_ca`, and that same rigid transform is
+    applied to every construct CA before expansion; the result is then
+    independent of the refolded construct's absolute placement.
 
     Geometric only. A pass means the construct is not geometrically excluded; it
     is not evidence that the particle forms, which this check cannot assess.
@@ -151,6 +188,10 @@ def particle_geometry(
                 f"epitope position {position} is outside a monomer of "
                 f"{residues} residues"
             )
+
+    region = _region(coordinates, subunit_slice, "subunit")
+    rotation, translation = superposition_transform(region, subunit_reference_ca)
+    coordinates = coordinates @ rotation.T + translation
 
     expanded = expand_particle(coordinates, operators)
     reference = expanded[0]
@@ -199,4 +240,5 @@ __all__ = [
     "fold_agreement",
     "interface_intact",
     "particle_geometry",
+    "superposition_transform",
 ]

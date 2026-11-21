@@ -33,6 +33,9 @@ def test_the_designer_receives_the_construct_pdb_and_both_fixed_sets(tmp_path):
     assert seen["seed"] == 7
     # 1-based, and the subunit's first residue (construct 23) must be fixed.
     assert 24 in seen["fixed"]["A"]
+    # An epitope cassette position (0-based) is fixed too, shown 1-based.
+    epitope_position = built["layout"]["epitope_positions"][0]
+    assert epitope_position + 1 in seen["fixed"]["A"]
 
 
 def test_rows_are_indexed_and_carry_their_sequence(tmp_path):

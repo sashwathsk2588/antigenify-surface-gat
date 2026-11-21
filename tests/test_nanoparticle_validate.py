@@ -78,3 +78,13 @@ def test_gate_two_refuses_a_sequence_that_ends_before_the_subunit(tmp_path):
             "AAAAA", built["interface_positions"], _subunit(tmp_path),
             built["subunit_slice"][0],
         )
+
+
+def test_gate_two_refuses_an_offset_that_maps_a_position_before_the_subunit(tmp_path):
+    built = _construct(tmp_path)
+    # Pad so the length check passes and only the index bound can object.
+    with pytest.raises(ValueError, match="outside"):
+        interface_intact(
+            built["sequence"] + "G" * 5, built["interface_positions"],
+            _subunit(tmp_path), built["subunit_slice"][0] + 1,
+        )

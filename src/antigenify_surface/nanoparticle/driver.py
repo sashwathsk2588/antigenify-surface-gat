@@ -136,7 +136,7 @@ def run_nanoparticle_driver(
     source = load_scaffold_export(export_path, pdb_root, config)
     frozen = freeze_nanoparticle_inputs(
         paths, versions, config, source["patient_id"], source["export_sha256"],
-        source["pool_sha256"] or "0" * 64,
+        source["pool_sha256"] or None,
         tool_versions or DEFAULT_TOOL_VERSIONS,
     )
 

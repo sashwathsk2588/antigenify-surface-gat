@@ -124,6 +124,8 @@ def run_nanoparticle_generation(
             geometry = particle_geometry(
                 ca_coordinates(refolded["pdb_text"]), subunit.operators,
                 built["layout"]["epitope_positions"], config,
+                subunit_reference_ca=ca_coordinates(subunit.pdb_text),
+                subunit_slice=built["subunit_slice"],
             )
             record["clash_count"] = geometry["clash_count"]
             record["epitope_accessibility"] = geometry["epitope_accessibility"]

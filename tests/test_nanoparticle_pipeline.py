@@ -215,3 +215,31 @@ def test_a_nonzero_run_reports_a_numeric_acceptance_rate(tmp_path):
     )
     assert ledger["constructs_total"] == len(constructs) == 2
     assert ledger["acceptance_rate"] == ledger["constructs_accepted"] / 2
+
+
+def test_provenance_records_an_absent_pool_hash_as_null(tmp_path):
+    weights = tmp_path / "mpnn.pt"
+    weights.write_text("x")
+    structure = tmp_path / "su_ref.pdb"
+    structure.write_text("y")
+    record = freeze_nanoparticle_inputs(
+        {"proteinmpnn_weights": weights, "subunit_structure": structure},
+        {"proteinmpnn_weights": "v", "subunit_structure": "s"},
+        NanoparticleConfig(), "P1", "b" * 64, None,
+        {"esmfold": "esmfold_v1", "proteinmpnn": "snap"},
+    )
+    assert record["pool_sha256"] is None
+
+
+def test_provenance_accepts_uppercase_hex_digests(tmp_path):
+    weights = tmp_path / "mpnn.pt"
+    weights.write_text("x")
+    structure = tmp_path / "su_ref.pdb"
+    structure.write_text("y")
+    record = freeze_nanoparticle_inputs(
+        {"proteinmpnn_weights": weights, "subunit_structure": structure},
+        {"proteinmpnn_weights": "v", "subunit_structure": "s"},
+        NanoparticleConfig(), "P1", "AB" * 32, "CD" * 32,
+        {"esmfold": "esmfold_v1", "proteinmpnn": "snap"},
+    )
+    assert record["scaffold_export_sha256"] == "AB" * 32
