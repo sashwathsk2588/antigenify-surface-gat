@@ -1,4 +1,4 @@
-"""The quality-control gates for an M4 fusion construct (gates 1 to 3 so far).
+"""The quality-control gates for an M4 fusion construct (gates 1 to 4).
 
 Gates 1 and 2 are machinery checks: if they fail, ProteinMPNN did not honour the
 fixed positions or the offsets are mis-mapped. Gates 3 and 4 are design
@@ -7,7 +7,9 @@ outcomes: a construct can legitimately fail them and the batch continues.
 An intact gate means only that residues are present verbatim at the given
 construct positions. It says nothing about expression, presentation or
 immunogenicity. Likewise a passing gate 3 means only that CA coordinates agree
-with the references within a threshold.
+with the references within a threshold. A passing gate 4 means only that no two
+copies have CA atoms closer than the clash cutoff; accessibility is a reported
+CA distance, not a statement about any biological process.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ import numpy as np
 
 from ..scaffold.geometry import aligned_rmsd, ca_coordinates
 from ..scaffold.validate import epitope_preservation
+from .assembly import expand_particle
 from .config import NanoparticleConfig
 from .subunit import LoadedSubunit
 
@@ -119,4 +122,77 @@ def fold_agreement(
     }
 
 
-__all__ = ["epitopes_intact", "fold_agreement", "interface_intact"]
+
+# The radius used for the reported accessibility proxy. It is a description, not
+# a criterion: nothing gates on it.
+ACCESSIBILITY_RADIUS = 10.0
+
+
+def particle_geometry(
+    monomer_ca: np.ndarray,
+    operators: tuple[np.ndarray, ...],
+    epitope_positions: tuple[int, ...],
+    config: NanoparticleConfig,
+) -> dict[str, Any]:
+    """Gate 4: inter-copy clash (gating) and epitope CA distances (reported).
+
+    Geometric only. A pass means the construct is not geometrically excluded; it
+    is not evidence that the particle forms, which this check cannot assess.
+
+    Accessibility is reported and never gated: it is a continuous quantity with
+    no principled cutoff, so turning it into a pass/fail would invent a result.
+    """
+
+    coordinates = np.asarray(monomer_ca, dtype=float)
+    residues = coordinates.shape[0]
+    for position in epitope_positions:
+        if not 0 <= position < residues:
+            raise ValueError(
+                f"epitope position {position} is outside a monomer of "
+                f"{residues} residues"
+            )
+
+    expanded = expand_particle(coordinates, operators)
+    reference = expanded[0]
+
+    clash_count = 0
+    minimum: float | None = None
+    for copy in expanded[1:]:
+        deltas = reference[:, None, :] - copy[None, :, :]
+        distances = np.linalg.norm(deltas, axis=-1)
+        clash_count += int(np.sum(distances < config.clash_distance))
+        copy_minimum = float(distances.min())
+        minimum = copy_minimum if minimum is None else min(minimum, copy_minimum)
+
+    epitope_min: float | None = None
+    neighbours = 0.0
+    if epitope_positions and len(expanded) > 1:
+        epitope_points = reference[list(epitope_positions)]
+        others = np.vstack(list(expanded[1:]))
+        deltas = epitope_points[:, None, :] - others[None, :, :]
+        epitope_distances = np.linalg.norm(deltas, axis=-1)
+        epitope_min = float(epitope_distances.min())
+        neighbours = float(
+            np.mean(np.sum(epitope_distances < ACCESSIBILITY_RADIUS, axis=1))
+        )
+
+    return {
+        "clash_count": clash_count,
+        "min_inter_copy_distance": minimum,
+        "passed": clash_count == 0,
+        "epitope_min_distance": epitope_min,
+        "epitope_accessibility": {
+            "mean_neighbour_count": neighbours,
+            "radius": ACCESSIBILITY_RADIUS,
+            "note": "reported, not gated; no principled cutoff exists",
+        },
+    }
+
+
+__all__ = [
+    "ACCESSIBILITY_RADIUS",
+    "epitopes_intact",
+    "fold_agreement",
+    "interface_intact",
+    "particle_geometry",
+]
