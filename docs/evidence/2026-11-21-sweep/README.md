@@ -57,6 +57,41 @@ dropping epitopes:
 Neither is implemented or validated here — this sweep motivates them, it does not test
 them.
 
+## Follow-up: the body_per_epitope regime (artifacts in `body-regime/`)
+
+Tested the lever directly: hold `n_epitopes=3` and raise `body_per_epitope` (more
+designable linker) so the fixed fraction drops while the scaffold gets LONGER. If scRMSD
+falls as the fixed fraction drops even though length rises, fixed fraction is the lever.
+
+| body | length | % fixed | scRMSD min | scRMSD median | pLDDT median | accepted |
+|---|---|---|---|---|---|---|
+| 25 | 120 | 37.5% | 8.77 | 17.1 | 42 | 0/48 |
+| 60 | 225 | 20% | **2.28** | 14.5 | 47 | 0/48 |
+| 85 | 300 | 15% | 2.80 | 11.6 | 42 | 0/48 |
+
+Findings:
+1. **Lowering the fixed fraction monotonically improves the median** (17.1 -> 14.5 ->
+   11.6 A as fixed% 37.5 -> 20 -> 15), confirming fixed fraction is a real lever — but
+   the effect is **gentle**, ~5.5 A across the whole range, not the steep drop the n=1
+   point implied.
+2. **The tail reaches the bar.** Best single designs: body 60 -> **2.28 A**, body 85 ->
+   2.80 A. Real 3-epitope constructs now land within ~0.3-0.8 A of the 2.0 A threshold,
+   versus a best of 8.77 A at body 25. So more linker brings the best designs close even
+   though the median stays high.
+3. **Correction to the first sweep's "length barely matters" reading.** At the SAME 15%
+   fixed fraction, n=1 (length 100) had median 5.5 A but n=3/body-85 (length 300) has
+   median 11.6 A — ~2x worse at the longer length. Length is NOT negligible; the first
+   sweep only compared 120 vs 200 (a narrow range) and missed this. The honest model is
+   that **both fixed fraction and length drive scRMSD**, and n=1's low median came from
+   the combination of low fixed fraction AND short length.
+4. **Still 0 accepted** (0/96 here; 0/192 across both sweeps).
+
+Revised actionable read: the best regime is **low fixed fraction at short length** — i.e.
+lower the fixed *count* (fewer epitopes per scaffold, or shorter flanks) rather than
+padding with linker, since added linker lowers the fixed fraction but lengthens the chain
+and partially offsets the gain. The single best design (2.28 A) came from moderate linker
+(body 60), not maximal (body 85), consistent with this.
+
 ## What it does NOT establish
 
 - **Nothing biological, and nothing accepted.** The epitopes are synthetic placeholders,

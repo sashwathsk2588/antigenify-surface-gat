@@ -1,0 +1,12 @@
+{
+  "n_epitopes": 3,
+  "flank": "AAY",
+  "body_per_epitope": 85,
+  "min_length": 100,
+  "max_length": 500,
+  "samples_per_length": 6,
+  "seq_per_sample": 8,
+  "scrmsd_threshold": 2.0,
+  "backbone_seed": 123,
+  "design_seed": 38
+}
