@@ -1,0 +1,157 @@
+{
+  "adapters": {
+    "mode": "real",
+    "step": "all"
+  },
+  "code_version": {
+    "git_sha": "bed2fe16c0707820c3cbca62d2ed34216488688e",
+    "package_version": "0.1.0"
+  },
+  "created_utc": "2026-11-21T21:11:15.369521+00:00",
+  "deadlines": {
+    "overran": [],
+    "run_deadline": null,
+    "step_deadline": null
+  },
+  "error": null,
+  "ledger": {
+    "backbones_generated": 6,
+    "designs_accepted": 0,
+    "epitope_preservation_failures": 0,
+    "epitopes_available": 5,
+    "epitopes_used": 3,
+    "patient_id": "SYNTHETIC-SMOKE-01",
+    "refold_failures": 0,
+    "scaffold_length": 120,
+    "self_consistency_passes": 0,
+    "sequences_designed": 48,
+    "sequences_refolded": 48
+  },
+  "outputs": {
+    "designs_json": {
+      "path": "/workspace/out_n3/SYNTHETIC-SMOKE-01.designs.json",
+      "sha256": "daa643ee5a65c01a3ec3300aa1057c1108f43deb1497444e6a44937239a3e841"
+    },
+    "pdb_dir": "/workspace/out_n3/pdb",
+    "run_report_path": "/workspace/out_n3/SYNTHETIC-SMOKE-01.run.json"
+  },
+  "patient_id": "SYNTHETIC-SMOKE-01",
+  "plddt": {
+    "max": 51.87825000000002,
+    "median": 41.87354166666667,
+    "min": 32.7665,
+    "n_scored": 48
+  },
+  "preflight": {
+    "ok": true,
+    "passed_checks": 26,
+    "ran": true
+  },
+  "provenance": {
+    "config": {
+      "backbone_seed": 123,
+      "body_per_epitope": 25,
+      "design_seed": 38,
+      "flank": "AAY",
+      "max_length": 500,
+      "min_length": 100,
+      "n_epitopes": 3,
+      "samples_per_length": 6,
+      "scrmsd_threshold": 2.0,
+      "seq_per_sample": 8
+    },
+    "created_utc": "2026-11-21T20:51:44.288937+00:00",
+    "epitope_pool": {
+      "patient_id": "SYNTHETIC-SMOKE-01",
+      "schema_version": "neoantigen-v1",
+      "sha256": "f567e5bc18bb8693881d78effe69212991e73e9fd6b27eb04ba93a8b3037b41a"
+    },
+    "inputs": {
+      "framediff_weights": {
+        "path": "/workspace/Antigenify-SE3/vendor/se3_diffusion/weights/best_weights.pth",
+        "sha256": "b639df52593bfd52142fe7e61943bd1410f2c1d6a4328fbf12812464c4e07cc0",
+        "version": "vendored-best_weights"
+      },
+      "proteinmpnn_weights": {
+        "path": "/workspace/Antigenify-SE3/vendor/se3_diffusion/ProteinMPNN/vanilla_model_weights/v_48_020.pt",
+        "sha256": "c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd",
+        "version": "v_48_020"
+      }
+    },
+    "seeds": {
+      "backbone": 123,
+      "design": 38
+    },
+    "tool_versions": {
+      "esmfold": "esmfold_v1"
+    }
+  },
+  "refold_errors": [],
+  "runtime": {
+    "cache_dir": "/workspace/.cache/torch",
+    "gpu_id": 0,
+    "mpnn_timeout": 900,
+    "num_t": 500
+  },
+  "schema_version": "scaffold-run-v1",
+  "scrmsd": {
+    "max": 22.92981178640993,
+    "mean": 16.87618110464744,
+    "median": 17.069739589408538,
+    "min": 8.774027847646124,
+    "n_at_or_below_threshold": 0,
+    "n_scored": 48,
+    "n_unscored": 0,
+    "p25": 15.793924575667315,
+    "p75": 18.081593170315763,
+    "threshold": 2.0
+  },
+  "status": "ok",
+  "steps": [
+    {
+      "name": "load_pool",
+      "status": "ok",
+      "wall_seconds": 0.002489
+    },
+    {
+      "name": "preflight",
+      "status": "ok",
+      "wall_seconds": 0.052208
+    },
+    {
+      "name": "freeze_inputs",
+      "status": "ok",
+      "wall_seconds": 0.177847
+    },
+    {
+      "name": "build_designer",
+      "status": "ok",
+      "wall_seconds": 8.6e-05
+    },
+    {
+      "name": "generate_backbones",
+      "status": "ok",
+      "wall_seconds": 991.121562
+    },
+    {
+      "name": "build_folder",
+      "status": "ok",
+      "wall_seconds": 57.81581
+    },
+    {
+      "name": "scaffold_generation",
+      "status": "ok",
+      "wall_seconds": 122.124834
+    },
+    {
+      "name": "export",
+      "status": "ok",
+      "wall_seconds": 0.004913
+    }
+  ],
+  "yield": {
+    "acceptance_rate": 0.0,
+    "designs_accepted": 0,
+    "designs_total": 48
+  }
+}

@@ -1,0 +1,62 @@
+### SWEEP START 2026-11-21T20:31:36Z
+POOL=/workspace/synthetic-smoke.pool.json  (origin: synthetic)
+
+===== config cfg_n1.json (tag n1) =====
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/mdtraj/geometry/order.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import parse_version
+Warning: importing 'simtk.openmm' is deprecated.  Import 'openmm' instead.
+[2026-11-21 20:32:03,830] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[93m [WARNING] [0m async_io requires the dev libaio .so object and headers but these were not found.
+[93m [WARNING] [0m async_io: please install the libaio-dev package with apt
+[93m [WARNING] [0m If libaio is already installed (perhaps from source), try setting the CFLAGS and LDFLAGS environment variables to where it can be found.
+[93m [WARNING] [0m Please specify the CUTLASS repo directory as environment variable $CUTLASS_PATH
+[93m [WARNING] [0m sparse_attn requires a torch version >= 1.5 and < 2.0 but detected 2.5
+[93m [WARNING] [0m please install triton==1.0.0 if you want to use sparse attention
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:47: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @autocast_custom_fwd
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:66: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @autocast_custom_bwd
+/workspace/Antigenify-SE3/vendor/se3_diffusion/data/utils.py:78: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(read_path, map_location=map_location)
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/torch/nn/modules/transformer.py:502: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. (Triggered internally at /home/conda/feedstock_root/build_artifacts/libtorch_1730827426462/work/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+=== SWEEP RESULT tag=n1 cfg=cfg_n1.json ===
+status        : ok
+scaffold_len  : 100
+epitopes_used : 1
+designs       : 48 accepted: 0 rate: 0.0
+scrmsd        : {"n_scored": 48, "n_unscored": 0, "threshold": 2.0, "n_at_or_below_threshold": 0, "min": 2.5005443539476695, "p25": 4.531568236963989, "median": 5.499082591786459, "p75": 7.050193976968149, "max": 16.891106140015637, "mean": 6.39520036512243}
+plddt         : {"n_scored": 48, "min": 41.720299999999995, "median": 57.24355, "max": 74.61949999999997}
+epitope_fail  : 0 refold_fail: 0
+SWEEP_n1_RC=0 after 1190s
+
+===== config cfg_n3.json (tag n3) =====
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/mdtraj/geometry/order.py:25: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import parse_version
+Warning: importing 'simtk.openmm' is deprecated.  Import 'openmm' instead.
+[2026-11-21 20:51:54,190] [INFO] [real_accelerator.py:203:get_accelerator] Setting ds_accelerator to cuda (auto detect)
+[93m [WARNING] [0m async_io requires the dev libaio .so object and headers but these were not found.
+[93m [WARNING] [0m async_io: please install the libaio-dev package with apt
+[93m [WARNING] [0m If libaio is already installed (perhaps from source), try setting the CFLAGS and LDFLAGS environment variables to where it can be found.
+[93m [WARNING] [0m Please specify the CUTLASS repo directory as environment variable $CUTLASS_PATH
+[93m [WARNING] [0m sparse_attn requires a torch version >= 1.5 and < 2.0 but detected 2.5
+[93m [WARNING] [0m please install triton==1.0.0 if you want to use sparse attention
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:47: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @autocast_custom_fwd
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/deepspeed/runtime/zero/linear.py:66: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  @autocast_custom_bwd
+/workspace/Antigenify-SE3/vendor/se3_diffusion/data/utils.py:78: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return torch.load(read_path, map_location=map_location)
+/workspace/miniforge3/envs/antigenify-scaffold/lib/python3.11/site-packages/torch/nn/modules/transformer.py:502: UserWarning: The PyTorch API of nested tensors is in prototype stage and will change in the near future. (Triggered internally at /home/conda/feedstock_root/build_artifacts/libtorch_1730827426462/work/aten/src/ATen/NestedTensorImpl.cpp:178.)
+  output = torch._nested_tensor_from_mask(
+=== SWEEP RESULT tag=n3 cfg=cfg_n3.json ===
+status        : ok
+scaffold_len  : 120
+epitopes_used : 3
+designs       : 48 accepted: 0 rate: 0.0
+scrmsd        : {"n_scored": 48, "n_unscored": 0, "threshold": 2.0, "n_at_or_below_threshold": 0, "min": 8.774027847646124, "p25": 15.793924575667315, "median": 17.069739589408538, "p75": 18.081593170315763, "max": 22.92981178640993, "mean": 16.87618110464744}
+plddt         : {"n_scored": 48, "min": 32.7665, "median": 41.87354166666667, "max": 51.87825000000002}
+epitope_fail  : 0 refold_fail: 0
+SWEEP_n3_RC=0 after 1188s
+
+### SWEEP DONE 2026-11-21T21:11:17Z
