@@ -310,6 +310,7 @@ def run_preflight(
     module_finder: ModuleFinder = _module_available,
     gpu_probe: GpuProbe = gpu_visible,
     torch_cuda_probe: TorchCudaProbe = torch_cuda_available,
+    subunit_path: Path | None = None,
 ) -> PreflightReport:
     """Probe the environment for the real scaffold path and report every gap.
 
@@ -317,6 +318,8 @@ def run_preflight(
     optional; when given it must be a loadable M2 pool export. `se3_root`,
     `weights_path`, and `mpnn_dir` override the vendored defaults the same way the
     builders' own arguments do; `module_finder`, `gpu_probe`, and `torch_cuda_probe` are seams for tests.
+    `subunit_path` is the M4 nanoparticle path's one addition: when given, the subunit
+    structure file must exist. It is last so existing callers are unaffected.
     """
 
     # Defaults derive from vendored's constants, re-rooted under `se3_root` when given.
@@ -418,6 +421,17 @@ def run_preflight(
 
     if pool_path is not None:
         record("epitope-pool", _check_pool(Path(pool_path)))
+
+    if subunit_path is not None:
+        record(
+            "subunit-structure",
+            _check_path(
+                Path(subunit_path),
+                "subunit-structure",
+                "point SubunitSpec.structure_path at the subunit's PDB file",
+                kind="file",
+            ),
+        )
 
     return PreflightReport(passed_checks=tuple(found), findings=tuple(problems))
 

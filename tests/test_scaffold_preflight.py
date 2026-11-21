@@ -671,3 +671,22 @@ def test_user_facing_findings_use_no_scheduler_vocabulary(tmp_path):
         shown = f"{finding.detail} {finding.remediation}".replace("scaffold-hpc-runbook", "")
         for term in _SCHEDULER_TERMS:
             assert term not in shown.lower(), (finding.check, term)
+
+
+def test_subunit_path_adds_a_finding_only_when_given_and_absent(tmp_path):
+    kwargs = dict(
+        se3_root=stage_snapshot(tmp_path / "se3"),
+        module_finder=finder_with(ALL_MODULES),
+        gpu_probe=always_gpu,
+        torch_cuda_probe=always_gpu,
+    )
+    omitted = run_preflight(None, **kwargs)
+    absent = run_preflight(None, subunit_path=tmp_path / "absent.pdb", **kwargs)
+    present_file = tmp_path / "subunit.pdb"
+    present_file.write_text("")
+    present = run_preflight(None, subunit_path=present_file, **kwargs)
+
+    assert "subunit-structure" not in checks(omitted)
+    assert checks(absent) == {"subunit-structure"}
+    assert "SubunitSpec.structure_path" in absent.findings[0].remediation
+    assert present.ok and "subunit-structure" in present.passed_checks
