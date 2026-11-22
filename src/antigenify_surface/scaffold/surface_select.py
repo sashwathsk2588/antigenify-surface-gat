@@ -3,8 +3,12 @@
 Boundary: pure numpy logic over already-computed fingerprints. A surface score
 here is only the cosine similarity between two `global_fingerprint` vectors in
 the M1 encoder's embedding space. It is a ranking signal and carries no other
-meaning. Computing a fingerprint from a design (M1 preparation + encoder) is
-injected as a callable and lives outside this module; nothing heavy is imported.
+meaning: it is not evidence of expression, proteasomal cleavage, MHC
+presentation, binding, immunogenicity, or function, and a higher rank (rank 1 =
+highest cosine similarity to the target fingerprint) does not mean a design is
+more native or more likely to work. Computing a fingerprint from a design (M1
+preparation + encoder) is injected as a callable and lives outside this module;
+nothing heavy is imported.
 """
 
 from __future__ import annotations

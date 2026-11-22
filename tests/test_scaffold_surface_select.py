@@ -44,6 +44,16 @@ def test_zero_norm_is_refused():
         score_surface(fake_fingerprint([0, 0]), fake_fingerprint([1, 0]), CFG)
 
 
+def test_non_finite_fingerprint_is_refused():
+    with pytest.raises(ValueError, match="non-finite"):
+        score_surface(fake_fingerprint([float("nan"), 1.0]), fake_fingerprint([1.0, 0.0]), CFG)
+
+
+def test_length_mismatch_is_refused():
+    with pytest.raises(ValueError, match="length mismatch"):
+        score_surface(fake_fingerprint([1.0, 0.0]), fake_fingerprint([1.0, 0.0, 0.0]), CFG)
+
+
 def _designs():
     return [
         {"backbone_id": "b", "design_index": 0, "vec": [0, 1]},
