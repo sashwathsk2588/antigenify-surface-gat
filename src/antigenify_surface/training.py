@@ -165,6 +165,14 @@ def train_encoder(
     ``stats`` is the normalizer the graphs were already transformed with; it is
     checked against the graphs so a mismatch cannot reach a checkpoint.
     """
+    if masif_config is not None:
+        # The loop never feeds MaSIF inputs, so masif.* weights would stay at
+        # init, and checkpoints do not record masif_config so they could not
+        # be reloaded. Refuse rather than emit such a checkpoint.
+        raise NotImplementedError(
+            "MaSIF-branch training is not supported by this loop; "
+            "it is deferred to its own milestone"
+        )
     if not train_graphs or not val_graphs:
         raise ValueError("need at least one training and one validation graph")
     for graph in [*train_graphs, *val_graphs]:
@@ -178,7 +186,7 @@ def train_encoder(
     schema = feature_schema()
     torch.manual_seed(config.seed)  # weight init + dropout
     gen = generator if generator is not None else torch.Generator().manual_seed(config.seed)
-    model = SurfaceEncoder(config.model, masif_config)
+    model = SurfaceEncoder(config.model)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.learning_rate)
 
     history: list[dict[str, Any]] = []

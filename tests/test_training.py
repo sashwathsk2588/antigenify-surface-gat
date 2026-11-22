@@ -1,7 +1,8 @@
 """GPU-free tests for the surface-encoder training loop.
 
 Everything here runs on synthetic toy graphs. The metrics exercised are
-representation-learning metrics only.
+representation-learning metrics only. None of these quantities are evidence
+of expression, MHC presentation or immunogenicity.
 """
 
 from __future__ import annotations
@@ -101,7 +102,7 @@ def test_config_from_recipe_reads_training_block():
 
 
 def test_early_stopping_fires_before_max_epochs_when_validation_stalls():
-    # lr=0 keeps weights fixed, so validation never improves after epoch 1.
+    # lr=0 keeps weights fixed, so validation loss never decreases after epoch 1.
     config = _small_config(learning_rate=0.0, max_epochs=30, early_stopping_patience=2)
     result = _run(config)
     assert result.stopped_early
@@ -232,3 +233,9 @@ def test_load_corpus_report_composes_a_synthetic_frozen_report(tmp_path):
     inputs = load_corpus_report(tmp_path)
     assert len(inputs.train_graphs) == 2 and len(inputs.val_graphs) == 1
     assert all(g.normalizer_hash == stats["normalizer_hash"] for g in inputs.train_graphs)
+
+
+def test_masif_config_is_refused_loudly():
+    train, val, stats = _data()
+    with pytest.raises(NotImplementedError, match="MaSIF-branch training is not supported"):
+        train_encoder(train, val, _small_config(), stats=stats, masif_config={"any": 1})
