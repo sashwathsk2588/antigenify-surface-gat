@@ -15,6 +15,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+import numpy as np
+
 from .design import Designer, residue_letters
 
 PLACEHOLDER_RESIDUE = "G"
@@ -103,12 +105,52 @@ def noisy_folder(jitter: float):
     return fold
 
 
+FAKE_CONFIG_HASH = "fake-config-hash"
+FAKE_CHECKPOINT_HASH = "fake-checkpoint-hash"
+FAKE_SCHEMA_VERSION = "fake-schema-v0"
+
+
+def fake_fingerprint(
+    vector: Any,
+    *,
+    config_hash: str = FAKE_CONFIG_HASH,
+    checkpoint_hash: str = FAKE_CHECKPOINT_HASH,
+    schema_version: str = FAKE_SCHEMA_VERSION,
+) -> dict[str, Any]:
+    """A synthetic fingerprint shaped like the M1 export manifest plus its array.
+
+    The vector is arbitrary numbers; it is not the output of any encoder.
+    """
+
+    return {
+        "global_fingerprint": np.asarray(vector, dtype=float),
+        "config_hash": config_hash,
+        "checkpoint_hash": checkpoint_hash,
+        "graph_schema": {"version": schema_version},
+    }
+
+
+def fake_fingerprinter(vector_key: str = "vec", **identity: str):
+    """Build a fingerprinter reading a vector from `design[vector_key]`; None if absent."""
+
+    def fingerprint(design: dict[str, Any]) -> dict[str, Any] | None:
+        vector = design.get(vector_key)
+        return None if vector is None else fake_fingerprint(vector, **identity)
+
+    return fingerprint
+
+
 __all__ = [
     "PLACEHOLDER_RESIDUE",
+    "FAKE_CHECKPOINT_HASH",
+    "FAKE_CONFIG_HASH",
+    "FAKE_SCHEMA_VERSION",
     "breaking_designer",
     "fake_backbone_generator",
     "fake_backbone_pdb",
     "fake_designer",
+    "fake_fingerprint",
+    "fake_fingerprinter",
     "fake_folder",
     "noisy_folder",
 ]
