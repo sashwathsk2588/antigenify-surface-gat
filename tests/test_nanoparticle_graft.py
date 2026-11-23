@@ -146,7 +146,7 @@ def test_the_construct_layout_works_with_m3a_fixed_positions(tmp_path):
 
 
 def test_the_concatenated_backbone_has_one_ca_per_construct_residue(tmp_path):
-    from antigenify_surface.scaffold.geometry import ca_coordinates
+    from antigenify_surface.geometry import ca_coordinates
 
     result = graft_construct(
         _scaffold_layout(), _scaffold_sequence(), _pdb("G" * 20),

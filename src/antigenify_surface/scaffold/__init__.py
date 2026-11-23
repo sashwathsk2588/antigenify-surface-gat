@@ -10,7 +10,7 @@ from .config import ScaffoldConfig, load_config
 from .design import design_sequences, fixed_positions, stamp_fixed_sequence
 from .driver import run_driver
 from .export import export_patient_designs
-from .geometry import aligned_rmsd, ca_coordinates
+from ..geometry import aligned_rmsd, ca_coordinates
 from .layout import layout_summary, load_epitope_pool, plan_layout, top_epitopes
 from .pipeline import accepted_designs, run_scaffold_generation
 from .preflight import Finding, PreflightReport, run_preflight

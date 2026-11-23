@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..scaffold.geometry import ca_coordinates
+from ..geometry import ca_coordinates
 from .config import NanoparticleConfig
 from .graft import graft_construct
 from .redesign import redesign_construct

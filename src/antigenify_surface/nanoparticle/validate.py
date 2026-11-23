@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from ..scaffold.geometry import aligned_rmsd, ca_coordinates
+from ..geometry import aligned_rmsd, ca_coordinates
 from ..scaffold.validate import epitope_preservation
 from .assembly import expand_particle
 from .config import NanoparticleConfig

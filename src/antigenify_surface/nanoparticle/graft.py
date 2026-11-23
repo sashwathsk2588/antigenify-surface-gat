@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from ..scaffold.geometry import ca_coordinates
+from ..geometry import ca_coordinates
 from .config import NanoparticleConfig
 from .subunit import LoadedSubunit
 

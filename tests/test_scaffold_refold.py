@@ -3,7 +3,7 @@ import sys
 import pytest
 
 from antigenify_surface.scaffold.fakes import fake_backbone_pdb, fake_folder, noisy_folder
-from antigenify_surface.scaffold.geometry import ca_coordinates
+from antigenify_surface.geometry import ca_coordinates
 from antigenify_surface.scaffold.refold import mean_plddt, refold
 
 

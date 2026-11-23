@@ -13,7 +13,7 @@ from antigenify_surface.scaffold.fakes import (
     fake_backbone_pdb,
     fake_designer,
 )
-from antigenify_surface.scaffold.geometry import ca_coordinates
+from antigenify_surface.geometry import ca_coordinates
 from antigenify_surface.scaffold.layout import plan_layout, top_epitopes
 
 

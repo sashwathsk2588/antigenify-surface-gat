@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from antigenify_surface.scaffold.geometry import aligned_rmsd, ca_coordinates
+from antigenify_surface.geometry import aligned_rmsd, ca_coordinates
 
 PDB_TWO_RESIDUES = (
     "ATOM      1  N   ALA A   1       0.000   0.000   0.000  1.00  0.00           N\n"
@@ -95,3 +95,14 @@ def test_known_displacement_gives_the_expected_rmsd():
 def test_shape_mismatch_is_rejected():
     with pytest.raises(ValueError, match="shape"):
         aligned_rmsd(np.zeros((4, 3)), np.zeros((5, 3)))
+
+
+def test_scaffold_package_still_reexports_geometry():
+    from antigenify_surface.scaffold import ca_coordinates, aligned_rmsd  # noqa: F401
+
+
+def test_neutral_module_is_the_source():
+    import antigenify_surface.geometry as g
+
+    assert set(g.__all__) == {"aligned_rmsd", "ca_coordinates"}
+    assert "_is_atom" not in g.__all__  # stays private, not promoted by the move

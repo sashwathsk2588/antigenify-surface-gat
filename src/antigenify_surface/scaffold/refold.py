@@ -18,7 +18,7 @@ from typing import Any, Callable
 import numpy as np
 
 from . import esm_compat, vendored
-from .geometry import aligned_rmsd, ca_coordinates
+from ..geometry import aligned_rmsd, ca_coordinates
 
 Folder = Callable[[str], dict[str, Any]]
 

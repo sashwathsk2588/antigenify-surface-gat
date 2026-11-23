@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from .esm_compat import ensure_esmfold_importable
-from .geometry import ca_coordinates
+from ..geometry import ca_coordinates
 from .vendored import DEFAULT_WEIGHTS, PROTEINMPNN_ROOT, ensure_importable, require
 
 BackboneGenerator = Callable[[int, int, int], Iterable[dict[str, Any]]]

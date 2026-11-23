@@ -16,7 +16,7 @@ from typing import Any
 from .backbone import BackboneGenerator, generate_backbones
 from .config import ScaffoldConfig
 from .design import Designer, design_sequences
-from .geometry import ca_coordinates
+from ..geometry import ca_coordinates
 from .layout import plan_layout, top_epitopes
 from .refold import Folder, refold
 from .validate import epitope_preservation, evaluate_design, flanks_preserved
