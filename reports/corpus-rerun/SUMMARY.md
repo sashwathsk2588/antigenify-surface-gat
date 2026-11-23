@@ -1,3 +1,5 @@
+> **RETRACTED (2026-11-23):** this "benchmark gate PASSED" result relied on `regularize_mesh` (mesh repair, forbidden by the cardinal rule). Status of record: `reports/corpus-pilot/release.json` (blocked, 2 groups). See RETRACTED.md.
+
 # Corpus re-run after reconciliation and mesh fixes
 
 Date: 2026-09-11
