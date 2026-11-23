@@ -17,3 +17,25 @@ def test_corpus_status_of_record_is_blocked():
     pilot = json.loads((REPO_ROOT / "reports/corpus-pilot/release.json").read_text())
     assert pilot["status"] == "blocked" and pilot["benchmark_eligible"] is False
     assert pilot["connected_group_count"] == 2
+
+
+# The pins above are of the PILOT artifact (reports/corpus-pilot/release.json),
+# not of what the current code would produce: the current strict code has not
+# been re-run, so no current-code group count is asserted anywhere.
+
+
+def test_retraction_names_chemistry_reconciliation_and_no_current_count():
+    text = (REPO_ROOT / "reports/corpus-rerun/RETRACTED.md").read_text().lower()
+    assert "reconciliation" in text
+    assert "not been re-run" in text
+    assert "unverified" in text
+    # 2 groups is the pilot artifact's status, never the current-code result.
+    assert "current strict code yields 2" not in text
+    assert "current code yields 2" not in text
+
+
+def test_summary_banner_names_both_causes():
+    summary = (REPO_ROOT / "reports/corpus-rerun/SUMMARY.md").read_text()
+    banner = summary.splitlines()[0].lower()
+    assert "regulariz" in banner and "reconciliation" in banner
+    assert "## Result (RETRACTED): benchmark gate PASSED" in summary

@@ -1,3 +1,5 @@
+> SUPERSEDED (2026-11-23): mesh repair / regularization is forbidden on the strict path per the cardinal rule; see docs/superpowers/plans/2026-11-23-mesh-regularization-cardinal-rule-reconciliation.md and reports/corpus-rerun/RETRACTED.md.
+
 # Fused GrASP + MaSIF Surface Fingerprint Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

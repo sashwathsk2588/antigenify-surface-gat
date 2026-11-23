@@ -1,11 +1,11 @@
-> **RETRACTED (2026-11-23):** this "benchmark gate PASSED" result relied on `regularize_mesh` (mesh repair, forbidden by the cardinal rule). Status of record: `reports/corpus-pilot/release.json` (blocked, 2 groups). See RETRACTED.md.
+> **RETRACTED (2026-11-23):** this "benchmark gate PASSED" result relied on two forbidden-class operations: MSMS mesh regularization (`regularize_mesh`, mesh repair) AND provider chemistry reconciliation (reconstructed heavy atoms, replaced/dropped hydrogens). The current-code group count is unverified; the pilot artifact is `reports/corpus-pilot/release.json` (blocked, 2 groups). See RETRACTED.md.
 
 # Corpus re-run after reconciliation and mesh fixes
 
 Date: 2026-09-11
 Plan: docs/superpowers/plans/2026-09-10-fused-masif-grasp-fingerprint-plan.md, Task 5
 
-## Result: benchmark gate PASSED
+## Result (RETRACTED): benchmark gate PASSED
 
 | Metric | Before (original 18) | After |
 |---|---|---|

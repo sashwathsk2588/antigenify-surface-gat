@@ -1,3 +1,5 @@
+> SUPERSEDED (2026-11-23): mesh repair / regularization is forbidden on the strict path per the cardinal rule; see docs/superpowers/plans/2026-11-23-mesh-regularization-cardinal-rule-reconciliation.md and reports/corpus-rerun/RETRACTED.md.
+
 # Antigenify-SE(3) M1: Fused GrASP + MaSIF surface fingerprint
 
 Date: 2026-09-10
