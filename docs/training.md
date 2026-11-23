@@ -18,7 +18,7 @@ The source files are frozen RCSB PDB/mmCIF pairs, CC0-1.0 coordinate data with d
 
 Every selected structure uses the exact recorded `config.json`: CHARMM, pH 7.4, MSMS 1.4 Å / density 3 / `-no_rest`, fixed APBS settings, MDTraj 0.14 nm / 960-point strict atom SASA. Every subprocess phase is bounded at 60 seconds. Provider success alone is insufficient: descriptor validation, explicit descriptor/legacy stable-ID joins, heavy-atom selection, MOL2-ID bond joins, legacy-SASA surface selection and complete graph validation must all pass. Graph cutoff is 5 Å.
 
-The original exclusions are six strict chemistry heavy-atom failures (1BNI, 1CSP, 1ENH, 1R69, 1TEN, 6MRR), two source-hydrogen accounting failures (1APS, 1VII), six degenerate-mesh failures (1LYZ, 1MJC, 1PGB, 1SHG, 2CI2, 5L33), and two unsupported heterogen failures (5PTI PO4, 7RSA TBU). The complete stage/error/sourcehash record is `exclusions.json`. No radius restarts, mesh repairs, hydrogen stripping or parameterization fallbacks were used.
+The original exclusions are six strict chemistry heavy-atom failures (1BNI, 1CSP, 1ENH, 1R69, 1TEN, 6MRR), two source-hydrogen accounting failures (1APS, 1VII), six degenerate-mesh failures (1LYZ, 1MJC, 1PGB, 1SHG, 2CI2, 5L33), and two unsupported heterogen failures (5PTI PO4, 7RSA TBU). The complete stage/error/sourcehash record is `exclusions.json`. No radius restarts, mesh repairs (including mesh regularization — degenerate-face removal or normal fixing), hydrogen stripping or parameterization fallbacks were used.
 
 ## Sequence clustering and leakage audit
 
