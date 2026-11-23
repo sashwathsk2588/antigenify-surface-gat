@@ -217,10 +217,10 @@ def mesh_descriptors(
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """Return signed mean/Gaussian curvature and barycentric vertex areas.
 
-    Expects an already-regularized mesh. Callers must run regularize_mesh
-    first, so that curvature, potential, and atom-owner arrays are all indexed
-    against the same vertex set; regularizing here instead would silently
-    desynchronize those arrays from data sampled on the raw MSMS vertices.
+    Callers pass the raw MSMS mesh. It is validated by ``_validated_mesh`` and
+    rejected (ValueError) if degenerate or non-manifold; no repair is performed,
+    so curvature, potential, and atom-owner arrays stay indexed against the
+    same raw MSMS vertex set.
     """
 
     vertices, faces, face_cross = _validated_mesh(vertices, faces)

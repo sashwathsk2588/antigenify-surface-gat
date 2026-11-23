@@ -7,12 +7,10 @@ import os
 from pathlib import Path
 import tempfile
 import numpy as np
-from scipy.spatial import cKDTree
 from antigenify_surface.preparation import PreparedAtoms
 from .sasa import compute_sasa
 from .mesh import parse_msms_mesh, map_msms_owners, mesh_descriptors, map_vertices
 from .potential import sample_dx
-from .regularize import regularize_mesh, MERGE_TOLERANCE_ANGSTROM
 
 SCHEMA_VERSION = 2
 FAMILIES = ['H', 'K', 'potential', 'SASA', 'hydropathy']
@@ -154,11 +152,11 @@ def load_cache(directory: Path, key: str, atom_ids: list[str]):
 
 
 def build_masif_inputs(vertices, faces, potential, hydrophobicity, hbond, max_rho: float, max_patch_size: int) -> dict:
-    """Assemble MaSIF branch inputs from an ALREADY-REGULARIZED surface mesh.
+    """Assemble MaSIF branch inputs from a validated surface mesh.
 
-    Does not regularize or re-sample: vertices/faces must be the regularized
-    mesh, and potential/hydrophobicity/hbond must already be aligned to those
-    vertices. Regularization is a single upstream step in compute_descriptors.
+    Does not repair or re-sample: vertices/faces are used as given (and rejected
+    by mesh_descriptors if invalid), and potential/hydrophobicity/hbond must
+    already be aligned to those vertices.
     """
     import torch
     from ..masif.curvature import shape_index
@@ -233,17 +231,11 @@ def compute_descriptors(atoms: PreparedAtoms, work: Path, config: dict):
     vertices, faces, closest = parse_msms_mesh(Path(files['vert']['path']), Path(files['face']['path']))
     spheres = json.loads(Path(files['spheres']['path']).read_text())
     owners = map_msms_owners(closest, spheres, atoms.provenance['atom_records'], heavy.ids)
-    reg_vertices, reg_faces, mesh_regularization = regularize_mesh(vertices, faces)
-    # Regularization merges near-duplicate and drops unreferenced vertices without
-    # moving them, so every regularized vertex coincides with an input vertex. Carry
-    # per-original-vertex owners across by nearest input vertex; coincident originals
-    # that merge share an MSMS closest-sphere, so this is exact for owner assignment.
-    displacement, nearest = cKDTree(vertices).query(reg_vertices)
-    if displacement.max() > MERGE_TOLERANCE_ANGSTROM:
-        raise ValueError('regularized vertex does not coincide with an input MSMS vertex')
-    owners = owners[nearest]
-    curvature, areas = mesh_descriptors(reg_vertices, reg_faces)
-    potential = sample_dx(Path(files['dx']['path']), reg_vertices)
+    # Raw MSMS mesh goes straight to mesh_descriptors, which validates it and raises
+    # ValueError on a degenerate/non-manifold mesh: such structures are excluded, never
+    # repaired. Owners, curvature and potential therefore share one vertex indexing.
+    curvature, areas = mesh_descriptors(vertices, faces)
+    potential = sample_dx(Path(files['dx']['path']), vertices)
     surface, observed = map_vertices(np.column_stack((curvature, potential)), areas, owners, len(heavy.ids))
     records = _records(heavy)
     values = np.column_stack((surface, [sasa[i] for i in heavy.ids], hydropathy([records[i]['source_residue_name'] for i in heavy.ids])))
@@ -257,6 +249,6 @@ def compute_descriptors(atoms: PreparedAtoms, work: Path, config: dict):
     valid = apply_reconstructed_mask(valid, reconstructed)
     values[~valid] = 0
     validate_targets(values, valid)
-    metadata = dict(atom_ids=heavy.ids, surface_atom_ids=[i for i, present in zip(heavy.ids, observed[:, 0], strict=True) if present], families=FAMILIES, units=['angstrom^-1', 'angstrom^-2', 'kT/e', 'angstrom^2', 'Kyte-Doolittle'], inputs=inputs, config=config, versions=versions, sasa=sasa_provenance, prepared_provenance=atoms.provenance, reconstructed_heavy_atom_count=int(reconstructed.sum()), heavy_atom_count=len(heavy.ids), mesh_regularization=mesh_regularization)
+    metadata = dict(atom_ids=heavy.ids, surface_atom_ids=[i for i, present in zip(heavy.ids, observed[:, 0], strict=True) if present], families=FAMILIES, units=['angstrom^-1', 'angstrom^-2', 'kT/e', 'angstrom^2', 'Kyte-Doolittle'], inputs=inputs, config=config, versions=versions, sasa=sasa_provenance, prepared_provenance=atoms.provenance, reconstructed_heavy_atom_count=int(reconstructed.sum()), heavy_atom_count=len(heavy.ids))
     save_cache(cache, key, values, valid, metadata)
     return load_cache(cache, key, heavy.ids)

@@ -180,21 +180,9 @@ def test_reconstructed_mask_follows_heavy_ids_order_not_record_order():
     assert not np.array_equal(wrong_masked, masked), "sanity check: order actually matters for this fixture"
 
 
-def test_compute_descriptors_masks_reconstructed_atom_at_correct_heavy_ids_row(tmp_path, monkeypatch):
-    """End-to-end wiring check: compute_descriptors must invalidate the reconstructed
-    atom's row in heavy.ids-sorted order, not atom_records insertion order.
-
-    Real MSMS/APBS/PDB2PQR/MDTraj provider binaries are not available offline, so the
-    provider-facing seams (compute_sasa, parse_msms_mesh, map_msms_owners,
-    mesh_descriptors, sample_dx) are monkeypatched to return small, deterministic
-    values. map_vertices runs for real. This exercises the actual code path inside
-    compute_descriptors -- including the exact `records`/`heavy.ids` construction --
-    rather than only the extracted helper.
-    """
+def _provider_artifacts_fixture(tmp_path):
+    """Write hash-bound provider artifacts for the two-atom fixture; return (atoms, config)."""
     import hashlib
-    from antigenify_surface.descriptors import bundle as bundle_module
-    from antigenify_surface.descriptors.bundle import compute_descriptors
-
     # Insertion order is ['z', 'a']; heavy_atom_view sorts to ['a', 'z']. 'z' is the
     # reconstructed atom, deliberately placed first in insertion order so a bug that
     # reads reconstruction flags in insertion order (rather than heavy.ids order) would
@@ -247,15 +235,30 @@ def test_compute_descriptors_masks_reconstructed_atom_at_correct_heavy_ids_row(t
     manifest_path = tmp_path / 'manifest.json'
     manifest_path.write_text(json.dumps(manifest))
     config['descriptor_artifacts'] = str(manifest_path)
+    return atoms, config
+
+
+def test_compute_descriptors_masks_reconstructed_atom_at_correct_heavy_ids_row(tmp_path, monkeypatch):
+    """End-to-end wiring check: compute_descriptors must invalidate the reconstructed
+    atom's row in heavy.ids-sorted order, not atom_records insertion order.
+
+    Real MSMS/APBS/PDB2PQR/MDTraj provider binaries are not available offline, so the
+    provider-facing seams (compute_sasa, parse_msms_mesh, map_msms_owners,
+    mesh_descriptors, sample_dx) are monkeypatched to return small, deterministic
+    values. map_vertices runs for real. This exercises the actual code path inside
+    compute_descriptors -- including the exact `records`/`heavy.ids` construction --
+    rather than only the extracted helper.
+    """
+    from antigenify_surface.descriptors import bundle as bundle_module
+    from antigenify_surface.descriptors.bundle import compute_descriptors
+
+    atoms, config = _provider_artifacts_fixture(tmp_path)
 
     # Two mesh vertices: vertex 0 owned by heavy.ids[0] ('a'), vertex 1 owned by
     # heavy.ids[1] ('z'). Both atoms get positive weight, so both are "observed" --
     # isolating the reconstruction mask as the only source of invalidation below.
-    # Two mesh vertices at distinct positions so the owner-carry nearest lookup is
-    # unambiguous; regularize_mesh passes them through unchanged.
     monkeypatch.setattr(bundle_module, 'parse_msms_mesh', lambda vert, face: (np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0]]), np.zeros((1, 3), dtype=np.int64), np.array([1, 1])))
     monkeypatch.setattr(bundle_module, 'map_msms_owners', lambda closest, spheres, atom_records, heavy_ids: np.array([0, 1]))
-    monkeypatch.setattr(bundle_module, 'regularize_mesh', lambda vertices, faces: (vertices, faces, {'output_vertices': len(vertices)}))
     monkeypatch.setattr(
         bundle_module,
         'mesh_descriptors',
@@ -278,10 +281,10 @@ def test_compute_descriptors_masks_reconstructed_atom_at_correct_heavy_ids_row(t
 
     assert metadata['reconstructed_heavy_atom_count'] == 1
     assert metadata['heavy_atom_count'] == 2
-    assert 'mesh_regularization' in metadata, "compute_descriptors must thread mesh regularization provenance for audit"
+    assert 'mesh_regularization' not in metadata, "the strict path performs no mesh repair, so no repair provenance exists"
 
 
-def test_masif_inputs_are_built_from_the_regularized_mesh():
+def test_masif_inputs_are_built_from_the_given_mesh():
     import numpy as np
     from antigenify_surface.descriptors.bundle import build_masif_inputs
 
@@ -318,3 +321,49 @@ def test_masif_inputs_are_built_from_the_regularized_mesh():
     shape_index_channel = inputs["features"][..., 0].numpy()
     mask = inputs["mask"].numpy()
     assert np.abs(np.abs(shape_index_channel[mask]) - 1.0).max() < 0.2
+
+
+def _patch_provider_seams(monkeypatch, vertices, faces):
+    """Patch only provider-facing seams; mesh_descriptors/map_vertices run for real."""
+    from antigenify_surface.descriptors import bundle as bundle_module
+
+    n = len(vertices)
+    monkeypatch.setattr(bundle_module, 'parse_msms_mesh', lambda vert, face: (vertices, faces, np.ones(n, dtype=np.int64)))
+    monkeypatch.setattr(bundle_module, 'map_msms_owners', lambda closest, spheres, atom_records, heavy_ids: np.arange(n) % 2)
+    monkeypatch.setattr(bundle_module, 'sample_dx', lambda path, verts: np.zeros(len(verts)))
+    monkeypatch.setattr(bundle_module, 'compute_sasa', lambda atoms, settings: (
+        {'a': 10.0, 'z': 20.0},
+        dict(settings=settings, mdtraj_version='test-mdtraj', worker_runtime={'mdtraj': 'test-mdtraj', 'numpy': 'x', 'python': 'x'}),
+    ))
+
+
+def test_compute_descriptors_rejects_degenerate_mesh(tmp_path, monkeypatch):
+    """A degenerate MSMS triangle excludes the structure instead of being repaired."""
+    import trimesh
+    from antigenify_surface.descriptors.bundle import compute_descriptors
+
+    sphere = trimesh.creation.icosphere(subdivisions=1, radius=3.0)
+    faces = np.vstack([np.asarray(sphere.faces), [[0, 0, 1]]])
+    _patch_provider_seams(monkeypatch, np.asarray(sphere.vertices), faces)
+    atoms, config = _provider_artifacts_fixture(tmp_path)
+
+    with pytest.raises(ValueError, match="degenerate triangle"):
+        compute_descriptors(atoms, tmp_path, config)
+
+
+def test_compute_descriptors_does_not_regularize(tmp_path, monkeypatch):
+    """The strict path must never call regularize_mesh; owners stay aligned to raw vertices."""
+    import trimesh
+    from antigenify_surface.descriptors import regularize
+    from antigenify_surface.descriptors.bundle import compute_descriptors
+
+    called = {"n": 0}
+    monkeypatch.setattr(regularize, "regularize_mesh", lambda *a, **k: called.__setitem__("n", called["n"] + 1))
+    sphere = trimesh.creation.icosphere(subdivisions=1, radius=3.0)
+    _patch_provider_seams(monkeypatch, np.asarray(sphere.vertices), np.asarray(sphere.faces))
+    atoms, config = _provider_artifacts_fixture(tmp_path)
+
+    values, valid, metadata = compute_descriptors(atoms, tmp_path, config)
+
+    assert called["n"] == 0
+    assert 'mesh_regularization' not in metadata
