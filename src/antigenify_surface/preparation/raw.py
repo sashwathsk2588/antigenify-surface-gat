@@ -172,7 +172,6 @@ def generate_surface_artifacts(full_atoms, work, config):
     """Validate preparation binding and generate one isolated raw artifact attempt."""
     from antigenify_surface.descriptors.bundle import prepared_digest, heavy_atom_view
     from antigenify_surface.descriptors.mesh import parse_msms_mesh, mesh_descriptors, map_msms_owners
-    from antigenify_surface.descriptors.regularize import regularize_mesh
     from antigenify_surface.descriptors.potential import sample_dx
     work = Path(work).resolve()
     work.mkdir(parents=True, exist_ok=True)
@@ -254,11 +253,12 @@ def generate_surface_artifacts(full_atoms, work, config):
         run_recorded([str(msms),'-if','input.xyzr','-of','surface','-af','surface','-probe_radius',str(ses['probe_radius_angstrom']),'-density',str(ses['density_vertices_per_square_angstrom']),'-no_rest'],attempt,config.get('msms_timeout_seconds',timeout),[vert,face,area])
         status['stage'] = 'mesh_validation'
         vertices,faces,closest = parse_msms_mesh(vert,face)
-        reg_vertices,reg_faces,regularization = regularize_mesh(vertices,faces)
-        _,areas = mesh_descriptors(reg_vertices,reg_faces)
+        # Raw MSMS mesh is validated as-is; a non-manifold or degenerate mesh is
+        # rejected here rather than repaired.
+        _,areas = mesh_descriptors(vertices,faces)
         map_msms_owners(closest,spheres,provenance['atom_records'],heavy.ids)
         validation = validate_analytical_area(area,len(full_atoms.ids),float(areas.sum()))
-        validation.update(vertices=len(vertices), faces=len(faces), regularization=regularization)
+        validation.update(vertices=len(vertices), faces=len(faces))
         status['stage'] = 'apbs'
         shutil.copyfile(inputs['pqr']['path'],attempt/'prepared.pqr')
         shutil.copyfile(inputs['generated_apbs']['path'],attempt/'generated.in')

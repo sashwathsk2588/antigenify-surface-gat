@@ -248,3 +248,37 @@ def test_chemistry_rejects_runtime_change_during_provider_execution(fake_chemist
         chemistry.prepare_structure(source,work,config)
     assert len(snapshots)==2
     assert snapshots[0]!=snapshots[1]
+
+
+def test_generate_surface_artifacts_rejects_degenerate_mesh(fake_chemistry,monkeypatch):
+    # A degenerate MSMS triangle must fail at mesh_validation; the raw mesh is
+    # validated as-is and never repaired into something that passes.
+    from antigenify_surface.preparation import raw
+    from antigenify_surface.descriptors import mesh
+    source,work,config,calls,resource,snapshots=fake_chemistry
+    topology=resource.with_name('TOPOLOGY.xml');topology.write_text('topology')
+    def runtime(provider,work,timeout):
+        return ({'pdb2pqr_CHARMM.DAT':raw.file_record(resource),'pdb2pqr_TOPOLOGY.xml':raw.file_record(topology)},
+                {'python':'test-version','executables':{name:raw.file_record(provider/'bin'/name) for name in ['python','pdb2pqr','obabel']}})
+    monkeypatch.setattr(raw,'_runtime_inputs',runtime)
+    atoms=chemistry.prepare_structure(source,work,config)
+    msms=Path(config['provider_environment'])/'bin'/'msms'
+    msms.write_text('fake executable')
+    (msms.parent/'apbs').write_text('fake executable')
+    config['msms_executable']=str(msms)
+    def run_recorded(argv,cwd,timeout,outputs=(),allowed_exits=(0,)):
+        for path in outputs: Path(path).write_text('fake')
+        import subprocess
+        return subprocess.CompletedProcess(argv,0,'fake version','')
+    monkeypatch.setattr(raw,'run_recorded',run_recorded)
+    # Tetrahedron with vertex 3 moved onto the line of 0-1-2: faces stay index-valid
+    # but every triangle touching vertex 3 and one collinear triangle is degenerate.
+    degenerate=(np.array([[0.,0,0],[1,0,0],[2,0,0],[3,0,0]]),
+                np.array([[0,1,2],[0,1,3],[0,2,3],[1,2,3]]),np.zeros(4,dtype=int))
+    monkeypatch.setattr(mesh,'parse_msms_mesh',lambda vert,face: degenerate)
+    with pytest.raises(ValueError,match='degenerate triangle'):
+        raw.generate_surface_artifacts(atoms,work,config)
+    statuses=[json.loads(p.read_text()) for p in work.rglob('status.json') if p.parent.name.startswith('surface-')]
+    assert len(statuses)==1
+    assert statuses[0]['stage']=='mesh_validation' and statuses[0]['status']=='failed'
+    assert not list(work.rglob('manifest*.json'))
