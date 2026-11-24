@@ -1,0 +1,163 @@
+{
+  "antigen_count": 24,
+  "candidate_count": 1095,
+  "connected_group_count": 17,
+  "eligibility": {
+    "identity": 0.3,
+    "qcov": 0.8,
+    "tcov": 0.8
+  },
+  "groups": [
+    {
+      "antigens": [
+        "UniProt:P00533",
+        "UniProt:P04626",
+        "UniProt:P08581",
+        "UniProt:P16234",
+        "UniProt:P29317"
+      ],
+      "size": 713
+    },
+    {
+      "antigens": [
+        "UniProt:O43570",
+        "UniProt:P23471",
+        "UniProt:Q16790"
+      ],
+      "size": 84
+    },
+    {
+      "antigens": [
+        "UniProt:O75874"
+      ],
+      "size": 66
+    },
+    {
+      "antigens": [
+        "UniProt:P08253",
+        "UniProt:P14780"
+      ],
+      "size": 43
+    },
+    {
+      "antigens": [
+        "UniProt:O15392"
+      ],
+      "size": 36
+    },
+    {
+      "antigens": [
+        "UniProt:P19544"
+      ],
+      "size": 31
+    },
+    {
+      "antigens": [
+        "UniProt:O14786"
+      ],
+      "size": 27
+    },
+    {
+      "antigens": [
+        "UniProt:P40967"
+      ],
+      "size": 23
+    },
+    {
+      "antigens": [
+        "UniProt:P24821"
+      ],
+      "size": 21
+    },
+    {
+      "antigens": [
+        "UniProt:P36222"
+      ],
+      "size": 16
+    },
+    {
+      "antigens": [
+        "UniProt:P48431"
+      ],
+      "size": 13
+    },
+    {
+      "antigens": [
+        "UniProt:P16070"
+      ],
+      "size": 7
+    },
+    {
+      "antigens": [
+        "UniProt:Q86YL7"
+      ],
+      "size": 6
+    },
+    {
+      "antigens": [
+        "UniProt:Q5ZPR3"
+      ],
+      "size": 3
+    },
+    {
+      "antigens": [
+        "UniProt:Q6UVK1"
+      ],
+      "size": 3
+    },
+    {
+      "antigens": [
+        "UniProt:Q14627"
+      ],
+      "size": 2
+    },
+    {
+      "antigens": [
+        "UniProt:P32970"
+      ],
+      "size": 1
+    }
+  ],
+  "mmseqs": {
+    "argv": [
+      "/opt/homebrew/bin/mmseqs",
+      "easy-search",
+      "/Users/sashwathselvakumar/Documents/Antigenify-SE3/reports/corpus-candidates/candidates.fasta",
+      "/Users/sashwathselvakumar/Documents/Antigenify-SE3/reports/corpus-candidates/candidates.fasta",
+      "/Users/sashwathselvakumar/Documents/Antigenify-SE3/reports/corpus-candidates/candidate-alignments.tsv",
+      "/Users/sashwathselvakumar/Documents/Antigenify-SE3/reports/corpus-candidates/mmseqs-tmp",
+      "--search-type",
+      "1",
+      "--alignment-mode",
+      "3",
+      "-a",
+      "1",
+      "--cov-mode",
+      "0",
+      "--seq-id-mode",
+      "0",
+      "--min-seq-id",
+      "0.25",
+      "-c",
+      "0.75",
+      "--max-seqs",
+      "4000",
+      "--threads",
+      "1",
+      "--format-output",
+      "query,target,fident,qcov,tcov,nident,alnlen,qlen,tlen,evalue,qstart,qend,tstart,tend"
+    ],
+    "prefilter": {
+      "c": 0.75,
+      "cov_mode": 0,
+      "min_seq_id": 0.25
+    },
+    "raw_hit_count": 292648,
+    "returncode": 0,
+    "version": "20-ae60e"
+  },
+  "qualifying_hit_count": 210037,
+  "reachable": true,
+  "required_groups": 10,
+  "upper_bound_note": "Sequence-only UPPER BOUND on eligible groups: precedes strict MSMS/APBS/chemistry preparation (historical survival ~11%). Clearing the gate for planning requires comfortable margin above 10, not merely meeting it."
+}

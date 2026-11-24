@@ -10,10 +10,16 @@ __pycache__/
 # Generated model and graph artifacts
 checkpoints/
 graphs/
+graphify-out/
+.DS_Store
 # Anchored: generated corpus data only, never the src/antigenify_surface/data package.
 /data/
 reports/provider-pilot/
 reports/**/mmseqs-tmp/
+# Regenerable MMseqs intermediates (the durable candidate artifacts are the JSON/FASTA).
+reports/**/candidate-alignments.tsv
+reports/**/mmseqs.stdout.txt
+reports/**/mmseqs.stderr.txt
 *.ckpt
 *.pth
 *.pt
