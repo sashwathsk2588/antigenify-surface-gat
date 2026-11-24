@@ -1,0 +1,1 @@
+vendor/se3_diffusion/weights/*.pth filter=lfs diff=lfs merge=lfs -text
