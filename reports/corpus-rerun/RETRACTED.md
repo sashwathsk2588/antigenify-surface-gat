@@ -22,6 +22,8 @@ project's cardinal rule forbids:
    structure needing either is excluded. `docs/corpus-expansion-diagnostics.md`
    classes hydrogen stripping and atom reconstruction as forbidden.
 
+Coordinate-preserving renames (e.g. C-terminal O to OT1, matched within 1e-3 Å) and provider-added hydrogens (protonation) remain accepted, recorded as `retained_input_atom` / `provider_added_hydrogen`; only reconstruction (a provider-added heavy atom with no name or coordinate match) and replaced/dropped source hydrogens are rejected.
+
 Both forbidden operations behind the 11-group result are therefore removed.
 
 ## Status

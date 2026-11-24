@@ -60,3 +60,13 @@ def test_diagnostics_and_training_say_reconciliation_now_rejects():
     training = (REPO_ROOT / "docs/training.md").read_text()
     assert "under review" not in training
     assert "chemistry reconciliation" in training.lower()
+
+
+def test_docs_state_legitimate_reconciliation_outcomes_remain_accepted():
+    # Only reconstruction and replaced/dropped source hydrogens are rejected;
+    # coordinate-preserving renames and provider-added protonation still pass.
+    for rel in ("reports/corpus-rerun/RETRACTED.md", "docs/training.md"):
+        text = (REPO_ROOT / rel).read_text()
+        assert "retained_input_atom" in text, rel
+        assert "provider_added_hydrogen" in text, rel
+        assert "remain accepted" in text, rel

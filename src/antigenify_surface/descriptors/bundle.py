@@ -243,8 +243,9 @@ def compute_descriptors(atoms: PreparedAtoms, work: Path, config: dict):
     # Defensive: preparation now rejects reconstructed heavy atoms, so on current
     # artifacts this mask is always all-False. Kept so an older or foreign prepared
     # artifact carrying such origins still cannot supply regression targets.
-    # Reconstructed side-chain atoms carry PDB2PQR-invented coordinates: they stay in the
-    # graph for connectivity but must never serve as regression targets. `reconstructed`
+    # Reconstruction is rejected in preparation, so no reconstructed atom reaches here on
+    # current artifacts and this mask is a defensive no-op. It guards only older/foreign
+    # artifacts whose atoms carry PDB2PQR-invented coordinates. `reconstructed`
     # is built by looking up each ID in heavy.ids order (not atom_records list order),
     # matching the row order of `values`/`valid` -- misaligning this would silently
     # invalidate the wrong atoms' targets.
