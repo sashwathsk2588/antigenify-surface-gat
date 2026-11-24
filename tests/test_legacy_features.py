@@ -336,3 +336,18 @@ def test_malformed_legacy_element_field_still_infers_from_atom_name():
     legacy = legacy[:-2] + " 3"
 
     assert _pdb_record(legacy)["element"] == "S"
+
+
+def test_prepared_mapping_clean_set_survives_without_dead_reconciliation_provenance():
+    # Retained atom + provider-added hydrogen survive. Reconstruction and
+    # replacement are rejected upstream, so their counters no longer exist.
+    source = [_mapping_atom(1, "CA", "C", (0, 0, 0))]
+    provider = [
+        _mapping_atom(7, "CA", "C", (0, 0, 0), charge=0.1, radius=1.7),
+        _mapping_atom(8, "HA", "H", (1, 0, 0), charge=0.1, radius=1.0),
+    ]
+    atoms, records = _map_prepared_records(source, provider)
+    assert [r["origin"] for r in records] == ["retained_input_atom", "provider_added_hydrogen"]
+    assert atoms.provenance["added_hydrogens"] == 1
+    assert "added_heavy_atoms" not in atoms.provenance
+    assert "dropped_protein_atoms" not in atoms.provenance

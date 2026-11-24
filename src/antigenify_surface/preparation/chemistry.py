@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 
 from .records import PreparedAtoms, record_is_hydrogen as _is_hydrogen
-from .reconciliation import Outcome, classify_dropped_atom, classify_provider_atom
+from .reconciliation import classify_dropped_atom, classify_provider_atom
 
 
 SUPPORTED_RESIDUES = frozenset(
@@ -238,11 +238,10 @@ def _map_prepared_records(
 
     source_atom_indices = set(range(len(source_records)))
     dropped = sorted(source_atom_indices - used_source)
-    replaced_hydrogens = 0
     for index in dropped:
-        outcome = classify_dropped_atom(source_records[index])
-        if outcome is Outcome.HYDROGEN_REPLACED:
-            replaced_hydrogens += 1
+        # Any source atom the provider did not emit excludes the structure; this
+        # always raises (hydrogen replacement and heavy-atom loss are both forbidden).
+        classify_dropped_atom(source_records[index])
     if len(set(ids)) != len(ids):
         raise RuntimeError("prepared stable atom identities are not unique")
 
@@ -259,10 +258,6 @@ def _map_prepared_records(
                 record["origin"] == "retained_input_atom" and _is_hydrogen(record)
                 for record in mapped
             ),
-            "added_heavy_atoms": sum(
-                record["origin"] == Outcome.RECONSTRUCTED.value for record in mapped
-            ),
-            "dropped_protein_atoms": replaced_hydrogens,
         },
     )
     atoms.validate()

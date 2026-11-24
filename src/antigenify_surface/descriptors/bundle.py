@@ -240,6 +240,9 @@ def compute_descriptors(atoms: PreparedAtoms, work: Path, config: dict):
     records = _records(heavy)
     values = np.column_stack((surface, [sasa[i] for i in heavy.ids], hydropathy([records[i]['source_residue_name'] for i in heavy.ids])))
     valid = np.column_stack((observed, np.ones((len(heavy.ids), 2), dtype=bool)))
+    # Defensive: preparation now rejects reconstructed heavy atoms, so on current
+    # artifacts this mask is always all-False. Kept so an older or foreign prepared
+    # artifact carrying such origins still cannot supply regression targets.
     # Reconstructed side-chain atoms carry PDB2PQR-invented coordinates: they stay in the
     # graph for connectivity but must never serve as regression targets. `reconstructed`
     # is built by looking up each ID in heavy.ids order (not atom_records list order),

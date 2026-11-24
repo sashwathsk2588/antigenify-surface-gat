@@ -14,9 +14,7 @@ COORDINATE_TOLERANCE_ANGSTROM = 1e-3
 
 class Outcome(enum.Enum):
     RETAINED = "retained_input_atom"
-    RECONSTRUCTED = "provider_reconstructed_heavy_atom"
     ADDED_HYDROGEN = "provider_added_hydrogen"
-    HYDROGEN_REPLACED = "source_hydrogen_replaced"
 
 
 def classify_provider_atom(
@@ -64,8 +62,7 @@ def classify_provider_atom(
     if provider_is_hydrogen:
         return Outcome.ADDED_HYDROGEN, None
     # Accepting a provider-invented heavy atom would be reconstruction, which the
-    # cardinal rule forbids. Outcome.RECONSTRUCTED stays defined for now only
-    # because other modules still reference it.
+    # cardinal rule forbids.
     raise RuntimeError(
         f"provider reconstructed heavy atom: {name!r} - forbidden under the cardinal rule"
     )
