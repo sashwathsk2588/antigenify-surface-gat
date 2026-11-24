@@ -19,13 +19,23 @@ def test_exact_name_match_is_retained():
     assert index == 0
 
 
-def test_unmatched_heavy_atom_is_reconstructed():
+def test_reconstructed_heavy_atom_is_rejected():
+    # No name match and no coordinate match: the provider invented the atom.
+    with pytest.raises(RuntimeError, match="reconstructed heavy atom: 'CG'"):
+        classify_provider_atom(
+            provider=source("CG", xyz=(5.0, 5.0, 5.0)),
+            candidates=[source("CA")],
+            candidate_indices=[0],
+        )
+
+
+def test_provider_only_hydrogen_is_still_accepted_as_added():
     outcome, index = classify_provider_atom(
-        provider=source("CG", xyz=(5.0, 5.0, 5.0)),
+        provider=source("HB1", element="H", xyz=(9.0, 9.0, 9.0)),
         candidates=[source("CA")],
         candidate_indices=[0],
     )
-    assert outcome is Outcome.RECONSTRUCTED
+    assert outcome is Outcome.ADDED_HYDROGEN
     assert index is None
 
 
@@ -50,8 +60,9 @@ def test_ambiguous_match_is_rejected():
         )
 
 
-def test_dropped_hydrogen_is_accepted_when_protonating():
-    assert classify_dropped_atom(source("HG", element="H")) is Outcome.HYDROGEN_REPLACED
+def test_replaced_source_hydrogen_is_rejected():
+    with pytest.raises(RuntimeError, match="replaced source hydrogen: 'HG'"):
+        classify_dropped_atom(source("HG", element="H"))
 
 
 def test_dropped_heavy_atom_is_rejected():

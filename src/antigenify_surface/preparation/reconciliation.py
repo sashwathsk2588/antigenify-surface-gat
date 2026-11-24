@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import enum
-from typing import Any
+from typing import Any, NoReturn
 
 import numpy as np
 
@@ -63,17 +63,26 @@ def classify_provider_atom(
 
     if provider_is_hydrogen:
         return Outcome.ADDED_HYDROGEN, None
-    return Outcome.RECONSTRUCTED, None
+    # Accepting a provider-invented heavy atom would be reconstruction, which the
+    # cardinal rule forbids. Outcome.RECONSTRUCTED stays defined for now only
+    # because other modules still reference it.
+    raise RuntimeError(
+        f"provider reconstructed heavy atom: {name!r} - forbidden under the cardinal rule"
+    )
 
 
-def classify_dropped_atom(source: dict[str, Any]) -> Outcome:
-    """Return the outcome for a source atom the provider did not emit.
+def classify_dropped_atom(source: dict[str, Any]) -> NoReturn:
+    """Reject any source atom the provider did not emit.
 
-    PDB2PQR always re-protonates, so a dropped hydrogen is a replacement.
+    PDB2PQR always re-protonates, so a dropped source hydrogen means the
+    provider replaced it; accepting that is hydrogen stripping, which the
+    cardinal rule forbids. A dropped heavy atom is rejected likewise.
     """
 
     if _is_hydrogen(source):
-        return Outcome.HYDROGEN_REPLACED
+        raise RuntimeError(
+            f"provider replaced source hydrogen: {source.get('atom_name')!r} - forbidden"
+        )
     raise RuntimeError(
         f"provider dropped input heavy atom: {source.get('atom_name')!r}"
     )

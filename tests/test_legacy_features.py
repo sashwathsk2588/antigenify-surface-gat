@@ -276,35 +276,29 @@ def test_prepared_mapping_retains_source_hydrogen_identity():
     assert atoms.provenance["retained_input_hydrogens"] == 1
 
 
-def test_prepared_mapping_accepts_dropped_source_hydrogen_as_replaced():
-    # PDB2PQR always re-protonates: a source hydrogen it does not re-emit is a
-    # legitimate replacement, not a loss. See antigenify_surface.preparation.reconciliation.
+def test_prepared_mapping_rejects_dropped_source_hydrogen():
+    # PDB2PQR re-protonates, so a source hydrogen it does not re-emit was replaced.
+    # Accepting that is hydrogen stripping, which the cardinal rule forbids.
     source = [
         _mapping_atom(1, "CA", "C", (0, 0, 0)),
         _mapping_atom(2, "HA", "H", (1, 0, 0)),
     ]
     provider = [_mapping_atom(8, "CA", "C", (0, 0, 0), charge=0.1, radius=1.7)]
 
-    atoms, records = _map_prepared_records(source, provider)
-
-    assert len(records) == 1
-    assert atoms.provenance["dropped_protein_atoms"] == 1
+    with pytest.raises(RuntimeError, match="replaced source hydrogen.*HA"):
+        _map_prepared_records(source, provider)
 
 
-def test_prepared_mapping_classifies_reconstructed_and_rejects_dropped_and_ambiguous_heavy_atoms():
-    # An unmatched heavy atom is a legitimate provider rebuild (e.g. a side chain
-    # the depositor never resolved), not a rejection. It is accepted and flagged
-    # via origin="provider_reconstructed_heavy_atom" for later invalidation.
+def test_prepared_mapping_rejects_reconstructed_dropped_and_ambiguous_heavy_atoms():
+    # An unmatched provider heavy atom is reconstruction, which the cardinal
+    # rule forbids; it is rejected rather than accepted and flagged.
     source = [_mapping_atom(1, "CA", "C", (0, 0, 0))]
     added = [
         _mapping_atom(7, "CA", "C", (0, 0, 0), charge=0.1, radius=1.7),
         _mapping_atom(8, "CB", "C", (4, 0, 0), charge=0.1, radius=1.7),
     ]
-    atoms, records = _map_prepared_records(source, added)
-    assert records[0]["origin"] == "retained_input_atom"
-    assert records[1]["origin"] == "provider_reconstructed_heavy_atom"
-    assert records[1]["source_atom_name"] is None
-    assert atoms.provenance["added_heavy_atoms"] == 1
+    with pytest.raises(RuntimeError, match="reconstructed heavy atom.*CB"):
+        _map_prepared_records(source, added)
 
     # A source heavy atom no provider atom maps to at all is genuine loss and
     # still rejects.
