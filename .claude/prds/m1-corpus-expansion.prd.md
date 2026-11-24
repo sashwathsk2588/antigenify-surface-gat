@@ -77,7 +77,7 @@ thresholds, and strict quality checks stay exactly as they are.
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
 | 1 | Candidate acquisition & decision record | An auditable set of additional candidate structures acquired with provenance (source, access date, selection), plausibly enough to yield ≥10 eligible groups | complete | `.claude/plans/m1-corpus-expansion.plan.md` |
-| 2 | Quality-preserving preparation robustness | Structures currently failing for fixable, non-quality reasons are correctly retained; genuinely-failing ones stay excluded; the gate and strict checks are unchanged and re-audited | pending | — |
+| 2 | Quality-preserving preparation robustness | Structures currently failing for fixable, non-quality reasons are correctly retained; genuinely-failing ones stay excluded; the gate and strict checks are unchanged and re-audited | complete | `.claude/plans/m1-corpus-expansion-milestone-2.plan.md` |
 | 3 | Frozen benchmark release | `release.json` frozen with ≥10 groups, splits + normalizer produced, `finalize_corpus.py` exits 0, homology audit clean | pending | — |
 
 ## Open Questions
