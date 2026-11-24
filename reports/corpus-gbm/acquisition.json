@@ -1,0 +1,1023 @@
+{
+  "antigen_coverage": {
+    "BIRC5": [
+      "2QFA",
+      "6YIF"
+    ],
+    "CA9": [
+      "6RQQ",
+      "6RQU",
+      "6RQW"
+    ],
+    "CD276": [
+      "9LME"
+    ],
+    "CD44": [
+      "4PZ3",
+      "4PZ4",
+      "32NZ"
+    ],
+    "CD70": [
+      "7KX0"
+    ],
+    "CHI3L1": [
+      "8R4X",
+      "1HJX",
+      "1NWU"
+    ],
+    "EGFR": [
+      "8A27",
+      "8A2D",
+      "5UG9"
+    ],
+    "EPHA2": [
+      "6Q7D",
+      "6Q7B",
+      "6FNG"
+    ],
+    "ERBB2": [
+      "1MFG",
+      "8JYR"
+    ],
+    "IDH1": [
+      "6BKX",
+      "4UMX",
+      "8VHB"
+    ],
+    "IL13RA2": [
+      "3LB6"
+    ],
+    "MET": [
+      "4R1V"
+    ],
+    "MMP2": [
+      "3AYU",
+      "7XJO",
+      "1GEN"
+    ],
+    "MMP9": [
+      "6ESM",
+      "4XCT",
+      "8K5Y"
+    ],
+    "NRP1": [
+      "6FMC",
+      "6TKK"
+    ],
+    "PDGFRA": [
+      "5GRN",
+      "8PQJ",
+      "6A32"
+    ],
+    "PDPN": [
+      "4YO0",
+      "3WSR",
+      "5XCV"
+    ],
+    "PMEL": [
+      "5EU5",
+      "1TVB",
+      "1TVH"
+    ],
+    "PTPRZ1": [
+      "8FN9",
+      "5AWX",
+      "8FN8"
+    ],
+    "SOX2": [
+      "6WX8",
+      "6WX7",
+      "6WX9"
+    ],
+    "TNC": [
+      "5R61",
+      "9R5Y",
+      "5R62"
+    ],
+    "WT1": [
+      "5KL3",
+      "4R2Q",
+      "6B0O"
+    ]
+  },
+  "files": [
+    {
+      "file": "2QFA.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:00.157328+00:00",
+      "sha256": "33b3df14766a898d9d55dcba4bf6c143552751c0c248f77e3d7189ecf6c3a7fa",
+      "url": "https://files.rcsb.org/download/2QFA.pdb"
+    },
+    {
+      "file": "2QFA.cif",
+      "local_write_time_utc": "2026-11-24T22:25:00.158565+00:00",
+      "sha256": "66debea888c352dd8e26c4d86e362f6a1ccc5eb30e173a29e60bea95094805c4",
+      "url": "https://files.rcsb.org/download/2QFA.cif"
+    },
+    {
+      "file": "6YIF.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:02.419321+00:00",
+      "sha256": "0500dbd57c48577e86b1caecdfd18137af6374318ab51cc07c0de2111d02200a",
+      "url": "https://files.rcsb.org/download/6YIF.pdb"
+    },
+    {
+      "file": "6YIF.cif",
+      "local_write_time_utc": "2026-11-24T22:25:02.421124+00:00",
+      "sha256": "9dd1cc3f56aa8d3668f33d40d11b03abf62f3754f8e1384c09b14df4927800d8",
+      "url": "https://files.rcsb.org/download/6YIF.cif"
+    },
+    {
+      "file": "6RQQ.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:05.501780+00:00",
+      "sha256": "b3d2057fec7b0ad578338bcc3d9049214b481eb8d2192bdc0000bed73a6dfd24",
+      "url": "https://files.rcsb.org/download/6RQQ.pdb"
+    },
+    {
+      "file": "6RQQ.cif",
+      "local_write_time_utc": "2026-11-24T22:25:05.503990+00:00",
+      "sha256": "af185d00168d1b0dd58aeb46eb18f8ad21374a9055c55854ae0c109152c53173",
+      "url": "https://files.rcsb.org/download/6RQQ.cif"
+    },
+    {
+      "file": "6RQU.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:06.882940+00:00",
+      "sha256": "4677354037194cc8377c409acf833b100a8180c8861414b1f839a63bed7f2e87",
+      "url": "https://files.rcsb.org/download/6RQU.pdb"
+    },
+    {
+      "file": "6RQU.cif",
+      "local_write_time_utc": "2026-11-24T22:25:06.884082+00:00",
+      "sha256": "f9b0849f3ad2950af2e21846860d66b72633d6420c73ecec74d8b909c4bf09d3",
+      "url": "https://files.rcsb.org/download/6RQU.cif"
+    },
+    {
+      "file": "6RQW.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:08.002435+00:00",
+      "sha256": "1bd42dedd0b18eae4856a6046950aa3a2eaf45d2a7e9a68870384b6190791df6",
+      "url": "https://files.rcsb.org/download/6RQW.pdb"
+    },
+    {
+      "file": "6RQW.cif",
+      "local_write_time_utc": "2026-11-24T22:25:08.003876+00:00",
+      "sha256": "5f0450c86bc7464421054ed88a5202650e7e890dc198a16990ab5c322bef5a80",
+      "url": "https://files.rcsb.org/download/6RQW.cif"
+    },
+    {
+      "file": "9LME.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:09.495786+00:00",
+      "sha256": "4a449089627b068b3ba4f263f1a829dcacdb466230fbf926c6ab35f5fc696051",
+      "url": "https://files.rcsb.org/download/9LME.pdb"
+    },
+    {
+      "file": "9LME.cif",
+      "local_write_time_utc": "2026-11-24T22:25:09.497087+00:00",
+      "sha256": "455e205e4dcd4b9b977c73a42b943c7f30653c8aba418c0ceb7abee67b051d16",
+      "url": "https://files.rcsb.org/download/9LME.cif"
+    },
+    {
+      "file": "4PZ3.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:10.456672+00:00",
+      "sha256": "14b399bb0515f014b15a344a6d2d50b22f754b5202362f7f765148320ac22efc",
+      "url": "https://files.rcsb.org/download/4PZ3.pdb"
+    },
+    {
+      "file": "4PZ3.cif",
+      "local_write_time_utc": "2026-11-24T22:25:10.457734+00:00",
+      "sha256": "67fd16609a5ed1af78b51b343e21948cf97eebc82c305c569dbb988d18ed8b55",
+      "url": "https://files.rcsb.org/download/4PZ3.cif"
+    },
+    {
+      "file": "4PZ4.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:11.739681+00:00",
+      "sha256": "1406298bc8617a9619057b16104963b5a9aa641c2981bf5e291aa61590f3d5d3",
+      "url": "https://files.rcsb.org/download/4PZ4.pdb"
+    },
+    {
+      "file": "4PZ4.cif",
+      "local_write_time_utc": "2026-11-24T22:25:11.740791+00:00",
+      "sha256": "ac50dd2b4c16f99013381ae0e9d27bda3bb289f466fd2248bcf4f15e8725fcee",
+      "url": "https://files.rcsb.org/download/4PZ4.cif"
+    },
+    {
+      "file": "32NZ.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:12.760808+00:00",
+      "sha256": "7876902f0a6d8f824f61a5b68b372eab5bc27eccf3e7ee9bdcb0d29e9d592c23",
+      "url": "https://files.rcsb.org/download/32NZ.pdb"
+    },
+    {
+      "file": "32NZ.cif",
+      "local_write_time_utc": "2026-11-24T22:25:12.762877+00:00",
+      "sha256": "565d3987f7b66a5f05ed352f0437e5bc751860301602fc00ebbfe9c4905571f1",
+      "url": "https://files.rcsb.org/download/32NZ.cif"
+    },
+    {
+      "file": "7KX0.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:15.415759+00:00",
+      "sha256": "03edd9f9e761c00a0e0a0b87ca9e36084d7ced32ba078d0cade2c76cddde3bf9",
+      "url": "https://files.rcsb.org/download/7KX0.pdb"
+    },
+    {
+      "file": "7KX0.cif",
+      "local_write_time_utc": "2026-11-24T22:25:15.418569+00:00",
+      "sha256": "9565657716ac50702f91c5c97038aa05f114da468a4bd6f1ef36f7176ba25542",
+      "url": "https://files.rcsb.org/download/7KX0.cif"
+    },
+    {
+      "file": "8R4X.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:18.212355+00:00",
+      "sha256": "810cb408043e70a027d1e904c13698f7a192b27832ba80c6d229e3eefb6ca125",
+      "url": "https://files.rcsb.org/download/8R4X.pdb"
+    },
+    {
+      "file": "8R4X.cif",
+      "local_write_time_utc": "2026-11-24T22:25:18.217834+00:00",
+      "sha256": "ac36eb36b85dcd5633afaf0fe1cd43615cc80d1787eeb87fc45ca09089786630",
+      "url": "https://files.rcsb.org/download/8R4X.cif"
+    },
+    {
+      "file": "1HJX.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:20.117635+00:00",
+      "sha256": "067374bc91120f3375d08a0acff3f4bdbe27a3fbc9d7905a748504c92e8362ce",
+      "url": "https://files.rcsb.org/download/1HJX.pdb"
+    },
+    {
+      "file": "1HJX.cif",
+      "local_write_time_utc": "2026-11-24T22:25:20.120911+00:00",
+      "sha256": "9a0c02ce5febf26a6a6fa56558a5c071c91d7f842c655954103f329a26956676",
+      "url": "https://files.rcsb.org/download/1HJX.cif"
+    },
+    {
+      "file": "1NWU.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:22.503814+00:00",
+      "sha256": "21cf200dd1f169bcd51920ec14d46767c4cea3b5b63ed91522565c56d232fc0b",
+      "url": "https://files.rcsb.org/download/1NWU.pdb"
+    },
+    {
+      "file": "1NWU.cif",
+      "local_write_time_utc": "2026-11-24T22:25:22.506882+00:00",
+      "sha256": "3a4ef9cc3fad2586c2bb7cef85b0f4b38968d967cdb2ed6b853cac92bed53003",
+      "url": "https://files.rcsb.org/download/1NWU.cif"
+    },
+    {
+      "file": "8A27.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:23.934804+00:00",
+      "sha256": "9fba519399f7ef4818ab3eeae0597300d09a740170f2d387b5d4e42ab9fa059d",
+      "url": "https://files.rcsb.org/download/8A27.pdb"
+    },
+    {
+      "file": "8A27.cif",
+      "local_write_time_utc": "2026-11-24T22:25:23.935825+00:00",
+      "sha256": "7f7546606003a1779693e5510ed6cfb03cb0b195f31446a9c162d19b75d61c01",
+      "url": "https://files.rcsb.org/download/8A27.cif"
+    },
+    {
+      "file": "8A2D.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:25.288477+00:00",
+      "sha256": "3fb105982609693f14d0b55e9baf525fc603fae988e9787cbd78d690e7d22c5c",
+      "url": "https://files.rcsb.org/download/8A2D.pdb"
+    },
+    {
+      "file": "8A2D.cif",
+      "local_write_time_utc": "2026-11-24T22:25:25.290119+00:00",
+      "sha256": "68ea392983e6af0f202bd4d414e53bb9ce6817b098ddd50dfb2dee606695b3e1",
+      "url": "https://files.rcsb.org/download/8A2D.cif"
+    },
+    {
+      "file": "5UG9.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:26.281915+00:00",
+      "sha256": "24013b98bdebcef070c3c4834e726014467f4a7839fd316793fb76a647c3b41f",
+      "url": "https://files.rcsb.org/download/5UG9.pdb"
+    },
+    {
+      "file": "5UG9.cif",
+      "local_write_time_utc": "2026-11-24T22:25:26.283227+00:00",
+      "sha256": "ea41440a5eac18de5ec964e0462f6f14547e3bff0979e1fb7ba10466e1c97e59",
+      "url": "https://files.rcsb.org/download/5UG9.cif"
+    },
+    {
+      "file": "6Q7D.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:27.488472+00:00",
+      "sha256": "331a024adfe66f5ce0c59d9039a2ff11168bb9765236f88d147f1d9a88ec7238",
+      "url": "https://files.rcsb.org/download/6Q7D.pdb"
+    },
+    {
+      "file": "6Q7D.cif",
+      "local_write_time_utc": "2026-11-24T22:25:27.489883+00:00",
+      "sha256": "3fe4832a4901ea6af998942fd6064264735b3e6cc05f1d3eb05a609babc36bf3",
+      "url": "https://files.rcsb.org/download/6Q7D.cif"
+    },
+    {
+      "file": "6Q7B.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:28.784622+00:00",
+      "sha256": "7eb37fd406e25e9e64bbfd2c515bc63d7b61d9f0456645f5a625769a4b73d0fb",
+      "url": "https://files.rcsb.org/download/6Q7B.pdb"
+    },
+    {
+      "file": "6Q7B.cif",
+      "local_write_time_utc": "2026-11-24T22:25:28.786257+00:00",
+      "sha256": "6a72a345ab195f00895f2b59336cd74fd1b5092e4942500b541a81b3329760a4",
+      "url": "https://files.rcsb.org/download/6Q7B.cif"
+    },
+    {
+      "file": "6FNG.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:29.618271+00:00",
+      "sha256": "113e8624cb348964e3c85ba4848712c3a6ef2d62929023d0ec8a79ffbeacef54",
+      "url": "https://files.rcsb.org/download/6FNG.pdb"
+    },
+    {
+      "file": "6FNG.cif",
+      "local_write_time_utc": "2026-11-24T22:25:29.620385+00:00",
+      "sha256": "174d0a345de202f859494769d7298eb96f91158d23c82dc9620f264f1d374f9b",
+      "url": "https://files.rcsb.org/download/6FNG.cif"
+    },
+    {
+      "file": "1MFG.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:30.437889+00:00",
+      "sha256": "528c0b860c6393255b0d47f08bcc453888423a53668439369da2d70a23ff8149",
+      "url": "https://files.rcsb.org/download/1MFG.pdb"
+    },
+    {
+      "file": "1MFG.cif",
+      "local_write_time_utc": "2026-11-24T22:25:30.438876+00:00",
+      "sha256": "5d44bc5d384190877cd2af56ed22fead80f6836237475325d18ea615d4c3c84c",
+      "url": "https://files.rcsb.org/download/1MFG.cif"
+    },
+    {
+      "file": "8JYR.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:33.394010+00:00",
+      "sha256": "e1378fd0195eb04a5564a9d47b758fe8e3f4a7fc6e1172281dec55db1ad649fd",
+      "url": "https://files.rcsb.org/download/8JYR.pdb"
+    },
+    {
+      "file": "8JYR.cif",
+      "local_write_time_utc": "2026-11-24T22:25:33.396431+00:00",
+      "sha256": "f3395bb7f234dfb4768db6c04fcae1e529ecd451ea9bbe3dcf8a9b3fbb02165c",
+      "url": "https://files.rcsb.org/download/8JYR.cif"
+    },
+    {
+      "file": "6BKX.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:35.278848+00:00",
+      "sha256": "20eb373a0e5428681623741cb55765a6332aa6b32e71189ee086f8179356c959",
+      "url": "https://files.rcsb.org/download/6BKX.pdb"
+    },
+    {
+      "file": "6BKX.cif",
+      "local_write_time_utc": "2026-11-24T22:25:35.281813+00:00",
+      "sha256": "7aae982b89431b63b3dc389b7634c16bf119f03dae77114567b2a6c863cc429c",
+      "url": "https://files.rcsb.org/download/6BKX.cif"
+    },
+    {
+      "file": "4UMX.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:36.917931+00:00",
+      "sha256": "531bfc6debf4a5bfb6bd3dfb4b44ac076bc92c4514c3b2930eebe4cb5de88359",
+      "url": "https://files.rcsb.org/download/4UMX.pdb"
+    },
+    {
+      "file": "4UMX.cif",
+      "local_write_time_utc": "2026-11-24T22:25:36.920247+00:00",
+      "sha256": "8434b64ce2ffbfbfe50dfa1088af83f396c241d21dc0e85fb03c9e9edcc2298e",
+      "url": "https://files.rcsb.org/download/4UMX.cif"
+    },
+    {
+      "file": "8VHB.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:40.029792+00:00",
+      "sha256": "764cc362c7993c22d48949c8d81eda5e262f3deb3fc1d30b6e526f9c497b8693",
+      "url": "https://files.rcsb.org/download/8VHB.pdb"
+    },
+    {
+      "file": "8VHB.cif",
+      "local_write_time_utc": "2026-11-24T22:25:40.033639+00:00",
+      "sha256": "19ddc2e9e8b776f2cab9ed62c852a47d386a67330eee215bd0ca4e0a47b548d4",
+      "url": "https://files.rcsb.org/download/8VHB.cif"
+    },
+    {
+      "file": "3LB6.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:43.043038+00:00",
+      "sha256": "8a89ae3fed0d7d1aebc22ce12d3acd54568b22781138232a0142766efede857f",
+      "url": "https://files.rcsb.org/download/3LB6.pdb"
+    },
+    {
+      "file": "3LB6.cif",
+      "local_write_time_utc": "2026-11-24T22:25:43.045099+00:00",
+      "sha256": "74e626f5bad23ef69121010c42bdea41d7d0eb46d6ea25d05555aa16a2e8fdcc",
+      "url": "https://files.rcsb.org/download/3LB6.cif"
+    },
+    {
+      "file": "4R1V.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:45.590495+00:00",
+      "sha256": "996a9ee837ec5a5a59e44e046d72fe1bbd4ac7b483bc01b612a16204ff76126d",
+      "url": "https://files.rcsb.org/download/4R1V.pdb"
+    },
+    {
+      "file": "4R1V.cif",
+      "local_write_time_utc": "2026-11-24T22:25:45.591872+00:00",
+      "sha256": "a324062c26eb1be119dad4be8231e83d8842248777fffedd4ca2866b2c0c8ae1",
+      "url": "https://files.rcsb.org/download/4R1V.cif"
+    },
+    {
+      "file": "3AYU.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:46.862672+00:00",
+      "sha256": "33b13c0531a098b7dca412800237ed201f3804cb35197fd2699f71a5714367ac",
+      "url": "https://files.rcsb.org/download/3AYU.pdb"
+    },
+    {
+      "file": "3AYU.cif",
+      "local_write_time_utc": "2026-11-24T22:25:46.864374+00:00",
+      "sha256": "1dd559ec6eb54ab3ebdaf74e5febba5f95c88383ee25c4f57f8aa22e3b1d908b",
+      "url": "https://files.rcsb.org/download/3AYU.cif"
+    },
+    {
+      "file": "7XJO.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:48.132971+00:00",
+      "sha256": "8f2f527570a636ea3b62c1ef2cddb34a8cb15d7a81e8e9b15211d9c6a490e6fc",
+      "url": "https://files.rcsb.org/download/7XJO.pdb"
+    },
+    {
+      "file": "7XJO.cif",
+      "local_write_time_utc": "2026-11-24T22:25:48.134721+00:00",
+      "sha256": "49dbe3ecab77b765962f3d53b3288e4eb265a5fd7261c0d5ca7754c4a7033fd0",
+      "url": "https://files.rcsb.org/download/7XJO.cif"
+    },
+    {
+      "file": "1GEN.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:49.178091+00:00",
+      "sha256": "9e00c22ab50d700d72baeb90feeb555cdc8250234ef6db3940048cde51b4fc3c",
+      "url": "https://files.rcsb.org/download/1GEN.pdb"
+    },
+    {
+      "file": "1GEN.cif",
+      "local_write_time_utc": "2026-11-24T22:25:49.179916+00:00",
+      "sha256": "fe3fd26bce6dae0f4ce0251b8c5773aae8e385a8bcb6b6a5613871bf5b7a80a8",
+      "url": "https://files.rcsb.org/download/1GEN.cif"
+    },
+    {
+      "file": "6ESM.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:49.937669+00:00",
+      "sha256": "a1d0a85c8d0e0cdf60538490c72a0077cdc696606a31cb86448395f44c44d6b7",
+      "url": "https://files.rcsb.org/download/6ESM.pdb"
+    },
+    {
+      "file": "6ESM.cif",
+      "local_write_time_utc": "2026-11-24T22:25:49.938996+00:00",
+      "sha256": "4de4963dd72969c8c6c3eb0b820862ef3e78a21239aec68cfeea876f771cfb59",
+      "url": "https://files.rcsb.org/download/6ESM.cif"
+    },
+    {
+      "file": "4XCT.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:51.499967+00:00",
+      "sha256": "97a569861644e9301dc4b5f0bf7736187bf8c1741ca4545d14a1275328580b7e",
+      "url": "https://files.rcsb.org/download/4XCT.pdb"
+    },
+    {
+      "file": "4XCT.cif",
+      "local_write_time_utc": "2026-11-24T22:25:51.502573+00:00",
+      "sha256": "22d429dd92b673a7d06a173c2cafd0d8cc15ef219d7e6de38f773dac520c88fe",
+      "url": "https://files.rcsb.org/download/4XCT.cif"
+    },
+    {
+      "file": "8K5Y.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:52.950538+00:00",
+      "sha256": "104f4eb1441c1c0503870b6c93c45a3ef5078c528eb7977d2b419b5310fe7430",
+      "url": "https://files.rcsb.org/download/8K5Y.pdb"
+    },
+    {
+      "file": "8K5Y.cif",
+      "local_write_time_utc": "2026-11-24T22:25:52.951771+00:00",
+      "sha256": "e88fdf01fa509cb3fad1d9373dc060c043f3927c19081bda9dd15ad73eb4f1b7",
+      "url": "https://files.rcsb.org/download/8K5Y.cif"
+    },
+    {
+      "file": "6FMC.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:54.187770+00:00",
+      "sha256": "36065927c10bd8ee49b895a096f7d70f3ea447eec564a82c5425a878a4d13df6",
+      "url": "https://files.rcsb.org/download/6FMC.pdb"
+    },
+    {
+      "file": "6FMC.cif",
+      "local_write_time_utc": "2026-11-24T22:25:54.189206+00:00",
+      "sha256": "d52f70446a29ee28cfc647e599b8c3eaeb7c54a37aa5f5c9c15b709354f63bd9",
+      "url": "https://files.rcsb.org/download/6FMC.cif"
+    },
+    {
+      "file": "6TKK.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:55.646887+00:00",
+      "sha256": "143c83cb4ce74222a35f5dc20b2a81c0bfc874c8f23478eda9236e3883e5b566",
+      "url": "https://files.rcsb.org/download/6TKK.pdb"
+    },
+    {
+      "file": "6TKK.cif",
+      "local_write_time_utc": "2026-11-24T22:25:55.648634+00:00",
+      "sha256": "4f08483d558680b9575d703b65f82a6033db02507f1eec2bd364fd572447ee88",
+      "url": "https://files.rcsb.org/download/6TKK.cif"
+    },
+    {
+      "file": "5GRN.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:57.182398+00:00",
+      "sha256": "3e6522e9e50cb48959dc3971e9e104a358e943a542b9edb44fd11d438708cb5e",
+      "url": "https://files.rcsb.org/download/5GRN.pdb"
+    },
+    {
+      "file": "5GRN.cif",
+      "local_write_time_utc": "2026-11-24T22:25:57.183662+00:00",
+      "sha256": "097db0476acd5e1448b95233cb07871abafb75fa677688c70647e8a10ec35ede",
+      "url": "https://files.rcsb.org/download/5GRN.cif"
+    },
+    {
+      "file": "8PQJ.pdb",
+      "local_write_time_utc": "2026-11-24T22:25:58.743489+00:00",
+      "sha256": "9e6e2d29ae20c8adba96757c6883562a6324e8b3eadd791efbaa3ab879832e8d",
+      "url": "https://files.rcsb.org/download/8PQJ.pdb"
+    },
+    {
+      "file": "8PQJ.cif",
+      "local_write_time_utc": "2026-11-24T22:25:58.746282+00:00",
+      "sha256": "fd115ac290225a016559c22f0cb668aa83e385280382ccb4633092ade87266ec",
+      "url": "https://files.rcsb.org/download/8PQJ.cif"
+    },
+    {
+      "file": "6A32.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:00.032873+00:00",
+      "sha256": "575264ed51c5a5aec377382da6740dacf145439e5264d6e9e39907d2b48429c9",
+      "url": "https://files.rcsb.org/download/6A32.pdb"
+    },
+    {
+      "file": "6A32.cif",
+      "local_write_time_utc": "2026-11-24T22:26:00.033898+00:00",
+      "sha256": "a0d53e1b052179e4b36cbbf28c0a377786bc48cd6acead7be87e09538588b5f3",
+      "url": "https://files.rcsb.org/download/6A32.cif"
+    },
+    {
+      "file": "4YO0.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:02.565674+00:00",
+      "sha256": "aa113e627037c072d63426727845c68070fc7969995ebbbf92274f1ed4d8d870",
+      "url": "https://files.rcsb.org/download/4YO0.pdb"
+    },
+    {
+      "file": "4YO0.cif",
+      "local_write_time_utc": "2026-11-24T22:26:02.567482+00:00",
+      "sha256": "219476c6d3dc07a0278611b03bed7737788f0aa9b235411301e2a5e3a91720c7",
+      "url": "https://files.rcsb.org/download/4YO0.cif"
+    },
+    {
+      "file": "3WSR.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:03.721325+00:00",
+      "sha256": "3c483d0b4f9386ea3b15bc081b55f81295c3a77af07534824ec4f41cd9d46501",
+      "url": "https://files.rcsb.org/download/3WSR.pdb"
+    },
+    {
+      "file": "3WSR.cif",
+      "local_write_time_utc": "2026-11-24T22:26:03.722431+00:00",
+      "sha256": "7fc77ca2cb790c6f98ad4e12be1566da6a57c77e96a0e53dcfc2656ab672b4b5",
+      "url": "https://files.rcsb.org/download/3WSR.cif"
+    },
+    {
+      "file": "5XCV.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:06.489838+00:00",
+      "sha256": "38a7b3ee9ac13db54fa569d5fe9ec0109c69efb8203ba02a3405b9c7c76e7dcd",
+      "url": "https://files.rcsb.org/download/5XCV.pdb"
+    },
+    {
+      "file": "5XCV.cif",
+      "local_write_time_utc": "2026-11-24T22:26:06.492946+00:00",
+      "sha256": "ac1bad22e1262072fb4f4b6989eb6d27f5a573916f20392b60866232163080ff",
+      "url": "https://files.rcsb.org/download/5XCV.cif"
+    },
+    {
+      "file": "5EU5.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:08.394169+00:00",
+      "sha256": "23ce04a2c0d452718b12de1d2c180c6c89c78d512cff75df3c99fabb639d71c8",
+      "url": "https://files.rcsb.org/download/5EU5.pdb"
+    },
+    {
+      "file": "5EU5.cif",
+      "local_write_time_utc": "2026-11-24T22:26:08.396618+00:00",
+      "sha256": "70d6c4fca7c76d344d008e7abdb2f43a9ffb116166e955939f3f909102aa8c3f",
+      "url": "https://files.rcsb.org/download/5EU5.cif"
+    },
+    {
+      "file": "1TVB.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:10.126867+00:00",
+      "sha256": "def0113ae357cef2c9db11ca6df7a441f1cfea336a14d6d1f78270407d05ce38",
+      "url": "https://files.rcsb.org/download/1TVB.pdb"
+    },
+    {
+      "file": "1TVB.cif",
+      "local_write_time_utc": "2026-11-24T22:26:10.129123+00:00",
+      "sha256": "d2e29da4e83c10b086d2ab53d30b458db4a3c104bea13ebc4958c06cfee15c06",
+      "url": "https://files.rcsb.org/download/1TVB.cif"
+    },
+    {
+      "file": "1TVH.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:12.080917+00:00",
+      "sha256": "831469abcbee7e57514e366695b978627177d2177d9bd9983f894f313e54416d",
+      "url": "https://files.rcsb.org/download/1TVH.pdb"
+    },
+    {
+      "file": "1TVH.cif",
+      "local_write_time_utc": "2026-11-24T22:26:12.083152+00:00",
+      "sha256": "b5094421839610665903882a5a1c7188e0ebaeae9ea522433365e0fb7d888c70",
+      "url": "https://files.rcsb.org/download/1TVH.cif"
+    },
+    {
+      "file": "8FN9.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:15.647480+00:00",
+      "sha256": "4f9ecae197b1aea1a16950594b5fb04b1627b283ba1f5206cfab246ee84e827d",
+      "url": "https://files.rcsb.org/download/8FN9.pdb"
+    },
+    {
+      "file": "8FN9.cif",
+      "local_write_time_utc": "2026-11-24T22:26:15.650532+00:00",
+      "sha256": "500218b82579d55992b76250cb5f04447556966e7d8ff83f3a44df0c32787294",
+      "url": "https://files.rcsb.org/download/8FN9.cif"
+    },
+    {
+      "file": "5AWX.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:16.798775+00:00",
+      "sha256": "174150de824a21020238dacbaa90392e741679254e0c35e3c776b3aaccde4df0",
+      "url": "https://files.rcsb.org/download/5AWX.pdb"
+    },
+    {
+      "file": "5AWX.cif",
+      "local_write_time_utc": "2026-11-24T22:26:16.800123+00:00",
+      "sha256": "462a4e262346a89d48b8f554e5683b2d1d7797d0d8123ddb2ee6357f68b7473d",
+      "url": "https://files.rcsb.org/download/5AWX.cif"
+    },
+    {
+      "file": "8FN8.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:22.481590+00:00",
+      "sha256": "994f07392cce8fa7884a07697b0810273feebb0e01b865ce5fa8950ef20f1b3d",
+      "url": "https://files.rcsb.org/download/8FN8.pdb"
+    },
+    {
+      "file": "8FN8.cif",
+      "local_write_time_utc": "2026-11-24T22:26:22.483133+00:00",
+      "sha256": "407edbb34fb3f07d167863b729f9493e1d2b375a13b9b2d5f41abbf92500e658",
+      "url": "https://files.rcsb.org/download/8FN8.cif"
+    },
+    {
+      "file": "6WX8.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:26.189206+00:00",
+      "sha256": "b49cff77fbb321a60a1ef2d0424f09aa13a717bf6603074ada8a3b09061474b0",
+      "url": "https://files.rcsb.org/download/6WX8.pdb"
+    },
+    {
+      "file": "6WX8.cif",
+      "local_write_time_utc": "2026-11-24T22:26:26.190291+00:00",
+      "sha256": "9f65003f35f73b4b77e1b50df9ec2c0e118742a74897c67464a612af80352f60",
+      "url": "https://files.rcsb.org/download/6WX8.cif"
+    },
+    {
+      "file": "6WX7.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:27.588908+00:00",
+      "sha256": "1269ce0f7d126be71cb83bdfae62fe60104595ea6af6eea17932db52e957a56c",
+      "url": "https://files.rcsb.org/download/6WX7.pdb"
+    },
+    {
+      "file": "6WX7.cif",
+      "local_write_time_utc": "2026-11-24T22:26:27.590539+00:00",
+      "sha256": "6532934e5e7480c6adcdea932452390fab75bf4f9f048eb6898d7acce57143d3",
+      "url": "https://files.rcsb.org/download/6WX7.cif"
+    },
+    {
+      "file": "6WX9.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:29.032170+00:00",
+      "sha256": "be625290875177303bd8940aa793b2335cc2d5771848161db5272ca07835f4b6",
+      "url": "https://files.rcsb.org/download/6WX9.pdb"
+    },
+    {
+      "file": "6WX9.cif",
+      "local_write_time_utc": "2026-11-24T22:26:29.033984+00:00",
+      "sha256": "39b038c230c0a28cc90f080c457460c617e94ba03fdc291f1e37c2cc28b5218e",
+      "url": "https://files.rcsb.org/download/6WX9.cif"
+    },
+    {
+      "file": "5R61.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:29.793877+00:00",
+      "sha256": "c432ad2678b92da3698a9ddde077739eb07f05356ff5938c366a48b2220efdfd",
+      "url": "https://files.rcsb.org/download/5R61.pdb"
+    },
+    {
+      "file": "5R61.cif",
+      "local_write_time_utc": "2026-11-24T22:26:29.794509+00:00",
+      "sha256": "f26341aac7bc7f6e588feb609c3a5a4f136afc09e498c29b9deff51032454dc2",
+      "url": "https://files.rcsb.org/download/5R61.cif"
+    },
+    {
+      "file": "9R5Y.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:32.537451+00:00",
+      "sha256": "b7425dd83e3b4021bf7e617cfcc418deddb250bd4abee43a318af126cbe3b8c3",
+      "url": "https://files.rcsb.org/download/9R5Y.pdb"
+    },
+    {
+      "file": "9R5Y.cif",
+      "local_write_time_utc": "2026-11-24T22:26:32.539964+00:00",
+      "sha256": "c0cbfa17faa363005d881ad7be1bd93a88a3f3333e32ce0d57dc848272d71cb9",
+      "url": "https://files.rcsb.org/download/9R5Y.cif"
+    },
+    {
+      "file": "5R62.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:33.583734+00:00",
+      "sha256": "684ce98ff92d3886ffaae5582bfa886b5e48b79fcfd9fe51fc6bcafd1ba293cc",
+      "url": "https://files.rcsb.org/download/5R62.pdb"
+    },
+    {
+      "file": "5R62.cif",
+      "local_write_time_utc": "2026-11-24T22:26:33.584760+00:00",
+      "sha256": "d339aa84f546753c105ff43415469f5f95356455e7e4334a25277eac00cbc069",
+      "url": "https://files.rcsb.org/download/5R62.cif"
+    },
+    {
+      "file": "5KL3.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:34.605587+00:00",
+      "sha256": "43401cdcde696788f130e0a9d67a1bb912f5a10027e55325a3f0aa64f091164d",
+      "url": "https://files.rcsb.org/download/5KL3.pdb"
+    },
+    {
+      "file": "5KL3.cif",
+      "local_write_time_utc": "2026-11-24T22:26:34.607748+00:00",
+      "sha256": "8bfc5991ca47c6a852bf0fac96434b2018c216ac26f8e2f3208b191a5b6aab95",
+      "url": "https://files.rcsb.org/download/5KL3.cif"
+    },
+    {
+      "file": "4R2Q.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:35.707718+00:00",
+      "sha256": "e7d6464b8859410c577546d86006cbbfcf7d09aef70c2c9c39a798ac9312d922",
+      "url": "https://files.rcsb.org/download/4R2Q.pdb"
+    },
+    {
+      "file": "4R2Q.cif",
+      "local_write_time_utc": "2026-11-24T22:26:35.709913+00:00",
+      "sha256": "d3c853148891f8d9e47a269705b3df1788b77d33683fd734b6a949076774557b",
+      "url": "https://files.rcsb.org/download/4R2Q.cif"
+    },
+    {
+      "file": "6B0O.pdb",
+      "local_write_time_utc": "2026-11-24T22:26:37.304165+00:00",
+      "sha256": "948ca7378d67a0feffa761c042d854ce3d338e2f7f1566531cc130253434aa3e",
+      "url": "https://files.rcsb.org/download/6B0O.pdb"
+    },
+    {
+      "file": "6B0O.cif",
+      "local_write_time_utc": "2026-11-24T22:26:37.305962+00:00",
+      "sha256": "73dad14fd179abd304580bd330129dbb0676226cf3ae0e77b947bdda21a626bb",
+      "url": "https://files.rcsb.org/download/6B0O.cif"
+    }
+  ],
+  "selection_policy": "option (a): X-ray, 4-char PDB accession, single-character author chain, model 1; per-antigen cap 3",
+  "selections": {
+    "1GEN": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "1HJX": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "1MFG": {
+      "auth_asym_id": "B",
+      "model": 1
+    },
+    "1NWU": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "1TVB": {
+      "auth_asym_id": "C",
+      "model": 1
+    },
+    "1TVH": {
+      "auth_asym_id": "C",
+      "model": 1
+    },
+    "2QFA": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "32NZ": {
+      "auth_asym_id": "B",
+      "model": 1
+    },
+    "3AYU": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "3LB6": {
+      "auth_asym_id": "D",
+      "model": 1
+    },
+    "3WSR": {
+      "auth_asym_id": "C",
+      "model": 1
+    },
+    "4PZ3": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "4PZ4": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "4R1V": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "4R2Q": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "4UMX": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "4XCT": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "4YO0": {
+      "auth_asym_id": "E",
+      "model": 1
+    },
+    "5AWX": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "5EU5": {
+      "auth_asym_id": "C",
+      "model": 1
+    },
+    "5GRN": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "5KL3": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "5R61": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "5R62": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "5UG9": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "5XCV": {
+      "auth_asym_id": "C",
+      "model": 1
+    },
+    "6A32": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6B0O": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6BKX": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6ESM": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6FMC": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6FNG": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6Q7B": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6Q7D": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6RQQ": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6RQU": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6RQW": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6TKK": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "6WX7": {
+      "auth_asym_id": "B",
+      "model": 1
+    },
+    "6WX8": {
+      "auth_asym_id": "B",
+      "model": 1
+    },
+    "6WX9": {
+      "auth_asym_id": "B",
+      "model": 1
+    },
+    "6YIF": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "7KX0": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "7XJO": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "8A27": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "8A2D": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "8FN8": {
+      "auth_asym_id": "B",
+      "model": 1
+    },
+    "8FN9": {
+      "auth_asym_id": "B",
+      "model": 1
+    },
+    "8JYR": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "8K5Y": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "8PQJ": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "8R4X": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "8VHB": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "9LME": {
+      "auth_asym_id": "A",
+      "model": 1
+    },
+    "9R5Y": {
+      "auth_asym_id": "A",
+      "model": 1
+    }
+  },
+  "skipped": [
+    {
+      "accession": "9TPI",
+      "reason": "no legacy PDB format (HTTPError: HTTP Error 404: Not Found)"
+    },
+    {
+      "accession": "9F2O",
+      "reason": "no legacy PDB format (HTTPError: HTTP Error 404: Not Found)"
+    },
+    {
+      "accession": "9F30",
+      "reason": "no legacy PDB format (HTTPError: HTTP Error 404: Not Found)"
+    },
+    {
+      "accession": "9FN7",
+      "reason": "no legacy PDB format (HTTPError: HTTP Error 404: Not Found)"
+    },
+    {
+      "accession": "8VB5",
+      "reason": "no legacy PDB format (HTTPError: HTTP Error 404: Not Found)"
+    },
+    {
+      "accession": "9T6K",
+      "reason": "no legacy PDB format (HTTPError: HTTP Error 404: Not Found)"
+    },
+    {
+      "accession": "9T0D",
+      "reason": "no legacy PDB format (HTTPError: HTTP Error 404: Not Found)"
+    },
+    {
+      "accession": "8PFE",
+      "reason": "no legacy PDB format (HTTPError: HTTP Error 404: Not Found)"
+    }
+  ],
+  "source": "GBM pool subset for strict preparation, derived from reports/corpus-candidates/acquisition.json"
+}
