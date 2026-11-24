@@ -1,0 +1,336 @@
+{
+  "apo_by_antigen": {
+    "ANXA2": 3,
+    "APOE": 16,
+    "CA9": 1,
+    "CALR": 1,
+    "CD44": 1,
+    "CRYAB": 5,
+    "EGFR": 22,
+    "EPHA2": 11,
+    "ERBB2": 14,
+    "FABP7": 1,
+    "GFAP": 1,
+    "HSPB1": 4,
+    "LGALS1": 1,
+    "LGALS3": 6,
+    "MET": 11,
+    "NRP1": 5,
+    "PARK7": 39,
+    "PDGFRA": 3,
+    "PDPN": 2,
+    "PMEL": 3,
+    "PTPRZ1": 1,
+    "SERPINE1": 13,
+    "SOX2": 2,
+    "TNC": 5,
+    "VEGFA": 25,
+    "VIM": 6,
+    "WT1": 5,
+    "YWHAZ": 22
+  },
+  "apo_covered_groups": 20,
+  "groups_total": 34,
+  "method": "apo = RCSB nonpolymer_entity_count == 0 AND branched_entity_count == 0; legacy = X-ray + 4-char accession + single-character author chain. Cleanup-gate UPPER BOUND; mesh/strict-chemistry cull further.",
+  "per_group": [
+    {
+      "apo_covered": true,
+      "apo_entries": 61,
+      "genes": [
+        "EGFR",
+        "EPHA2",
+        "ERBB2",
+        "MET",
+        "PDGFRA"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 39,
+      "genes": [
+        "PARK7"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 25,
+      "genes": [
+        "VEGFA"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 22,
+      "genes": [
+        "YWHAZ"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 16,
+      "genes": [
+        "APOE"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 13,
+      "genes": [
+        "SERPINE1"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 9,
+      "genes": [
+        "CRYAB",
+        "HSPB1"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 7,
+      "genes": [
+        "LGALS1",
+        "LGALS3"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 7,
+      "genes": [
+        "GFAP",
+        "VIM"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 5,
+      "genes": [
+        "WT1"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 5,
+      "genes": [
+        "NRP1"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 5,
+      "genes": [
+        "TNC"
+      ],
+      "robust": true
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 3,
+      "genes": [
+        "ANXA2"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 3,
+      "genes": [
+        "PMEL"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 2,
+      "genes": [
+        "CA12",
+        "CA9",
+        "PTPRZ1"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 2,
+      "genes": [
+        "SOX2"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 2,
+      "genes": [
+        "PDPN"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 1,
+      "genes": [
+        "CALR"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 1,
+      "genes": [
+        "FABP7"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": true,
+      "apo_entries": 1,
+      "genes": [
+        "CD44"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "IDH1"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "MMP2",
+        "MMP9"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "BIRC5"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "S100B"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "CHI3L1"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "HMGB1"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "MIF"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "PTN"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "CD276"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "CSPG4"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "CLU"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "IL13RA2"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "CD70"
+      ],
+      "robust": false
+    },
+    {
+      "apo_covered": false,
+      "apo_entries": 0,
+      "genes": [
+        "NLGN3"
+      ],
+      "robust": false
+    }
+  ],
+  "required_groups": 10,
+  "robust_groups_ge5_apo": 12,
+  "zero_apo_antigens": [
+    "BIRC5",
+    "CA12",
+    "CD276",
+    "CD70",
+    "CHI3L1",
+    "CLU",
+    "HMGB1",
+    "IDH1",
+    "IL13RA2",
+    "MIF",
+    "MMP2",
+    "MMP9",
+    "S100B"
+  ]
+}

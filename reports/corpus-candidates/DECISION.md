@@ -1,42 +1,52 @@
-# Milestone-1 reachability decision — GBM antigen corpus expansion
+# Milestone-1 reachability decision — GBM antigen corpus (apo-aware)
 
 **Date:** 2026-11-24
 **Question (PRD open question #1):** Is ≥10 eligible connected groups reachable from available
-public structures at the fixed clustering thresholds, or does homology cap it below 10?
+public structures **under strict preparation** at the fixed clustering thresholds?
 
-**Verdict: REACHABLE WITH MARGIN — proceed.**
+**Verdict: REACHABLE WITH MARGIN — but only via apo-aware acquisition.** The sequence-only pool
+is heavily culled by the strict nonwater-HETATM gate; widening the antigen panel toward apo
+(unbound) structures restores ≥10 with margin. No gate, threshold, or `required_groups` changed;
+no HETATM stripping (the cardinal rule forbids it).
 
-## Evidence (`reachability.json`, `acquisition.json`)
-- Candidate pool: **1095** polymer entities across **24** GBM-associated antigens
-  (25-gene panel; PROM1/CD133 has no deposited structure).
-- Eligible connected groups at the **unchanged** thresholds (identity .30, query+target
-  coverage .80 — byte-identical to `scripts/audit_corpus_sequences.py`): **17**.
-- Counted by the repo's own eligibility logic (`antigenify_surface.data.splits.cluster_alignments`
-  / `connected_groups`); no threshold, gate, or `required_groups` value was changed.
+## How the answer evolved (each step recorded, nothing hidden)
+1. **25-gene panel → 17 sequence groups** (`reachability.json`, thresholds .30/.80/.80, counted by
+   `data.splits.cluster_alignments`/`connected_groups`). Encouraging but sequence-only.
+2. **Strict HETATM reality (Task-3 verify + local cleanup scan).** On a Linux pod the real
+   toolchain (PDB2PQR/APBS/MSMS/Open Babel/MDTraj) ran end to end, but replicating the cleanup
+   gate (`data.corpus.select_chain_model`) locally on the first 55 structures showed only **6/55
+   pass** → ~3 groups. These antigens are heavily-studied **drug targets**: almost every deposited
+   structure carries a ligand, ion, glycan, or cryoprotectant (ZN, NAG, GOL, inhibitor fragments).
+   Sequence reachability cannot see HETATM; the strict gate collapses 17 → ~3.
+3. **Apo-aware widening → 47-gene panel.** Added GBM-associated antigens that tend to deposit
+   unbound (galectins LGALS1/3; cytoskeletal GFAP/VIM; HSPs HSPB1/CRYAB; SERPINE1, MIF, YWHAZ,
+   APOE, CLU, CALR, PARK7, VEGFA, ANXA2, FABP7, PTN, NLGN3, OLIG2, HMGB1, S100B, NES). Re-clustered
+   → **34 connected groups** (`reachability.json`).
 
-## Why the margin is comfortable (the decisive number is 12, not 17)
-The reported 17 is a **sequence-only upper bound** — it precedes strict MSMS/APBS/chemistry
-preparation (historical survival ~11% per structure). A group survives preparation only if ≥1 of
-its structures does. Classifying each group by whether it has an antigen backed by ≥5 X-ray
-structures:
-- **12 preparation-robust groups:** RTK cluster (EGFR/ERBB2/EPHA2/MET/PDGFRA, 713 structures),
-  carbonic anhydrases (CA9/CA12/PTPRZ1), IDH1, MMPs (MMP2/MMP9), BIRC5, WT1, NRP1, PMEL, TNC,
-  CHI3L1, CD44, PDPN.
-- **5 fragile groups:** SOX2, CD276, CSPG4 (cryo-EM only), IL13RA2, CD70.
-
-**Even if strict preparation eliminates every fragile group, 12 robust groups still clear the
-≥10 gate.** The margin comes from acquisition breadth, not from relaxing any standard.
+## Result (`apo-coverage.json`, zero-download; RCSB Data API entity counts)
+- Apo = `nonpolymer_entity_count == 0 AND branched_entity_count == 0`; legacy = X-ray + 4-char
+  accession + single-character author chain (option (a), conforms to unchanged `candidate_selection`).
+- **20 of 34 groups are apo-covered; 12 are robust (≥5 apo structures):** RTK cluster (61),
+  PARK7 (39), VEGFA (25), YWHAZ (22), APOE (16), SERPINE1 (13), HSP HSPB1/CRYAB (9), galectins (7),
+  GFAP/VIM (7), WT1 (5), NRP1 (5), TNC (5). **12 robust ≥ 10 required, with margin.**
 
 ## Honest limits
-- This is reachability, not a result: no structure here has been prepared, meshed, or passed the
-  strict chemistry/mesh/heterogen gates. The gate remains `finalize_corpus.py`'s to decide.
-- The expected RTK homology collapse occurred: EGFR, ERBB2, EPHA2, MET and PDGFRA merged into one
-  group — the five biggest kinase antigens buy one (very robust) group, not five.
-- No mesh repair, chemistry reconciliation, hydrogen stripping, radius restarts, or
-  parameterization fallbacks are implied or permitted — those remain forbidden
-  (`fix/mesh-regularization-cardinal-rule`, `fix/forbid-chemistry-reconciliation`).
+- Apo coverage is the **cleanup-gate upper bound**. Mesh and strict-chemistry checks cull further;
+  the true prepared group count requires the actual batch (`freeze_corpus.py`) and is confirmed there.
+- Thin-tail groups rest on 1–2 apo structures (CALR, FABP7, CD44, CA, SOX2, PDPN) and may drop.
+  The 12 robust groups are the margin.
+- **Structurally unreachable under strict HETATM rejection** (zero apo among legacy candidates):
+  BIRC5, CA12, CD276, CD70, CHI3L1, HMGB1, IDH1, IL13RA2, MMP2, MMP9, S100B — catalytic-metal
+  enzymes (CA/MMP/IDH1 need their metal) and always-bound antigens. This is a genuine structural
+  constraint, **not** a lowered gate.
+- No mesh repair, chemistry reconciliation, hydrogen stripping, or parameterization fallback is
+  implied or permitted.
+
+## Reproduce
+`scripts/reachability_dryrun.py` (clustering, unchanged thresholds) and `scripts/apo_coverage.py`
+(apo annotation, zero-download) regenerate `reachability.json` and `apo-coverage.json` from
+`acquisition.json`.
 
 ## Next
-Milestone 2 (quality-preserving preparation) may proceed. Preparation must retain only
-structures that pass the strict checks as-is; genuinely-failing structures stay excluded, and the
-≥10 reachability here must be re-established on *prepared* structures before any frozen release.
+Build the apo-filtered subset ledger and run the strict batch (`freeze_corpus.py`) on the provider
+pod to confirm the true prepared group count; freeze only at ≥10 surviving groups (gate unchanged).

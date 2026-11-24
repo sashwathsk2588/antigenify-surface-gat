@@ -1,7 +1,7 @@
 {
-  "antigen_count": 24,
-  "candidate_count": 1095,
-  "connected_group_count": 17,
+  "antigen_count": 44,
+  "candidate_count": 1789,
+  "connected_group_count": 34,
   "eligibility": {
     "identity": 0.3,
     "qcov": 0.8,
@@ -20,6 +20,19 @@
     },
     {
       "antigens": [
+        "UniProt:P09382",
+        "UniProt:P17931"
+      ],
+      "size": 243
+    },
+    {
+      "antigens": [
+        "UniProt:Q99497"
+      ],
+      "size": 91
+    },
+    {
+      "antigens": [
         "UniProt:O43570",
         "UniProt:P23471",
         "UniProt:Q16790"
@@ -28,9 +41,21 @@
     },
     {
       "antigens": [
+        "UniProt:P63104"
+      ],
+      "size": 78
+    },
+    {
+      "antigens": [
         "UniProt:O75874"
       ],
       "size": 66
+    },
+    {
+      "antigens": [
+        "UniProt:P15692"
+      ],
+      "size": 57
     },
     {
       "antigens": [
@@ -41,15 +66,47 @@
     },
     {
       "antigens": [
+        "UniProt:P07355"
+      ],
+      "size": 41
+    },
+    {
+      "antigens": [
         "UniProt:O15392"
       ],
       "size": 36
     },
     {
       "antigens": [
+        "UniProt:P02511",
+        "UniProt:P04792"
+      ],
+      "size": 33
+    },
+    {
+      "antigens": [
+        "UniProt:P02649"
+      ],
+      "size": 32
+    },
+    {
+      "antigens": [
         "UniProt:P19544"
       ],
       "size": 31
+    },
+    {
+      "antigens": [
+        "UniProt:P05121"
+      ],
+      "size": 30
+    },
+    {
+      "antigens": [
+        "UniProt:P08670",
+        "UniProt:P14136"
+      ],
+      "size": 28
     },
     {
       "antigens": [
@@ -71,15 +128,39 @@
     },
     {
       "antigens": [
+        "UniProt:P04271"
+      ],
+      "size": 18
+    },
+    {
+      "antigens": [
         "UniProt:P36222"
       ],
       "size": 16
     },
     {
       "antigens": [
+        "UniProt:P09429"
+      ],
+      "size": 13
+    },
+    {
+      "antigens": [
         "UniProt:P48431"
       ],
       "size": 13
+    },
+    {
+      "antigens": [
+        "UniProt:P27797"
+      ],
+      "size": 10
+    },
+    {
+      "antigens": [
+        "UniProt:O15540"
+      ],
+      "size": 9
     },
     {
       "antigens": [
@@ -95,6 +176,18 @@
     },
     {
       "antigens": [
+        "UniProt:P03971"
+      ],
+      "size": 5
+    },
+    {
+      "antigens": [
+        "UniProt:P21246"
+      ],
+      "size": 3
+    },
+    {
+      "antigens": [
         "UniProt:Q5ZPR3"
       ],
       "size": 3
@@ -107,6 +200,12 @@
     },
     {
       "antigens": [
+        "UniProt:P10909"
+      ],
+      "size": 2
+    },
+    {
+      "antigens": [
         "UniProt:Q14627"
       ],
       "size": 2
@@ -114,6 +213,12 @@
     {
       "antigens": [
         "UniProt:P32970"
+      ],
+      "size": 1
+    },
+    {
+      "antigens": [
+        "UniProt:Q9NZ94"
       ],
       "size": 1
     }
@@ -152,11 +257,11 @@
       "cov_mode": 0,
       "min_seq_id": 0.25
     },
-    "raw_hit_count": 292648,
+    "raw_hit_count": 367921,
     "returncode": 0,
     "version": "20-ae60e"
   },
-  "qualifying_hit_count": 210037,
+  "qualifying_hit_count": 263319,
   "reachable": true,
   "required_groups": 10,
   "upper_bound_note": "Sequence-only UPPER BOUND on eligible groups: precedes strict MSMS/APBS/chemistry preparation (historical survival ~11%). Clearing the gate for planning requires comfortable margin above 10, not merely meeting it."
