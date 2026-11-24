@@ -78,7 +78,7 @@ thresholds, and strict quality checks stay exactly as they are.
 |---|---|---|---|---|
 | 1 | Candidate acquisition & decision record | An auditable set of additional candidate structures acquired with provenance (source, access date, selection), plausibly enough to yield ≥10 eligible groups | complete | `.claude/plans/m1-corpus-expansion.plan.md` |
 | 2 | Quality-preserving preparation robustness | Structures currently failing for fixable, non-quality reasons are correctly retained; genuinely-failing ones stay excluded; the gate and strict checks are unchanged and re-audited | complete | `.claude/plans/m1-corpus-expansion-milestone-2.plan.md` |
-| 3 | Frozen benchmark release | `release.json` frozen with ≥10 groups, splits + normalizer produced, `finalize_corpus.py` exits 0, homology audit clean | pending | — |
+| 3 | Frozen benchmark release | `release.json` frozen with ≥10 groups, splits + normalizer produced, `finalize_corpus.py` exits 0, homology audit clean | in-progress | `.claude/plans/m1-corpus-expansion-milestone-3.plan.md` |
 
 ## Open Questions
 - [ ] Is ≥10 eligible connected groups actually **reachable** from available public
