@@ -15,18 +15,22 @@ project's cardinal rule forbids:
    `fix/mesh-regularization-cardinal-rule`.
 2. **Provider chemistry reconciliation** (SUMMARY.md, Task 2): accepting
    provider-reconstructed heavy atoms and replaced/dropped source hydrogens. It
-   made 1APS, 1VII, 1CSP, 1ENH, 1R69 and 1TEN eligible. This is **still live**
-   in `src/antigenify_surface/preparation/reconciliation.py` and is separately
-   under review against the cardinal rule; `docs/corpus-expansion-diagnostics.md`
+   made 1APS, 1VII, 1CSP, 1ENH, 1R69 and 1TEN eligible. This is now rejected on
+   the strict path: `src/antigenify_surface/preparation/reconciliation.py`
+   raises for a reconstructed heavy atom or a replaced source hydrogen (branch
+   `fix/forbid-chemistry-reconciliation`, commits beb78a6/ff70e0f/0f0d048), so a
+   structure needing either is excluded. `docs/corpus-expansion-diagnostics.md`
    classes hydrogen stripping and atom reconstruction as forbidden.
+
+Both forbidden operations behind the 11-group result are therefore removed.
 
 ## Status
 
 `reports/corpus-pilot/release.json` (`status: "blocked"`,
 `benchmark_eligible: false`, 2 connected groups) is the status of the **pilot
-artifact**. The current strict code has **not been re-run**, and until chemistry
-reconciliation is also resolved the group count the current code would produce
-is **unverified**. Nothing here states or implies a current-code count.
+artifact**. The current strict code has **not been re-run**, so the group count
+it would produce is **unverified** (structures needing reconstruction or
+replacement are now excluded). Nothing here states or implies a current-code count.
 
 `reports/corpus-rerun/release.json` and the other files here are left
 unmodified as the evidence being retracted. They are not a basis for any

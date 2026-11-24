@@ -1,4 +1,4 @@
-> **RETRACTED (2026-11-23):** this "benchmark gate PASSED" result relied on two forbidden-class operations: MSMS mesh regularization (`regularize_mesh`, mesh repair) AND provider chemistry reconciliation (reconstructed heavy atoms, replaced/dropped hydrogens). The current-code group count is unverified; the pilot artifact is `reports/corpus-pilot/release.json` (blocked, 2 groups). See RETRACTED.md.
+> **RETRACTED (2026-11-23):** this "benchmark gate PASSED" result relied on two forbidden-class operations, both now removed from the strict path: MSMS mesh regularization (`regularize_mesh`, mesh repair) AND provider chemistry reconciliation (reconstructed heavy atoms, replaced/dropped hydrogens, now rejected). The current-code group count is unverified (not re-run); the pilot artifact is `reports/corpus-pilot/release.json` (blocked, 2 groups). See RETRACTED.md.
 
 # Corpus re-run after reconciliation and mesh fixes
 

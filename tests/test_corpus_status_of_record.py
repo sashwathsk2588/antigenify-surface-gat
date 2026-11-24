@@ -39,3 +39,24 @@ def test_summary_banner_names_both_causes():
     banner = summary.splitlines()[0].lower()
     assert "regulariz" in banner and "reconciliation" in banner
     assert "## Result (RETRACTED): benchmark gate PASSED" in summary
+
+
+def test_retraction_records_chemistry_reconciliation_as_removed():
+    text = (REPO_ROOT / "reports/corpus-rerun/RETRACTED.md").read_text().lower()
+    assert "still live" not in text
+    assert "under review" not in text
+    assert "now rejected" in text and "fix/forbid-chemistry-reconciliation" in text
+    # Still no verified current-code count.
+    assert "not been re-run" in text and "unverified" in text
+    banner = (REPO_ROOT / "reports/corpus-rerun/SUMMARY.md").read_text().splitlines()[0].lower()
+    assert "removed" in banner and "reconciliation" in banner
+
+
+def test_diagnostics_and_training_say_reconciliation_now_rejects():
+    diag = (REPO_ROOT / "docs/corpus-expansion-diagnostics.md").read_text()
+    assert "currently classifies" not in diag
+    assert "under review" not in diag
+    assert "now rejects" in diag
+    training = (REPO_ROOT / "docs/training.md").read_text()
+    assert "under review" not in training
+    assert "chemistry reconciliation" in training.lower()
