@@ -121,9 +121,12 @@ PYTHONPATH=src python scripts/finalize_corpus.py --report reports/corpus-gbm --r
 | `candidate_selection` generalization introduces a correctness bug | Low–Med | Prefer option (a); if (b), TDD + reviewer; keep the one-chain/model-1/water/HETATM invariants |
 | Homology leakage across splits from the broader pool | Low | `audit_splits` after `assign_splits`; a violation fails `finalize_corpus.py` loudly |
 
-## Acceptance
-- [ ] `release.json` frozen: `benchmark_eligible:true`, ≥10 connected groups, splits + normalizer present
-- [ ] `finalize_corpus.py` exits 0; `audit_splits` reports 0 cross-split qualifying alignments
-- [ ] Every prepared structure passed the strict checks **as-is**; exclusions remain genuine
-- [ ] Gate, thresholds, and `required_groups` unchanged; no forbidden op used
-- [ ] Prepared group count recorded against the Milestone-1 upper bound (honest attrition), no overclaim
+## Outcome: DOCUMENTED CEILING (see `reports/corpus-gbm-apo/CEILING.md`)
+Milestone 3 did not produce a frozen ≥10 release, and must not: Stage-A calibration measured ~6%
+strict-prep survival (3 eligible / 49 apo), projecting ~6–7 groups best-case — below 10. The honest
+outcome is a documented structural ceiling, not a lowered gate.
+- [x] Pipeline (freeze_corpus.py + provider toolchain) verified end-to-end — real eligible surface graphs produced (CRYAB, PMEL, WT1)
+- [x] Every prepared structure judged by the strict checks **as-is**; all 46 exclusions genuine
+- [x] Gate, thresholds, and `required_groups` unchanged; **no forbidden op used**; no release fabricated
+- [x] Prepared survival recorded honestly against the Milestone-1 reachability upper bound (no overclaim)
+- [ ] ~~`release.json` frozen with ≥10 groups~~ — **not achievable from this pool under strict prep (ceiling)**
