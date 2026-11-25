@@ -80,7 +80,7 @@ documented group count.
 
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
-| 1 | General pretraining corpus frozen | A general apo protein-surface corpus acquired + prepared through the unchanged pipeline, frozen with ≥10 eligible groups, splits + normalizer produced | pending | — |
+| 1 | General pretraining corpus frozen | A general apo protein-surface corpus acquired + prepared through the unchanged pipeline, frozen with ≥10 eligible groups, splits + normalizer produced | in-progress | `.claude/plans/m1-encoder-pretraining-decoupling.plan.md` |
 | 2 | Training entrypoint + encoder checkpoint | A reproducible CLI runs `train_encoder` on the frozen release and produces a saved M1 checkpoint, GPU path documented | pending | — |
 | 3 | GBM held-out evaluation | The GBM set evaluated as a downstream probe at its honest (sub-10) group count, no gate forced, results reported against `CEILING.md` | pending | — |
 
