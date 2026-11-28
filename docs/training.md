@@ -52,3 +52,5 @@ PYTHONPATH=src .venv/bin/python -m pytest tests/test_data.py tests/test_corpus.p
 ```
 
 Finalization exits 2 for an explicitly blocked benchmark gate and 0 for a fully frozen release. The current original18 result exits 2. Expansion requires a new recorded candidate decision and renewed sequence audit; it must not lower the gate or silently split homologs.
+
+Training entrypoint (aborts with the loader's error unless the release is frozen; `--seed` defaults to 17): `/opt/miniconda3/bin/python scripts/train_m1.py --report <frozen-report-dir> --recipe configs/gat.json --output <ckpt-path>`
